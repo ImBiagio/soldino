@@ -393,6 +393,44 @@ export interface BalanceHistory {
   points: { date: string; balance: Money; cash: Money; income: Money; expense: Money }[]
 }
 
+/** `GET /trackers/{id}/forecast`: media dei mesi completi passati e proiezione. */
+export interface Forecast {
+  today: string
+  lookback: number
+  horizon: number
+  /** Mesi completi mediati: meno di ``lookback`` se il tracker e' giovane. */
+  months_used: number
+  history: { month: string; income: Money; expense: Money; net: Money }[]
+  /** savings_rate e' una percentuale intera, null senza entrate. */
+  average: { income: Money; expense: Money; net: Money; savings_rate: number | null }
+  current_month: {
+    month: string
+    elapsed_pct: number
+    income: Money
+    expense: Money
+    net: Money
+    expected_income: Money
+    expected_expense: Money
+    projected_income: Money
+    projected_expense: Money
+    projected_net: Money
+    savings_rate: number | null
+  }
+  by_category: {
+    category_id: UUID | null
+    category_name: string
+    color: string
+    icon: string
+    average: Money
+    current: Money
+    expected: Money
+  }[]
+  balance_today: Money
+  /** Patrimonio a fine mese: il primo e' il mese in corso. */
+  projection: { month: string; balance: Money; low: Money; high: Money }[]
+  saved_in_horizon: Money
+}
+
 export interface Reconciliation extends ReconciliationFigures {
   people: (ReconciliationFigures & { user: User; opening_date: string | null })[]
 }

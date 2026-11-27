@@ -16,7 +16,12 @@ from apps.core.money import money_str
 from apps.core.permissions import IsTrackerMember, IsTrackerOwner
 from apps.core.scoping import TrackerScopedMixin, get_membership
 from apps.transactions.services.debts import compute_balances, suggested_transfers
-from apps.transactions.services.reports import balance_history, reconcile, summary
+from apps.transactions.services.reports import (
+    balance_history,
+    forecast,
+    reconcile,
+    summary,
+)
 from apps.users.serializers import UserBriefSerializer
 
 from .duplicate import duplicate_tracker
@@ -26,6 +31,7 @@ from .models import Category, Membership, Tracker
 from .serializers import (
     BalanceHistoryQuerySerializer,
     CategorySerializer,
+    ForecastQuerySerializer,
     InviteSerializer,
     MembershipSerializer,
     SummaryQuerySerializer,
@@ -194,6 +200,14 @@ class TrackerViewSet(TrackerScopedMixin, viewsets.ModelViewSet):
         params = BalanceHistoryQuerySerializer(data=request.query_params)
         params.is_valid(raise_exception=True)
         return Response(balance_history(tracker.pk, **params.validated_data))
+
+    @extend_schema(parameters=[ForecastQuerySerializer])
+    @action(detail=True, methods=["get"], permission_classes=[IsAuthenticated, IsTrackerMember])
+    def forecast(self, request, pk=None):
+        tracker = self.get_object()
+        params = ForecastQuerySerializer(data=request.query_params)
+        params.is_valid(raise_exception=True)
+        return Response(forecast(tracker.pk, today=timezone.localdate(), **params.validated_data))
 
     @action(detail=True, methods=["get"], permission_classes=[IsAuthenticated, IsTrackerMember])
     def reconciliation(self, request, pk=None):

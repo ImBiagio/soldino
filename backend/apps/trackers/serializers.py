@@ -314,6 +314,14 @@ class SummaryQuerySerializer(serializers.Serializer):
         return attrs
 
 
+class ForecastQuerySerializer(serializers.Serializer):
+    """Quanti mesi passati mediare e quanti mesi proiettare."""
+
+    lookback = serializers.IntegerField(required=False, default=6, min_value=1, max_value=24)
+    horizon = serializers.IntegerField(required=False, default=6, min_value=1, max_value=24)
+    user_id = serializers.UUIDField(required=False)
+
+
 class BalanceHistoryQuerySerializer(serializers.Serializer):
     date_from = serializers.DateField()
     date_to = serializers.DateField()

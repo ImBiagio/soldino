@@ -618,6 +618,21 @@ quota), più "Apri in Movimenti" con gli stessi parametri nell'URL.
 `category=none` vale sia nel summary sia in `GET …/transactions` per "Senza
 categoria".
 
+**Come stai andando e prospetti** (in Grafici, sotto la curva;
+`GET /trackers/{id}/forecast?lookback=6&horizon=6&user_id=…`). La media è sui
+mesi **completi** prima di quello in corso (3, 6 o 12, scelti in pagina e
+nell'URL come `media` e `prospetto`), senza i mesi prima del primo movimento;
+un mese vuoto dopo il primo movimento conta. Quattro numeri: speso questo mese
+contro la media rapportata ai giorni passati, risparmio stimato a fine mese
+(quello che c'è + la media dei giorni che restano), risparmio medio al mese con
+la percentuale sulle entrate, patrimonio fra N mesi. Due grafici: il risparmio
+mese per mese (pieno quello successo, tenue quello stimato, linea della media)
+e il patrimonio previsto, che parte da quello di oggi (lo stesso della curva) e
+avanza di un mese medio alla volta, con la forbice fra il mese peggiore e il
+migliore. Sotto, le sei categorie di uscita più pesanti: speso finora, tacca
+dove direbbe la media oggi, media di un mese intero. Segue il filtro persona
+(quote), non il periodo né la categoria: parte sempre da oggi.
+
 **Fase 2 — parziale.** `RecurringRule` con costo mensilizzato e annualizzato,
 task beat giornaliero, vista Ricorrenze con divisione fra i membri. Con
 `auto_commit=False` la ricorrenza propone soltanto: `POST …/recurring-rules/{id}/approve`

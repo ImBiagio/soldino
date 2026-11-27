@@ -13,6 +13,7 @@ import type {
   BankingStatus,
   BankSyncResult,
   BalanceHistory,
+  Forecast,
   StatementImport,
   StatementLine,
   StatementSource,
@@ -68,7 +69,8 @@ export function useAuthConfig() {
 export function useAiQuote(features: string[], fast = false, enabled = true) {
   return useQuery({
     queryKey: keys.aiQuote(features, fast),
-    queryFn: () => api.get<AiQuote>('/api/ai/quote', { features: features.join(','), fast: fast ? 1 : 0 }),
+    queryFn: () =>
+      api.get<AiQuote>('/api/ai/quote', { features: features.join(','), fast: fast ? 1 : 0 }),
     enabled: enabled && features.length > 0,
     staleTime: 60_000,
   })
@@ -468,6 +470,17 @@ export function useBalanceHistory(
     queryKey: ['trackers', trackerId, 'balance-history', params] as const,
     queryFn: () =>
       api.get<BalanceHistory>(`${trackerBase(trackerId)}/balance-history`, { ...params }),
+    placeholderData: (previous) => previous,
+  })
+}
+
+export function useForecast(
+  trackerId: UUID,
+  params: { lookback: number; horizon: number; user_id?: UUID },
+) {
+  return useQuery({
+    queryKey: ['trackers', trackerId, 'forecast', params] as const,
+    queryFn: () => api.get<Forecast>(`${trackerBase(trackerId)}/forecast`, { ...params }),
     placeholderData: (previous) => previous,
   })
 }

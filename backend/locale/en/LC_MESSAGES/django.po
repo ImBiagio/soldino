@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Soldino\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-15 12:42+0100\n"
+"POT-Creation-Date: 2026-11-27 14:59+0100\n"
 "PO-Revision-Date: 2026-10-16 10:30+0200\n"
 "Last-Translator: Soldino\n"
 "Language-Team: English\n"
@@ -218,7 +218,11 @@ msgstr "There are no lines to record."
 msgid "Nessuna foto per questo import."
 msgstr "No photo for this import."
 
-#: apps/ingestion/views.py:198
+#: apps/ingestion/views.py:195
+msgid "Solo chi ha caricato il file puo' farlo rileggere."
+msgstr "Only the person who uploaded the file can have it re-read."
+
+#: apps/ingestion/views.py:205
 msgid "Niente da rileggere."
 msgstr "Nothing to re-read."
 
@@ -345,63 +349,63 @@ msgstr "A category with this name already exists."
 msgid "Categoria non valida."
 msgstr "Invalid category."
 
-#: apps/trackers/serializers.py:325
+#: apps/trackers/serializers.py:333
 msgid "Al massimo tre anni per volta."
 msgstr "At most three years at a time."
 
-#: apps/trackers/views.py:55
+#: apps/trackers/views.py:61
 msgid "Solo il proprietario puo' modificare il tracker."
 msgstr "Only the owner can edit the tracker."
 
-#: apps/trackers/views.py:67
+#: apps/trackers/views.py:73
 msgid "Solo il proprietario puo' eliminare il tracker."
 msgstr "Only the owner can delete the tracker."
 
-#: apps/trackers/views.py:76
+#: apps/trackers/views.py:82
 msgid "Solo il proprietario puo' archiviare il tracker."
 msgstr "Only the owner can archive the tracker."
 
-#: apps/trackers/views.py:85
+#: apps/trackers/views.py:91
 msgid "Solo il proprietario puo' ripristinare il tracker."
 msgstr "Only the owner can restore the tracker."
 
-#: apps/trackers/views.py:96
+#: apps/trackers/views.py:102
 msgid "Solo il proprietario puo' duplicare il tracker."
 msgstr "Only the owner can duplicate the tracker."
 
-#: apps/trackers/views.py:120
+#: apps/trackers/views.py:126
 msgid "Questa persona e' gia' invitata o gia' membro."
 msgstr "This person has already been invited or is already a member."
 
-#: apps/trackers/views.py:252
+#: apps/trackers/views.py:266
 msgid "Solo il proprietario modifica i membri."
 msgstr "Only the owner can edit members."
 
-#: apps/trackers/views.py:260
+#: apps/trackers/views.py:274
 msgid "Il proprietario non puo' declassare se stesso."
 msgstr "The owner can't demote themselves."
 
-#: apps/trackers/views.py:268
+#: apps/trackers/views.py:282
 msgid "Solo il proprietario rimuove i membri."
 msgstr "Only the owner can remove members."
 
-#: apps/trackers/views.py:272
+#: apps/trackers/views.py:286
 msgid "Il proprietario non si puo' rimuovere."
 msgstr "The owner can't be removed."
 
-#: apps/trackers/views.py:297 apps/trackers/views.py:339
+#: apps/trackers/views.py:311 apps/trackers/views.py:353
 msgid "Invito non valido o scaduto."
 msgstr "Invalid or expired invite."
 
-#: apps/trackers/views.py:302
+#: apps/trackers/views.py:316
 msgid "Invito non piu' disponibile."
 msgstr "Invite no longer available."
 
-#: apps/trackers/views.py:309
+#: apps/trackers/views.py:323
 msgid "L'invito e' intestato a un altro utente."
 msgstr "The invite is for another user."
 
-#: apps/trackers/views.py:315
+#: apps/trackers/views.py:329
 msgid "L'invito e' stato inviato a un altro indirizzo email."
 msgstr "The invite was sent to a different email address."
 
@@ -428,7 +432,8 @@ msgstr "A settlement needs two different users."
 msgid "Entrambi gli utenti devono essere membri attivi."
 msgstr "Both users must be active members."
 
-#: apps/transactions/services/reports.py:206
+#: apps/transactions/services/reports.py:208
+#: apps/transactions/services/reports.py:471
 msgid "Senza categoria"
 msgstr "Uncategorised"
 

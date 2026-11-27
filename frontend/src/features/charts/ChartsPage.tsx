@@ -5,6 +5,7 @@ import { useCategories, useSummary, useTransactions } from '../../api/hooks'
 import { activeMembers } from '../../components/Layout'
 import { CategoryDot, categoryOptions, ChipSelect } from '../../components/selects'
 import { BalanceCurve } from './BalanceCurve'
+import { Forecast } from './Forecast'
 import {
   Avatar,
   ErrorBanner,
@@ -154,6 +155,13 @@ export function ChartsPage() {
       <BalanceCurve
         tracker={tracker}
         range={filters.range}
+        person={filters.person}
+        personName={personName}
+        categoryActive={Boolean(filters.category)}
+      />
+
+      <Forecast
+        tracker={tracker}
         person={filters.person}
         personName={personName}
         categoryActive={Boolean(filters.category)}

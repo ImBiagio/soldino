@@ -32,6 +32,8 @@ urlpatterns = [
          name="tracker-summary"),
     path("trackers/<uuid:pk>/balance-history",
          TrackerViewSet.as_view({"get": "balance_history"}), name="tracker-balance-history"),
+    path("trackers/<uuid:pk>/forecast", TrackerViewSet.as_view({"get": "forecast"}),
+         name="tracker-forecast"),
     path("trackers/<uuid:pk>/reconciliation",
          TrackerViewSet.as_view({"get": "reconciliation"}), name="tracker-reconciliation"),
     path("invites/<str:token>", InvitePreviewView.as_view(), name="invite-preview"),

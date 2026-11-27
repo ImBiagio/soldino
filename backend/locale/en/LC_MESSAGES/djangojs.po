@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Soldino\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-15 17:13+0100\n"
+"POT-Creation-Date: 2026-11-27 14:59+0100\n"
 "PO-Revision-Date: 2026-10-16 10:30+0200\n"
 "Last-Translator: Soldino\n"
 "Language-Team: English\n"
@@ -942,6 +942,137 @@ msgstr "paid by %(name)s"
 
 msgid "Qui i primi %(count)s: tutti gli altri in Movimenti."
 msgstr "Showing the first %(count)s: all the others are in Transactions."
+
+msgid "%(count)s mesi"
+msgstr "%(count)s months"
+
+msgid "Come sta andando %(name)s, e i prospetti"
+msgstr "How %(name)s is doing, and the outlook"
+
+msgid "Come stai andando, e i prospetti"
+msgstr "How you're doing, and the outlook"
+
+msgid ""
+"Il mese in corso contro la media dei mesi completi precedenti, e dove porta "
+"quella media. Parte sempre da oggi: il periodo scelto sopra qui non conta."
+msgstr ""
+"This month against the average of the previous full months, and where that "
+"average leads. It always starts from today: the period chosen above doesn't "
+"apply here."
+
+msgid "Media degli ultimi"
+msgstr "Average of the last"
+
+msgid "Prospetto per i prossimi"
+msgstr "Outlook for the next"
+
+msgid ""
+"Per una media serve almeno un mese completo di movimenti: i prospetti "
+"compaiono dal mese prossimo."
+msgstr ""
+"An average needs at least one full month of transactions: the outlook shows "
+"up next month."
+
+msgid "media di %(count)s mese"
+msgid_plural "media di %(count)s mesi"
+msgstr[0] "average of %(count)s month"
+msgstr[1] "average of %(count)s months"
+
+msgid "Speso questo mese"
+msgstr "Spent this month"
+
+msgid "%(pct)s% del mese passato"
+msgstr "%(pct)s% of the month gone"
+
+msgid "%(pct)s% sopra la media a questo punto (%(expected)s)"
+msgstr "%(pct)s% above the average at this point (%(expected)s)"
+
+msgid "%(pct)s% sotto la media a questo punto (%(expected)s)"
+msgstr "%(pct)s% below the average at this point (%(expected)s)"
+
+msgid "Fine mese stimata"
+msgstr "Estimated month end"
+
+msgid "risparmio stimato del mese"
+msgstr "estimated savings this month"
+
+msgid "risparmio del %(pct)s% delle entrate"
+msgstr "saving %(pct)s% of income"
+
+msgid "Risparmio medio al mese"
+msgstr "Average monthly savings"
+
+msgid "il %(pct)s% delle entrate · %(based)s"
+msgstr "%(pct)s% of income · %(based)s"
+
+msgid "Patrimonio fra %(count)s mese"
+msgid_plural "Patrimonio fra %(count)s mesi"
+msgstr[0] "Net worth in %(count)s month"
+msgstr[1] "Net worth in %(count)s months"
+
+msgid "%(change)s da oggi (%(today)s)"
+msgstr "%(change)s from today (%(today)s)"
+
+msgid "Risparmio mese per mese"
+msgstr "Savings month by month"
+
+msgid "Successo"
+msgstr "Actual"
+
+msgid "Stimato"
+msgstr "Estimated"
+
+msgid "Media: %(amount)s"
+msgstr "Average: %(amount)s"
+
+msgid "Patrimonio previsto"
+msgstr "Projected net worth"
+
+msgid "Con il mese medio"
+msgstr "With the average month"
+
+msgid "Fra il mese peggiore e il migliore"
+msgstr "Between the worst and the best month"
+
+msgid "Com’è andata"
+msgstr "How it went"
+
+msgid "Stima a fine mese"
+msgstr "Month-end estimate"
+
+msgid "Risparmio"
+msgstr "Savings"
+
+msgid "Forbice"
+msgstr "Range"
+
+msgid "successo"
+msgstr "actual"
+
+msgid "stima"
+msgstr "estimate"
+
+msgid "media"
+msgstr "average"
+
+msgid "Mese"
+msgstr "Month"
+
+msgid "Patrimonio a fine mese"
+msgstr "Net worth at month end"
+
+msgid "Uscite del mese per categoria"
+msgstr "This month's expenses by category"
+
+msgid ""
+"La barra è quanto speso finora, la tacca è dove saresti oggi con la media, "
+"il fondo grigio è la media di un mese intero."
+msgstr ""
+"The bar is what you've spent so far, the tick is where the average would put "
+"you today, the grey track is the average for a whole month."
+
+msgid "%(name)s: %(current)s finora, media %(average)s al mese"
+msgstr "%(name)s: %(current)s so far, average %(average)s a month"
 
 msgid "Ciao %(name)s"
 msgstr "Hi %(name)s"
@@ -2212,9 +2343,6 @@ msgstr "yearly"
 
 msgid "personalizzata"
 msgstr "custom"
-
-msgid "Mese"
-msgstr "Month"
 
 msgid "Trimestre"
 msgstr "Quarter"

@@ -6,10 +6,12 @@ dedicato, non sepolta dentro la dashboard.
 
 from __future__ import annotations
 
+from calendar import monthrange
 from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal
 
-from django.db.models import Count, Sum
+from django.db.models import Count, Min, Q, Sum
 from django.utils.translation import gettext as _
 
 from apps.accounts.models import Account, PendingItem
@@ -348,3 +350,194 @@ def balance_history(tracker_id, *, date_from, date_to, user_id=None) -> dict:
         "end_balance": money_str(running),
         "points": points,
     }
+
+
+def _add_months(first_day: date, months: int) -> date:
+    index = first_day.year * 12 + first_day.month - 1 + months
+    return date(index // 12, index % 12 + 1, 1)
+
+
+def _ratio(part: Decimal, whole: Decimal) -> int | None:
+    """Percentuale intera, ``None`` se non c'e' un intero su cui contarla."""
+    if whole <= 0:
+        return None
+    return int((part * 100 / whole).quantize(Decimal(1)))
+
+
+def forecast(
+    tracker_id, *, today: date, lookback: int = 6, horizon: int = 6, user_id=None
+) -> dict:
+    """Come sta andando il mese e dove porta la media dei mesi passati.
+
+    La media e' sui mesi *completi* prima di quello in corso, al massimo
+    ``lookback``, senza quelli prima del primo movimento: un tracker nuovo non
+    ha mesi vuoti da mediare, mentre un mese vuoto dopo il primo movimento
+    conta (e' un mese senza spese). Con ``user_id`` ogni cifra e' la quota di
+    quella persona, come in ``summary``.
+
+    Il mese in corso si confronta con la media rapportata ai giorni passati e
+    si chiude con la media dei giorni che restano. Il patrimonio di oggi (lo
+    stesso di ``balance_history``) avanza poi di un mese medio alla volta;
+    ``low`` e ``high`` sono lo stesso conto col mese peggiore e il migliore.
+    """
+    this_month = today.replace(day=1)
+    days = monthrange(today.year, today.month)[1]
+    elapsed = Decimal(today.day) / Decimal(days)
+
+    txs = Transaction.objects.filter(tracker_id=tracker_id, date__lte=today)
+    if user_id:
+        rows = TransactionSplit.objects.filter(
+            transaction__in=txs.values("id"),
+            transaction__deleted_at__isnull=True,
+            user_id=user_id,
+            share_amount__gt=0,
+        )
+        prefix, amount = "transaction__", "share_amount"
+    else:
+        rows, prefix, amount = txs, "", "amount"
+
+    def field(name: str) -> str:
+        return f"{prefix}{name}"
+
+    first = rows.aggregate(first=Min(field("date")))["first"]
+    start = max(_add_months(this_month, -lookback), (first or today).replace(day=1))
+    months = []
+    month = start
+    while month < this_month:
+        months.append(month)
+        month = _add_months(month, 1)
+    count = len(months)
+
+    totals: dict[tuple[date, str], Decimal] = {}
+    for row in (
+        rows.filter(**{field("date__gte"): start})
+        .values(field("date__year"), field("date__month"), field("type"))
+        .annotate(total=Sum(amount))
+    ):
+        key = (date(row[field("date__year")], row[field("date__month")], 1), row[field("type")])
+        totals[key] = quantize(row["total"])
+
+    income_type, expense_type = Transaction.Type.INCOME, Transaction.Type.EXPENSE
+
+    def month_total(month: date, kind: str) -> Decimal:
+        return totals.get((month, kind), ZERO)
+
+    history = [
+        {
+            "month": month.isoformat()[:7],
+            "income": month_total(month, income_type),
+            "expense": month_total(month, expense_type),
+        }
+        for month in months
+    ]
+    for row in history:
+        row["net"] = row["income"] - row["expense"]
+
+    def average(key: str) -> Decimal:
+        return quantize(sum((row[key] for row in history), ZERO) / count) if count else ZERO
+
+    avg_income, avg_expense = average("income"), average("expense")
+    avg_net = avg_income - avg_expense
+
+    income_now = month_total(this_month, income_type)
+    expense_now = month_total(this_month, expense_type)
+    rest = Decimal(1) - elapsed
+    projected_income = quantize(income_now + avg_income * rest)
+    projected_expense = quantize(expense_now + avg_expense * rest)
+
+    # Uscite per categoria: media mensile e mese in corso, le piu' pesanti.
+    by_category: dict[str | None, dict] = {}
+    for row in (
+        rows.filter(**{field("date__gte"): start, field("type"): expense_type})
+        .values(
+            field("category_id"),
+            field("category__name"),
+            field("category__name_translations"),
+            field("category__color"),
+            field("category__icon"),
+        )
+        .annotate(
+            past=Sum(amount, filter=Q(**{field("date__lt"): this_month})),
+            now=Sum(amount, filter=Q(**{field("date__gte"): this_month})),
+        )
+    ):
+        name = row[field("category__name")]
+        category_id = row[field("category_id")]
+        by_category[category_id] = {
+            "category_id": str(category_id) if category_id else None,
+            "category_name": (
+                localized_category_name(name, row[field("category__name_translations")])
+                if name
+                else _("Senza categoria")
+            ),
+            "color": row[field("category__color")] or "#94a3b8",
+            "icon": row[field("category__icon")] or "",
+            "average": quantize((row["past"] or ZERO) / count) if count else ZERO,
+            "current": quantize(row["now"] or ZERO),
+        }
+    categories = sorted(
+        by_category.values(), key=lambda c: max(c["average"], c["current"]), reverse=True
+    )[:6]
+    for category in categories:
+        category["expected"] = quantize(category["average"] * elapsed)
+
+    worth_today = Decimal(
+        balance_history(tracker_id, date_from=today, date_to=today, user_id=user_id)[
+            "end_balance"
+        ]
+    )
+    nets = [row["net"] for row in history]
+    worst, best = (min(nets), max(nets)) if nets else (ZERO, ZERO)
+    projection = []
+    for step in range(horizon + 1):
+        # Il primo punto e' la fine del mese in corso: ne manca solo un pezzo.
+        months_ahead = rest + step
+        projection.append(
+            {
+                "month": _add_months(this_month, step).isoformat()[:7],
+                "balance": money_str(worth_today + avg_net * months_ahead),
+                "low": money_str(worth_today + worst * months_ahead),
+                "high": money_str(worth_today + best * months_ahead),
+            }
+        )
+
+    return {
+        "today": today.isoformat(),
+        "lookback": lookback,
+        "horizon": horizon,
+        "months_used": count,
+        "history": [
+            {key: money_str(value) if key != "month" else value for key, value in row.items()}
+            for row in history
+        ],
+        "average": {
+            "income": money_str(avg_income),
+            "expense": money_str(avg_expense),
+            "net": money_str(avg_net),
+            "savings_rate": _ratio(avg_net, avg_income),
+        },
+        "current_month": {
+            "month": this_month.isoformat()[:7],
+            "elapsed_pct": _ratio(Decimal(today.day), Decimal(days)),
+            "income": money_str(income_now),
+            "expense": money_str(expense_now),
+            "net": money_str(income_now - expense_now),
+            "expected_income": money_str(quantize(avg_income * elapsed)),
+            "expected_expense": money_str(quantize(avg_expense * elapsed)),
+            "projected_income": money_str(projected_income),
+            "projected_expense": money_str(projected_expense),
+            "projected_net": money_str(projected_income - projected_expense),
+            "savings_rate": _ratio(projected_income - projected_expense, projected_income),
+        },
+        "by_category": [
+            {
+                **category,
+                **{k: money_str(category[k]) for k in ("average", "current", "expected")},
+            }
+            for category in categories
+        ],
+        "balance_today": money_str(worth_today),
+        "projection": projection,
+        "saved_in_horizon": money_str(quantize(avg_net * horizon)),
+    }
+
