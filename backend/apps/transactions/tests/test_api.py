@@ -405,7 +405,7 @@ def test_rimborso_sottratto_dalla_spesa(api, user, tracker, partner):
     assert response.status_code == 200, response.data
     assert response.data["amount"] == "28.60"
     assert sorted(s["share_amount"] for s in response.data["splits"]) == ["14.30", "14.30"]
-    assert "− 19.90 Giacomo" in response.data["note"]
+    assert "\u2212 19.90 Giacomo" in response.data["note"]
     assert not Transaction.objects.filter(pk=refund).exists()  # nel cestino
     assert Transaction.all_objects.filter(pk=refund, deleted_at__isnull=False).exists()
 

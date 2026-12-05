@@ -18,6 +18,9 @@ from apps.core.money import quantize
 from ..models import Transaction
 from .splits import sync_splits
 
+# Il segno meno tipografico, come nell'anteprima del form: nella nota si legge meglio.
+MINUS = "\u2212"
+
 
 def absorb_preview(target: Transaction, source: Transaction):
     """L'importo che avrebbe ``target`` dopo aver assorbito ``source``.
@@ -42,19 +45,23 @@ def absorb(target: Transaction, source: Transaction) -> Transaction:
         # La riconciliazione e' per cassa e per persona: un rimborso incassato da
         # Serena non riduce una spesa pagata da Biagio.
         raise ValidationError(
-            {"source": [_("I due movimenti devono essere pagati o incassati dalla stessa persona.")]}
+            {"source": [_(
+                "I due movimenti devono essere pagati o incassati dalla stessa persona."
+            )]}
         )
     sign, amount = absorb_preview(target, source)
     if amount <= 0:
         raise ValidationError(
-            {"source": [_("Il risultato deve restare sopra zero: scegli un movimento piu' piccolo.")]}
+            {"source": [_(
+                "Il risultato deve restare sopra zero: scegli un movimento piu' piccolo."
+            )]}
         )
 
     # Le quote si riproporzionano sugli importi salvati, come quando si cambia
     # l'importo a mano senza toccare la divisione.
     items = [{"user": s.user_id, "share_pct": s.share_amount} for s in target.splits.all()]
     line = "{sign} {amount} {title} ({date})".format(
-        sign="+" if sign > 0 else "−",
+        sign="+" if sign > 0 else MINUS,
         amount=source.amount,
         title=source.title,
         date=date_format(source.date, "SHORT_DATE_FORMAT"),
