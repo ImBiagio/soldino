@@ -380,3 +380,59 @@ def test_summary_per_intervallo_e_categoria(api, user, tracker, make_expense):
 def test_summary_filtri_malformati_sono_400(api, user, tracker, params):
     response = api(user).get(reverse("tracker-summary", args=[tracker.pk]), params)
     assert response.status_code == 400
+
+
+# ------------------------------------------------- sottrai / aggiungi (ADR 0023) --
+
+
+def _create(api, user, tracker, **overrides):
+    response = api(user).post(
+        reverse("transaction-list", args=[tracker.pk]), _payload(user, **overrides), format="json"
+    )
+    assert response.status_code == 201, response.data
+    return response.data["id"]
+
+
+def test_rimborso_sottratto_dalla_spesa(api, user, tracker, partner):
+    """Burger King 48,50, Giacomo mi ridà 19,90: la spesa vera è 28,60."""
+    burger = _create(api, user, tracker, title="Burger King", amount="48.50", split_mode="default")
+    refund = _create(api, user, tracker, type="income", title="Giacomo", amount="19.90",
+                     date="2026-03-02")
+    response = api(user).post(
+        reverse("transaction-absorb", args=[tracker.pk, burger]), {"source": refund},
+        format="json",
+    )
+    assert response.status_code == 200, response.data
+    assert response.data["amount"] == "28.60"
+    assert sorted(s["share_amount"] for s in response.data["splits"]) == ["14.30", "14.30"]
+    assert "− 19.90 Giacomo" in response.data["note"]
+    assert not Transaction.objects.filter(pk=refund).exists()  # nel cestino
+    assert Transaction.all_objects.filter(pk=refund, deleted_at__isnull=False).exists()
+
+
+def test_due_pezzi_della_stessa_spesa_si_sommano(api, user, tracker):
+    card = _create(api, user, tracker, title="Esselunga", amount="110.02")
+    paypal = _create(api, user, tracker, title="Esselunga PayPal", amount="19.90")
+    response = api(user).post(
+        reverse("transaction-absorb", args=[tracker.pk, card]), {"source": paypal}, format="json"
+    )
+    assert response.status_code == 200, response.data
+    assert response.data["amount"] == "129.92"
+
+
+def test_assorbire_rifiuta_risultato_non_positivo_e_altro_pagatore(
+    api, user, tracker, partner
+):
+    small = _create(api, user, tracker, amount="10.00")
+    big = _create(api, user, tracker, type="income", amount="10.00")
+    response = api(user).post(
+        reverse("transaction-absorb", args=[tracker.pk, small]), {"source": big}, format="json"
+    )
+    assert response.status_code == 400
+    theirs = _create(api, partner, tracker, paid_by=str(partner.pk), amount="5.00")
+    response = api(user).post(
+        reverse("transaction-absorb", args=[tracker.pk, small]), {"source": theirs},
+        format="json",
+    )
+    assert response.status_code == 400
+    assert Transaction.objects.get(pk=small).amount == D("10.00")

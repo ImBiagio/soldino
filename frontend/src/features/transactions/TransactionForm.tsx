@@ -2,6 +2,7 @@ import clsx from 'clsx'
 import { useMemo, useState } from 'react'
 
 import { useAccounts, useSaveTransaction } from '../../api/hooks'
+import { AbsorbModal } from './AbsorbModal'
 import { activeMembers } from '../../components/Layout'
 import {
   SplitWidget,
@@ -41,6 +42,7 @@ export function TransactionForm({ tracker, open, onClose, editing }: Props) {
   const [paidBy, setPaidBy] = useState(defaultPayer)
   const [note, setNote] = useState(editing?.note ?? '')
   const [noteOpen, setNoteOpen] = useState(Boolean(editing?.note))
+  const [absorbing, setAbsorbing] = useState(false)
   const [split, setSplit] = useState<SplitState>(() =>
     editing
       ? splitStateFromTransaction(members, editing.splits, editing.paid_by, editing.amount)
@@ -214,6 +216,12 @@ export function TransactionForm({ tracker, open, onClose, editing }: Props) {
               {gettext('Nota')}
             </button>
           )}
+          {editing && (
+            <button type="button" className="chip-outlined" onClick={() => setAbsorbing(true)}>
+              <Icon name="exposure" size={18} />
+              {gettext('Sottrai o aggiungi un movimento')}
+            </button>
+          )}
           <div className="ml-auto flex items-center gap-2">
             <button type="button" className="btn-text" onClick={onClose}>
               {gettext('Annulla')}
@@ -240,6 +248,19 @@ export function TransactionForm({ tracker, open, onClose, editing }: Props) {
           </p>
         )}
       </form>
+      {editing && absorbing && (
+        <AbsorbModal
+          tracker={tracker}
+          target={editing}
+          open
+          onClose={() => setAbsorbing(false)}
+          onDone={() => {
+            // L'importo e la nota sono cambiati sul server: si riapre dalla lista.
+            setAbsorbing(false)
+            onClose()
+          }}
+        />
+      )}
     </Modal>
   )
 }

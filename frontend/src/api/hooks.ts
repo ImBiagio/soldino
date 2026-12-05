@@ -308,6 +308,16 @@ export function useDeleteTransaction(trackerId: UUID) {
   return useDeleteResource(trackerId, 'transactions')
 }
 
+/** Sottrae o aggiunge un altro movimento a questo; l'altro va nel cestino (ADR 0023). */
+export function useAbsorbTransaction(trackerId: UUID) {
+  const invalidate = useTrackerInvalidation(trackerId)
+  return useMutation({
+    mutationFn: ({ target, source }: { target: UUID; source: UUID }) =>
+      api.post<Transaction>(`${trackerBase(trackerId)}/transactions/${target}/absorb`, { source }),
+    onSuccess: invalidate,
+  })
+}
+
 export function useBalances(trackerId: UUID) {
   return useQuery({
     queryKey: keys.balances(trackerId),

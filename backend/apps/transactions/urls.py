@@ -11,5 +11,10 @@ urlpatterns = [
         name="transaction-bulk",
     ),
     *nested("transactions", TransactionViewSet, "transaction"),
+    path(
+        "trackers/<uuid:tracker_pk>/transactions/<uuid:pk>/absorb",
+        TransactionViewSet.as_view({"post": "absorb"}),
+        name="transaction-absorb",
+    ),
     *nested("settlements", SettlementViewSet, "settlement"),
 ]
