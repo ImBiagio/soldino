@@ -358,6 +358,9 @@ function Review({ tracker, statement }: { tracker: Tracker; statement: Statement
             options={[
               { value: '', label: gettext('Divisione…') },
               { value: 'personal', label: gettext('Solo di chi paga') },
+              ...(members.length > 1
+                ? [{ value: 'others', label: gettext('Solo di chi non paga') }]
+                : []),
               { value: 'default', label: gettext('Divisa di default') },
             ]}
             leading={<Icon name="group" size={16} />}

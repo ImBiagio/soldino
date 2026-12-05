@@ -42,6 +42,34 @@ def test_split_di_default_dal_tracker(api, user, tracker, partner):
     assert amounts == [D("50.00"), D("50.01")]
 
 
+def test_spetta_solo_all_altro(api, user, tracker, partner):
+    """Ho pagato io ma la spesa era di Serena: tutta sua, e me la deve tutta."""
+    from apps.transactions.services.debts import compute_balances
+
+    response = api(user).post(
+        reverse("transaction-list", args=[tracker.pk]),
+        _payload(user, split_mode="others", amount="30.00"),
+        format="json",
+    )
+    assert response.status_code == 201, response.data
+    assert [(str(s["user"]), s["share_amount"]) for s in response.data["splits"]] == [
+        (str(partner.pk), "30.00")
+    ]
+    net = {b.user_id: b.net for b in compute_balances(tracker.pk, [user.pk, partner.pk])}
+    assert net[str(user.pk)] == D("30.00")
+    assert net[str(partner.pk)] == D("-30.00")
+
+
+def test_spetta_agli_altri_senza_altri_e_rifiutato(api, user, tracker):
+    response = api(user).post(
+        reverse("transaction-list", args=[tracker.pk]),
+        _payload(user, split_mode="others"),
+        format="json",
+    )
+    assert response.status_code == 400
+    assert "splits" in str(response.data)
+
+
 def test_importi_esatti_che_non_quadrano_sono_rifiutati(api, user, tracker, partner):
     response = api(user).post(
         reverse("transaction-list", args=[tracker.pk]),

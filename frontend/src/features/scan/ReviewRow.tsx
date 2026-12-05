@@ -125,6 +125,12 @@ export function ReviewRow({
   const source = SOURCE[row.category_source ?? '']
   const receiverIndex = members.findIndex((m) => m.user!.id === row.to_user)
   const receiver = receiverIndex >= 0 ? members[receiverIndex] : null
+  // "Spetta solo all'altro": in due si dice a chi, in un gruppo va agli altri in parti uguali.
+  const others = members.filter((m) => m.user!.id !== payer?.user?.id)
+  const othersLabel =
+    others.length === 1
+      ? interpolate(gettext('Solo di %(name)s'), { name: firstName(others[0].display_name) }, true)
+      : gettext('Solo degli altri')
   // Uscita -> entrata -> pareggio (solo se c'e' qualcuno a cui dare i soldi).
   const nextType = (): Partial<Row> => {
     if (expense) return { type: 'income', category: null }
@@ -338,10 +344,28 @@ export function ReviewRow({
               onChange={(value) => onChange({ split_mode: value as Row['split_mode'] })}
               options={[
                 { value: 'personal', label: gettext('Solo sua') },
+                ...(members.length > 1 ? [{ value: 'others', label: othersLabel }] : []),
                 { value: 'default', label: gettext('Divisa di default') },
               ]}
-              leading={<Icon name={row.split_mode === 'default' ? 'group' : 'person'} size={16} />}
-              label={row.split_mode === 'default' ? gettext('Divisa') : gettext('Solo sua')}
+              leading={
+                <Icon
+                  name={
+                    row.split_mode === 'default'
+                      ? 'group'
+                      : row.split_mode === 'others'
+                        ? 'person_add'
+                        : 'person'
+                  }
+                  size={16}
+                />
+              }
+              label={
+                row.split_mode === 'default'
+                  ? gettext('Divisa')
+                  : row.split_mode === 'others'
+                    ? othersLabel
+                    : gettext('Solo sua')
+              }
             />
           )}
 

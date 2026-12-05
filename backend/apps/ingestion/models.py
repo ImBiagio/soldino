@@ -90,6 +90,8 @@ class StatementLine(BaseModel):
     class SplitMode(models.TextChoices):
         PERSONAL = "personal", "Solo di chi paga"
         DEFAULT = "default", "Divisione di default"
+        # Ho pagato io ma la spesa e' dell'altro (o degli altri, in parti uguali).
+        OTHERS = "others", "Solo degli altri"
 
     statement = models.ForeignKey(StatementImport, on_delete=models.CASCADE, related_name="lines")
     position = models.PositiveIntegerField(default=0)

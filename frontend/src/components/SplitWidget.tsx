@@ -15,11 +15,16 @@ import type { Membership, SplitInput, UUID } from '../lib/types'
 import { Avatar, Icon, MemberChips, StatusPill } from './ui'
 import { gettext, interpolate, intlLocale } from '../lib/i18n'
 
-export type SplitMode = 'personal' | 'default' | 'percent' | 'amount'
+export type SplitMode = 'personal' | 'other' | 'default' | 'percent' | 'amount'
+
+/** "Solo mia" e "Spetta solo all'altro": tutto a una persona sola (personalUser). */
+export function isSingle(mode: SplitMode): boolean {
+  return mode === 'personal' || mode === 'other'
+}
 
 export interface SplitState {
   mode: SplitMode
-  /** In modalita' personale: l'unico beneficiario. */
+  /** In "Solo mia" e "Spetta solo all'altro": l'unico beneficiario. */
   personalUser: UUID
   /** Percentuali per utente, come stringhe che sommano a 100 (mode = default | percent). */
   percentages: Record<UUID, string>
@@ -59,7 +64,9 @@ export function splitStateFromTransaction(
 ): SplitState {
   const base = initialSplitState(members, paidBy)
   if (splits.length === 1) {
-    return { ...base, mode: 'personal', personalUser: splits[0].user }
+    // Pagata da uno e tutta di un altro: "Spetta solo all'altro".
+    const mode = splits[0].user === paidBy ? 'personal' : 'other'
+    return { ...base, mode, personalUser: splits[0].user }
   }
   const byUser = new Map(splits.map((s) => [s.user, s]))
   const percentages = Object.fromEntries(
@@ -83,7 +90,7 @@ export function toSplitPayload(
   state: SplitState,
   members: Membership[],
 ): { splits_input: SplitInput[] } {
-  if (state.mode === 'personal') {
+  if (isSingle(state.mode)) {
     return { splits_input: [{ user: state.personalUser, share_pct: '100.00' }] }
   }
   if (state.mode === 'amount') {
@@ -155,6 +162,11 @@ interface Props {
   compact?: boolean
   /** La barra trascinabile solo in "Percentuali" (form dei movimenti). */
   barOnlyInPercent?: boolean
+  /**
+   * Chi ha pagato (form dei movimenti): "Solo mia" e' sua e compare "Spetta solo
+   * all'altro", per le spese pagate da uno ma tutte di un altro.
+   */
+  paidBy?: UUID
 }
 
 export function SplitWidget({
@@ -165,6 +177,7 @@ export function SplitWidget({
   currency = 'EUR',
   compact,
   barOnlyInPercent,
+  paidBy,
 }: Props) {
   const totalCents = toCents(amount)
   const barRef = useRef<HTMLDivElement>(null)
@@ -180,11 +193,34 @@ export function SplitWidget({
     onChange({ ...value, percentages: defaults })
   }, [value.mode, members]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const visibleMembers = value.mode === 'personal' ? members : members
+  const visibleMembers = members
+  const others = useMemo(
+    () => (paidBy ? members.filter((m) => m.user!.id !== paidBy) : []),
+    [members, paidBy],
+  )
+
+  // Cambia chi paga: "Solo mia" lo segue, "Spetta solo all'altro" non puo' restare a lui.
+  useEffect(() => {
+    if (!paidBy) return
+    if (value.mode === 'personal' && value.personalUser !== paidBy) {
+      onChange({ ...value, personalUser: paidBy })
+    } else if (value.mode === 'other' && value.personalUser === paidBy) {
+      if (others[0]) onChange({ ...value, personalUser: others[0].user!.id })
+      else onChange({ ...value, mode: 'personal' })
+    }
+  }, [paidBy]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const selectMode = (mode: SplitMode) => {
+    if (mode === 'personal' && paidBy) onChange({ ...value, mode, personalUser: paidBy })
+    else if (mode === 'other') {
+      const keep = others.some((m) => m.user!.id === value.personalUser)
+      onChange({ ...value, mode, personalUser: keep ? value.personalUser : others[0].user!.id })
+    } else onChange({ ...value, mode })
+  }
 
   /** Quote in centesimi, calcolate con lo stesso algoritmo del backend. */
   const preview = useMemo(() => {
-    if (value.mode === 'personal') {
+    if (isSingle(value.mode)) {
       return Object.fromEntries(
         members.map((m) => [m.user!.id, m.user!.id === value.personalUser ? totalCents : 0]),
       ) as Record<UUID, number>
@@ -220,7 +256,7 @@ export function SplitWidget({
    * supera la parte intera della divisione esatta.
    */
   const oddCentHolder = useMemo(() => {
-    if (value.mode === 'personal' || value.mode === 'amount' || totalCents === 0) return null
+    if (isSingle(value.mode) || value.mode === 'amount' || totalCents === 0) return null
     const weights = members.map((m) => toCents(value.percentages[m.user!.id] ?? '0'))
     const sum = weights.reduce((a, b) => a + b, 0)
     if (sum <= 0) return null
@@ -277,6 +313,21 @@ export function SplitWidget({
   const barHeight = compact ? 32 : 40
   const modes: { id: SplitMode; label: string }[] = [
     { id: 'personal', label: gettext('Solo mia') },
+    ...(others.length
+      ? [
+          {
+            id: 'other' as const,
+            label:
+              others.length === 1
+                ? interpolate(
+                    gettext('Spetta solo a %(name)s'),
+                    { name: others[0].display_name },
+                    true,
+                  )
+                : gettext('Spetta a un altro'),
+          },
+        ]
+      : []),
     { id: 'default', label: defaultModeLabel(members) },
     { id: 'percent', label: gettext('Percentuali') },
     { id: 'amount', label: gettext('Importi esatti') },
@@ -310,7 +361,7 @@ export function SplitWidget({
           <button
             key={mode.id}
             type="button"
-            onClick={() => onChange({ ...value, mode: mode.id })}
+            onClick={() => selectMode(mode.id)}
             aria-pressed={value.mode === mode.id}
             className={value.mode === mode.id ? 'chip-selected' : 'chip-outlined'}
           >
@@ -375,7 +426,7 @@ export function SplitWidget({
             })}
 
             {/* maniglie: una fra ogni coppia di segmenti */}
-            {value.mode !== 'personal' &&
+            {!isSingle(value.mode) &&
               visibleMembers.slice(0, -1).map((member, index) => {
                 const left = cumulativeRatio(visibleMembers, preview, index, totalCents)
                 return (
@@ -405,19 +456,19 @@ export function SplitWidget({
             <div className="mt-2 flex items-center justify-between text-body-small text-on-surface-variant">
               <span>
                 {visibleMembers[0]?.display_name}{' '}
-                {value.mode === 'personal'
+                {isSingle(value.mode)
                   ? value.personalUser === visibleMembers[0]?.user?.id
                     ? '100%'
                     : '0%'
                   : `${formatPct(value.percentages[visibleMembers[0]?.user?.id ?? ''] ?? 0)}%`}
               </span>
-              {value.mode !== 'personal' && members.length > 1 && (
+              {!isSingle(value.mode) && members.length > 1 && (
                 <span className="text-outline">{gettext('trascina la maniglia per cambiare')}</span>
               )}
               {visibleMembers.length > 1 && (
                 <span>
                   {visibleMembers[visibleMembers.length - 1].display_name}{' '}
-                  {value.mode === 'personal'
+                  {isSingle(value.mode)
                     ? value.personalUser === visibleMembers[visibleMembers.length - 1].user?.id
                       ? '100%'
                       : '0%'
@@ -455,13 +506,38 @@ export function SplitWidget({
         </div>
       )}
 
-      {value.mode === 'personal' && (
+      {value.mode === 'personal' && !paidBy && (
         <MemberChips
           members={members}
           value={value.personalUser}
           onChange={(userId) => onChange({ ...value, personalUser: userId })}
           className="mt-3"
         />
+      )}
+
+      {/* "Spetta a un altro" in un gruppo: si sceglie a chi, fra chi non ha pagato. */}
+      {value.mode === 'other' && others.length > 1 && (
+        <MemberChips
+          members={others}
+          value={value.personalUser}
+          onChange={(userId) => onChange({ ...value, personalUser: userId })}
+          className="mt-3"
+        />
+      )}
+
+      {value.mode === 'other' && !compact && (
+        <p className="mt-3 text-body-small text-on-surface-variant">
+          {interpolate(
+            gettext(
+              'Paga %(payer)s ma la spesa è tutta di %(name)s: %(name)s gli deve l’intero importo.',
+            ),
+            {
+              payer: members.find((m) => m.user!.id === paidBy)?.display_name ?? '',
+              name: members.find((m) => m.user!.id === value.personalUser)?.display_name ?? '',
+            },
+            true,
+          )}
+        </p>
       )}
 
       {!compact && oddCentHolder && (
