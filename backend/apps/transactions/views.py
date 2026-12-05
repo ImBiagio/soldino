@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema
-from rest_framework import status, viewsets
+from rest_framework import serializers, status, viewsets
+from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -12,6 +14,11 @@ from apps.core.scoping import TrackerScopedMixin
 from .filters import TransactionFilter
 from .models import Settlement, Transaction
 from .serializers import SettlementSerializer, TransactionBulkSerializer, TransactionSerializer
+from .services.absorb import absorb
+
+
+class AbsorbSerializer(serializers.Serializer):
+    source = serializers.UUIDField()
 
 
 class TransactionViewSet(TrackerScopedMixin, viewsets.ModelViewSet):
@@ -24,6 +31,21 @@ class TransactionViewSet(TrackerScopedMixin, viewsets.ModelViewSet):
         Transaction.objects.select_related("category", "account", "paid_by")
         .prefetch_related("splits__user")
     )
+
+    @extend_schema(request=AbsorbSerializer, responses=TransactionSerializer)
+    @action(detail=True, methods=["post"])
+    def absorb(self, request, tracker_pk=None, pk=None):
+        """Sottrae o aggiunge un altro movimento a questo; l'altro va nel cestino (ADR 0023)."""
+        target = self.get_object()
+        body = AbsorbSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        source = self.get_queryset().filter(pk=body.validated_data["source"]).first()
+        if source is None:
+            return Response(
+                {"source": [_("Movimento non trovato.")]}, status=status.HTTP_400_BAD_REQUEST
+            )
+        result = absorb(target, source)
+        return Response(self.get_serializer(self.get_queryset().get(pk=result.pk)).data)
 
 
 class SettlementViewSet(TrackerScopedMixin, viewsets.ModelViewSet):
