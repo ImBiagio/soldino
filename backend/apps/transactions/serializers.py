@@ -14,8 +14,10 @@ from .methods import create_transaction
 from .models import Settlement, Transaction, TransactionSplit
 from .services.splits import (
     MODE_DEFAULT,
+    MODE_OTHERS,
     MODE_PERSONAL,
     default_split_input,
+    others_split_input,
     personal_split_input,
     sync_splits,
     validate_split_users,
@@ -49,7 +51,7 @@ class TransactionSerializer(serializers.ModelSerializer):
     splits = SplitSerializer(many=True, read_only=True)
     splits_input = SplitInputSerializer(many=True, write_only=True, required=False)
     split_mode = serializers.ChoiceField(
-        choices=[MODE_PERSONAL, MODE_DEFAULT], write_only=True, required=False
+        choices=[MODE_PERSONAL, MODE_DEFAULT, MODE_OTHERS], write_only=True, required=False
     )
     paid_by_detail = UserBriefSerializer(source="paid_by", read_only=True)
     category_name = serializers.CharField(source="category.localized_name", read_only=True)
@@ -125,6 +127,8 @@ class TransactionSerializer(serializers.ModelSerializer):
             return personal_split_input(paid_by.pk)
         if mode == MODE_DEFAULT:
             return default_split_input(tracker, paid_by.pk)
+        if mode == MODE_OTHERS:
+            return others_split_input(tracker, paid_by.pk)
         if instance is None:
             # Nessuna indicazione: la transazione e' personale di chi ha pagato.
             return personal_split_input(paid_by.pk)

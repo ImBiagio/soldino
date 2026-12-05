@@ -180,7 +180,7 @@ export interface TransactionPayload {
   paid_by: UUID
   note?: string
   splits_input?: SplitInput[]
-  split_mode?: 'personal' | 'default'
+  split_mode?: 'personal' | 'others' | 'default'
 }
 
 export interface Settlement {
@@ -281,7 +281,7 @@ export interface StatementLine {
   category: UUID | null
   category_source?: CategorySource
   paid_by: UUID
-  split_mode: 'personal' | 'default'
+  split_mode: 'personal' | 'others' | 'default'
   duplicate_of?: UUID | null
   transaction?: UUID | null
 }

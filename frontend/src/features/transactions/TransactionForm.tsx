@@ -194,6 +194,7 @@ export function TransactionForm({ tracker, open, onClose, editing }: Props) {
           onChange={setSplit}
           currency={tracker.currency}
           barOnlyInPercent
+          paidBy={paidBy}
         />
 
         {noteOpen && (

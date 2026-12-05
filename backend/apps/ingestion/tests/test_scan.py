@@ -190,7 +190,7 @@ def test_revisione_modifica_elimina_aggiunge_e_registra(api, user, tracker, part
                  "paid_by": str(partner.pk), "split_mode": "default"},
                 {"date": "2026-03-05", "title": "Contanti al mercato", "amount": "12.50",
                  "type": "expense", "category": None, "paid_by": str(user.pk),
-                 "split_mode": "personal"},
+                 "split_mode": "others"},
             ]
         },
         format="json",
@@ -210,6 +210,9 @@ def test_revisione_modifica_elimina_aggiunge_e_registra(api, user, tracker, part
     assert shared.source == "scan"
     assert shared.paid_by == partner
     assert sorted(s.share_amount for s in shared.splits.all()) == [D("20.00"), D("20.00")]
+    # "Solo dell'altro": pagato da me, tutto a Serena (il partner).
+    market = Transaction.objects.get(title="Contanti al mercato")
+    assert [(s.user, s.share_amount) for s in market.splits.all()] == [(partner, D("12.50"))]
     assert Transaction.objects.count() == 2
     assert StatementLine.objects.filter(transaction__isnull=False).count() == 2
 

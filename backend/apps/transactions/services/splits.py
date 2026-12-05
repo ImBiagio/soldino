@@ -19,6 +19,7 @@ from apps.transactions.models import TransactionSplit
 
 MODE_PERSONAL = "personal"
 MODE_DEFAULT = "default"
+MODE_OTHERS = "others"
 MODE_PERCENT = "percent"
 MODE_AMOUNT = "amount"
 
@@ -36,6 +37,20 @@ def default_split_input(tracker, paid_by_id) -> list[dict]:
 
 def personal_split_input(user_id) -> list[dict]:
     return [{"user": user_id, "share_pct": Decimal("100.00")}]
+
+
+def others_split_input(tracker, paid_by_id) -> list[dict]:
+    """"Spetta solo all'altro": ho pagato io, ma la spesa e' di Serena.
+
+    Tutto a chi non ha pagato, in parti uguali se sono piu' di uno. Chi paga
+    resta creditore dell'intero importo: rientra col pareggio.
+    """
+    others = [m.user_id for m in active_memberships(tracker) if str(m.user_id) != str(paid_by_id)]
+    if not others:
+        raise ValidationError(
+            {"splits": [_("Nel tracker non c'e' nessun altro a cui far spettare la spesa.")]}
+        )
+    return [{"user": user_id, "share_pct": Decimal(1)} for user_id in others]
 
 
 def resolve_split_amounts(total: Decimal, items: list[dict]) -> list[dict]:
