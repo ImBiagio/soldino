@@ -242,6 +242,27 @@ def external_id(tx: dict) -> str:
     return "h:" + hashlib.sha256("|".join(parts).encode()).hexdigest()[:40]
 
 
+def number_twins(rows: list[dict]) -> list[dict]:
+    """Due movimenti identici nello stesso giorno restano due.
+
+    Senza riferimento della banca l'id e' un'impronta di data, importo e
+    descrizione: due addebiti uguali (es. due biglietti Trenitalia da 7,60 lo
+    stesso giorno) davano la stessa impronta e il secondo veniva scartato come
+    gia' visto. Il primo tiene l'impronta di sempre, cosi' i movimenti gia' letti
+    non tornano; dal secondo si aggiunge ``:2``, ``:3``... Sono interscambiabili,
+    quindi conta solo quanti sono, non l'ordine in cui la banca li manda.
+    """
+    counts: dict[str, int] = {}
+    for row in rows:
+        eid = row["external_id"]
+        if not eid.startswith("h:"):
+            continue
+        counts[eid] = counts.get(eid, 0) + 1
+        if counts[eid] > 1:
+            row["external_id"] = f"{eid}:{counts[eid]}"
+    return rows
+
+
 def parse_transaction(tx: dict) -> dict | None:
     """Da movimento Enable Banking a riga: ``None`` se non e' contabilizzato o leggibile."""
     if tx.get("status") not in (None, "BOOK"):
@@ -375,7 +396,7 @@ def _store(bank_account: BankAccount, *, balance, raw: list[dict], date_from: da
         if bank_account.sync_balance:
             apply_bank_balance(bank_account)
 
-    rows = [row for tx in raw if (row := parse_transaction(tx))]
+    rows = number_twins([row for tx in raw if (row := parse_transaction(tx))])
     # Prima di sync_from non si importa nulla, anche se la banca lo restituisce.
     if bank_account.sync_from:
         rows = [row for row in rows if row["date"] >= bank_account.sync_from]

@@ -321,6 +321,22 @@ def test_sync_successivo_allunga_la_stessa_bozza_senza_ripetere(user, tracker, l
     assert SeenBankTransaction.objects.count() == 2
 
 
+def test_due_addebiti_identici_lo_stesso_giorno_restano_due(user, tracker, linked, fake):
+    """Hype non da' riferimenti: due Trenitalia da 7,60 lo stesso giorno erano uno solo."""
+    ticket = tx(None, "7.60", remittance_information=["PAGAMENTO PRESSO PAYPAL *TRENITALIA"])
+    fake.transactions_data = [dict(ticket), dict(ticket)]
+    assert sync_service.sync_account(linked)["drafted"] == 2
+    first, second = sorted(
+        SeenBankTransaction.objects.values_list("external_id", flat=True), key=len
+    )
+    assert second == f"{first}:2"  # il primo tiene l'impronta di prima
+
+    # Al giro dopo (stessi giorni riletti) non tornano, e un terzo uguale si'.
+    fake.transactions_data = [dict(ticket), dict(ticket), dict(ticket)]
+    assert sync_service.sync_account(linked)["drafted"] == 1
+    assert StatementImport.objects.get(source="bank").lines.count() == 3
+
+
 def test_commit_della_bozza_registra_con_origine_banca(api, user, tracker, linked, fake):
     fake.transactions_data = [tx("r1", "12.50", creditor={"name": "ESSELUNGA"})]
     sync_service.sync_account(linked)
