@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Soldino\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 14:59+0100\n"
+"POT-Creation-Date: 2026-12-05 18:54+0100\n"
 "PO-Revision-Date: 2026-10-16 10:30+0200\n"
 "Last-Translator: Soldino\n"
 "Language-Team: English\n"
@@ -140,6 +140,12 @@ msgstr "%(shares)s default"
 msgid "Solo mia"
 msgstr "Just mine"
 
+msgid "Spetta solo a %(name)s"
+msgstr "Only %(name)s's"
+
+msgid "Spetta a un altro"
+msgstr "Someone else's"
+
 msgid "Percentuali"
 msgstr "Percentages"
 
@@ -176,6 +182,13 @@ msgstr "drag the handle to change"
 #, javascript-format
 msgid "Percentuale di %s"
 msgstr "Percentage for %s"
+
+msgid ""
+"Paga %(payer)s ma la spesa è tutta di %(name)s: %(name)s gli deve l’intero "
+"importo."
+msgstr ""
+"%(payer)s pays but the expense is all %(name)s's: %(name)s owes the full "
+"amount."
 
 msgid ""
 "Il centesimo dispari va a %(name)s: la somma delle quote è sempre "
@@ -506,10 +519,13 @@ msgid "Saldo dalla banca"
 msgstr "Balance from the bank"
 
 msgid ""
-"Ogni lettura aggiorna il saldo del conto. Se lo correggi a mano si spegne."
+"Ogni lettura aggiorna il saldo del conto col disponibile della banca "
+"(pagamenti in attesa già tolti). Spegnilo se la banca non mostra tutto, per "
+"esempio un deposito."
 msgstr ""
-"Every sync updates the account balance. It turns off if you edit the balance "
-"by hand."
+"Each sync updates the account balance with the bank's available balance "
+"(pending payments already deducted). Turn it off if the bank doesn't show "
+"everything, for example a deposit account."
 
 msgid ""
 "Saldo tenuto a mano: la banca dice %(amount)s, il conto resta come l’hai "
@@ -1499,6 +1515,12 @@ msgstr "From history: this merchant was already in this category"
 msgid "Suggerita leggendo le descrizioni delle categorie"
 msgstr "Suggested by reading the category descriptions"
 
+msgid "Solo di %(name)s"
+msgstr "Only %(name)s's"
+
+msgid "Solo degli altri"
+msgstr "Only the others'"
+
 msgid "Elimina %(title)s"
 msgstr "Delete %(title)s"
 
@@ -1726,6 +1748,9 @@ msgstr "Split…"
 
 msgid "Solo di chi paga"
 msgstr "Just the payer's"
+
+msgid "Solo di chi non paga"
+msgstr "Only the non-payers'"
 
 msgid "%(count)s possibile doppione"
 msgid_plural "%(count)s possibili doppioni"
@@ -2144,6 +2169,34 @@ msgstr "split expenses"
 
 msgid "non quadra per %(amount)s"
 msgstr "doesn't balance by %(amount)s"
+
+msgid "Sottrai o aggiungi un movimento"
+msgstr "Subtract or add a transaction"
+
+msgid ""
+"Un rimborso si toglie da questa spesa, un altro pezzo della stessa spesa si "
+"somma. Il movimento scelto va nel cestino e resta scritto nella nota."
+msgstr ""
+"A refund is subtracted from this expense, another part of the same expense "
+"is added. The chosen transaction goes to the bin and is recorded in the note."
+
+msgid "Cerca per descrizione…"
+msgstr "Search by description…"
+
+msgid "Cerca movimento"
+msgstr "Find transaction"
+
+msgid "Nessun movimento dello stesso pagatore."
+msgstr "No transactions from the same payer."
+
+msgid "%(target)s %(sign)s %(source)s = %(result)s"
+msgstr "%(target)s %(sign)s %(source)s = %(result)s"
+
+msgid "Il risultato deve restare sopra zero: scegli un movimento più piccolo."
+msgstr "The result must stay above zero: pick a smaller transaction."
+
+msgid "Sottrai"
+msgstr "Subtract"
 
 msgid "Modifica movimento"
 msgstr "Edit transaction"

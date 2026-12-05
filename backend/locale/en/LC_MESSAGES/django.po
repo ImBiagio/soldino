@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Soldino\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 14:59+0100\n"
+"POT-Creation-Date: 2026-12-05 18:56+0100\n"
 "PO-Revision-Date: 2026-10-16 10:30+0200\n"
 "Last-Translator: Soldino\n"
 "Language-Team: English\n"
@@ -17,8 +17,8 @@ msgstr ""
 msgid "Questa persona ha gia' un conto con questo nome."
 msgstr "This person already has an account with this name."
 
-#: apps/accounts/serializers.py:115 apps/recurring/serializers.py:51
-#: apps/transactions/serializers.py:112
+#: apps/accounts/serializers.py:114 apps/recurring/serializers.py:51
+#: apps/transactions/serializers.py:114
 msgid "Chi paga deve essere un membro attivo del tracker."
 msgstr "Whoever pays must be an active member of the tracker."
 
@@ -101,11 +101,11 @@ msgstr "Enable Banking responded with an error (%(code)s): %(detail)s"
 msgid "Enable Banking non risponde: %(error)s"
 msgstr "Enable Banking isn't responding: %(error)s"
 
-#: apps/banking/services/sync.py:51
+#: apps/banking/services/sync.py:54
 msgid "Prima configura la tua applicazione Enable Banking."
 msgstr "Set up your Enable Banking application first."
 
-#: apps/banking/services/sync.py:66
+#: apps/banking/services/sync.py:69
 #, python-format
 msgid ""
 "L'applicazione non ha %(url)s tra gli URL di ritorno (Redirect URLs): "
@@ -114,19 +114,19 @@ msgstr ""
 "The application doesn't have %(url)s among its return URLs (Redirect URLs): "
 "add it in the Enable Banking dashboard and try again."
 
-#: apps/banking/services/sync.py:137
+#: apps/banking/services/sync.py:140
 msgid "Collegamento non trovato: riparti dalla sezione Banca."
 msgstr "Connection not found: start again from the Bank section."
 
-#: apps/banking/services/sync.py:321
+#: apps/banking/services/sync.py:357
 msgid "non abbinato"
 msgstr "not linked"
 
-#: apps/banking/services/sync.py:325
+#: apps/banking/services/sync.py:361
 msgid "Il consenso della banca e' scaduto: rinnova il collegamento."
 msgstr "The bank consent has expired: renew the connection."
 
-#: apps/banking/services/sync.py:331
+#: apps/banking/services/sync.py:367
 msgid "consenso scaduto"
 msgstr "consent expired"
 
@@ -409,7 +409,7 @@ msgstr "The invite is for another user."
 msgid "L'invito e' stato inviato a un altro indirizzo email."
 msgstr "The invite was sent to a different email address."
 
-#: apps/transactions/models.py:109 apps/transactions/services/splits.py:68
+#: apps/transactions/models.py:109 apps/transactions/services/splits.py:83
 #, python-format
 msgid ""
 "La somma delle quote (%(total)s) non coincide con l'importo (%(amount)s)."
@@ -424,47 +424,71 @@ msgstr "The category belongs to another tracker."
 msgid "Categoria di tipo diverso dalla transazione."
 msgstr "Category type doesn't match the transaction."
 
-#: apps/transactions/serializers.py:206
+#: apps/transactions/serializers.py:210
 msgid "Il pareggio richiede due utenti diversi."
 msgstr "A settlement needs two different users."
 
-#: apps/transactions/serializers.py:209
+#: apps/transactions/serializers.py:213
 msgid "Entrambi gli utenti devono essere membri attivi."
 msgstr "Both users must be active members."
+
+#: apps/transactions/services/absorb.py:41
+msgid "Scegli un altro movimento."
+msgstr "Pick another transaction."
+
+#: apps/transactions/services/absorb.py:43
+msgid "Il movimento e' di un altro tracker."
+msgstr "The transaction belongs to another tracker."
+
+#: apps/transactions/services/absorb.py:49
+msgid "I due movimenti devono essere pagati o incassati dalla stessa persona."
+msgstr "Both transactions must be paid or received by the same person."
+
+#: apps/transactions/services/absorb.py:56
+msgid "Il risultato deve restare sopra zero: scegli un movimento piu' piccolo."
+msgstr "The result must stay above zero: pick a smaller transaction."
 
 #: apps/transactions/services/reports.py:208
 #: apps/transactions/services/reports.py:471
 msgid "Senza categoria"
 msgstr "Uncategorised"
 
-#: apps/transactions/services/splits.py:49
+#: apps/transactions/services/splits.py:51
+msgid "Nel tracker non c'e' nessun altro a cui far spettare la spesa."
+msgstr "There's nobody else in the tracker to assign the expense to."
+
+#: apps/transactions/services/splits.py:64
 msgid "Serve almeno una quota."
 msgstr "At least one share is required."
 
-#: apps/transactions/services/splits.py:53
+#: apps/transactions/services/splits.py:68
 msgid "Un utente non puo' comparire due volte."
 msgstr "A user can't appear twice."
 
-#: apps/transactions/services/splits.py:61
+#: apps/transactions/services/splits.py:76
 msgid "Le quote non possono essere negative."
 msgstr "Shares can't be negative."
 
-#: apps/transactions/services/splits.py:79
+#: apps/transactions/services/splits.py:94
 msgid "Le percentuali non possono essere negative."
 msgstr "Percentages can't be negative."
 
-#: apps/transactions/services/splits.py:81
+#: apps/transactions/services/splits.py:96
 msgid "Almeno una percentuale deve essere positiva."
 msgstr "At least one percentage must be positive."
 
-#: apps/transactions/services/splits.py:89
+#: apps/transactions/services/splits.py:104
 msgid "Usa o solo percentuali o solo importi esatti, non entrambi."
 msgstr "Use either only percentages or only exact amounts, not both."
 
-#: apps/transactions/services/splits.py:127
+#: apps/transactions/services/splits.py:142
 msgid "Una delle quote e' assegnata a un non membro del tracker."
 msgstr ""
 "One of the shares is assigned to someone who isn't a member of the tracker."
+
+#: apps/transactions/views.py:45
+msgid "Movimento non trovato."
+msgstr "Transaction not found."
 
 #: apps/users/serializers.py:36
 msgid "Deve essere una lista di sezioni."
