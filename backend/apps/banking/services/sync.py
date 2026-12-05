@@ -32,8 +32,11 @@ MAX_CONSENT = timedelta(days=180)
 # Ogni giro rilegge qualche giorno gia' visto: alcune banche contabilizzano in ritardo.
 OVERLAP_DAYS = 5
 DEFAULT_HISTORY_DAYS = 30
-# Prima il saldo contabile, poi il disponibile: e' quello che tornera' coi movimenti.
-BALANCE_PREFERENCE = ["CLBD", "ITBD", "XPCD", "ITAV", "CLAV", "OPBD", "OTHR"]
+# Prima il disponibile, poi il contabile (ADR 0022): il disponibile toglie gia' i
+# pagamenti con carta in attesa, che si segnano a mano (o a voce) appena fatti.
+# E' il saldo che si vede nell'app della banca; col contabile la riconciliazione
+# sballava della somma dei pagamenti in attesa (Hype, 5/12/2026: 183,01).
+BALANCE_PREFERENCE = ["ITAV", "CLAV", "XPCD", "ITBD", "CLBD", "OPBD", "OTHR"]
 
 
 def callback_url() -> str:
@@ -267,11 +270,16 @@ def parse_transaction(tx: dict) -> dict | None:
     """Da movimento Enable Banking a riga: ``None`` se non e' contabilizzato o leggibile."""
     if tx.get("status") not in (None, "BOOK"):
         return None  # i PDNG cambiano ancora importo e descrizione
-    raw_date = tx.get("booking_date") or tx.get("value_date") or tx.get("transaction_date")
-    try:
-        when = date.fromisoformat(str(raw_date)[:10])
-    except ValueError:
+    dates = {key: _date(tx.get(key)) for key in ("transaction_date", "value_date", "booking_date")}
+    booked = dates["booking_date"] or dates["value_date"] or dates["transaction_date"]
+    if booked is None:
         return None
+    # La data del movimento e' quella in cui si e' speso, non quella della
+    # contabilizzazione: Hype contabilizza i pagamenti con carta 1-3 giorni dopo
+    # e manda il giorno vero in value_date (transaction_date vuota). La
+    # contabilizzazione resta in "booked": e' quella su cui la banca filtra e
+    # su cui si fermano sync_from e synced_until.
+    when = dates["transaction_date"] or min(filter(None, [dates["value_date"], booked]))
     signed = _amount(tx.get("transaction_amount"))
     if not signed:
         return None
@@ -282,8 +290,15 @@ def parse_transaction(tx: dict) -> dict | None:
     title = " ".join(
         (counterparty.get("name") or remittance or tx.get("note") or "Movimento").split()
     )[:255]
-    return {"date": when, "title": title, "amount": abs(signed), "type": kind,
+    return {"date": when, "booked": booked, "title": title, "amount": abs(signed), "type": kind,
             "external_id": external_id(tx)}
+
+
+def _date(raw) -> date | None:
+    try:
+        return date.fromisoformat(str(raw)[:10]) if raw else None
+    except ValueError:
+        return None
 
 
 def _open_draft(bank_account: BankAccount) -> StatementImport:
@@ -392,14 +407,17 @@ def _store(bank_account: BankAccount, *, balance, raw: list[dict], date_from: da
         bank_account.bank_balance = balance
         bank_account.bank_balance_at = now
         bank_account.save(update_fields=["bank_balance", "bank_balance_at", "updated_at"])
-        # Un saldo tenuto a mano non si tocca: la banca resta solo come riferimento.
+        # Con "Saldo dalla banca" spento (es. Illimity senza il deposito) la banca
+        # resta solo come riferimento.
         if bank_account.sync_balance:
             apply_bank_balance(bank_account)
 
     rows = number_twins([row for tx in raw if (row := parse_transaction(tx))])
-    # Prima di sync_from non si importa nulla, anche se la banca lo restituisce.
+    # Prima di sync_from non si importa nulla, anche se la banca lo restituisce. Si
+    # confronta la contabilizzazione: un pagamento fatto il giorno prima e
+    # contabilizzato dopo l'ultima lettura deve entrare.
     if bank_account.sync_from:
-        rows = [row for row in rows if row["date"] >= bank_account.sync_from]
+        rows = [row for row in rows if row["booked"] >= bank_account.sync_from]
     seen = set(
         SeenBankTransaction.objects.filter(
             account=account, external_id__in=[row["external_id"] for row in rows]
@@ -434,7 +452,7 @@ def _store(bank_account: BankAccount, *, balance, raw: list[dict], date_from: da
             )
 
     if rows:
-        bank_account.synced_until = max(row["date"] for row in rows)
+        bank_account.synced_until = max(row["booked"] for row in rows)
     bank_account.last_synced_at = now
     bank_account.last_error = ""
     bank_account.save(update_fields=["synced_until", "last_synced_at", "last_error", "updated_at"])

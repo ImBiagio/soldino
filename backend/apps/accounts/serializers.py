@@ -68,9 +68,8 @@ class AccountSerializer(serializers.ModelSerializer):
         if changed:
             self._touch_balance(instance, validated_data)
             instance.save(update_fields=["balance_updated_at"])
-            if "current_balance" in validated_data:
-                # Allineato a mano: la sincronizzazione non lo deve sovrascrivere.
-                instance.bank_links.filter(sync_balance=True).update(sync_balance=False)
+            # Un conto collegato col "Saldo dalla banca" acceso torna al saldo della
+            # banca al giro dopo: l'interruttore si spegne solo a mano (ADR 0022).
         return instance
 
 

@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
 
 import {
@@ -226,6 +226,20 @@ function firstOfMonth(): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`
 }
 
+/**
+ * "Importa movimenti dal" mostra l'ultima lettura: i movimenti nuovi arrivano da
+ * li' (la banca rilegge qualche giorno prima e quelli gia' visti non tornano).
+ * Una data scelta e non ancora letta (synced_until vuoto) resta quella scelta.
+ */
+function shownSyncFrom(link: BankAccountLink): string {
+  if (link.synced_until && link.last_synced_at) {
+    const at = new Date(link.last_synced_at)
+    const pad = (n: number) => String(n).padStart(2, '0')
+    return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`
+  }
+  return link.sync_from ?? firstOfMonth()
+}
+
 const NEW_ACCOUNT = '__nuovo__'
 
 function AccountRow({
@@ -242,7 +256,10 @@ function AccountRow({
   const [creating, setCreating] = useState(false)
   const update = useUpdateBankAccount(tracker.id)
   const sync = useSyncBankAccount(tracker.id)
-  const [syncFrom, setSyncFrom] = useState(link.sync_from ?? firstOfMonth())
+  const shownFrom = shownSyncFrom(link)
+  const [syncFrom, setSyncFrom] = useState(shownFrom)
+  // Dopo "Sincronizza ora" (o il giro programmato) il campo passa all'ultima lettura.
+  useEffect(() => setSyncFrom(shownFrom), [shownFrom])
 
   // Solo i conti intestati a me: chi intesta il conto paga le sue righe.
   const mine = useMemo(
@@ -348,7 +365,7 @@ function AccountRow({
           <span className="flex-1 text-body-small text-on-surface-variant">
             {link.sync_balance
               ? gettext(
-                  'Ogni lettura aggiorna il saldo del conto. Se lo correggi a mano si spegne.',
+                  'Ogni lettura aggiorna il saldo del conto col disponibile della banca (pagamenti in attesa già tolti). Spegnilo se la banca non mostra tutto, per esempio un deposito.',
                 )
               : link.bank_balance != null
                 ? interpolate(

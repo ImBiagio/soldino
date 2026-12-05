@@ -267,14 +267,42 @@ def test_parse_transaction():
     assert parse_transaction(tx("r3", "5.00", status="PDNG")) is None
 
 
+def test_data_della_spesa_non_della_contabilizzazione():
+    """Hype: pagato il 16/11, contabilizzato il 18/11, transaction_date vuota."""
+    row = parse_transaction(tx("bk", "48.50", day="2026-11-18", value_date="2026-11-16"))
+    assert (row["date"], row["booked"]) == (date(2026, 11, 16), date(2026, 11, 18))
+    # Se la banca la manda, vince la data dell'operazione.
+    row = parse_transaction(
+        tx("op", "5.00", day="2026-11-18", value_date="2026-11-17", transaction_date="2026-11-15")
+    )
+    assert row["date"] == date(2026, 11, 15)
+    # Una valuta futura (es. carta di credito) non sposta la spesa in avanti.
+    row = parse_transaction(tx("cc", "9.00", day="2026-11-18", value_date="2026-12-10"))
+    assert row["date"] == date(2026, 11, 18)
+
+
+def test_contabilizzato_dopo_l_ultima_lettura_entra_con_la_data_della_spesa(
+    user, tracker, linked, fake
+):
+    linked.sync_from = date(2026, 12, 5)
+    linked.save()
+    fake.transactions_data = [tx("mc", "24.73", day="2026-12-05", value_date="2026-12-03")]
+    assert sync_service.sync_account(linked)["drafted"] == 1
+    line = StatementImport.objects.get(source="bank").lines.get()
+    assert line.date == date(2026, 12, 3)
+    linked.refresh_from_db()
+    assert linked.synced_until == date(2026, 12, 5)
+
+
 def test_external_id_senza_riferimento_e_stabile():
     a = tx(None, "3.00", remittance_information=["CAFFE"])
     assert parse_transaction(a)["external_id"] == parse_transaction(dict(a))["external_id"]
     assert parse_transaction(a)["external_id"].startswith("h:")
 
 
-def test_saldo_contabile_prima_del_disponibile():
-    assert pick_balance(FakeClient().balances_data) == D("1234.56")
+def test_saldo_disponibile_prima_del_contabile():
+    """Il disponibile toglie gia' i pagamenti con carta in attesa, come l'app della banca."""
+    assert pick_balance(FakeClient().balances_data) == D("999.00")
     assert pick_balance([]) is None
 
 
@@ -291,7 +319,7 @@ def test_sync_aggiorna_saldo_e_crea_bozza(api, user, tracker, linked, fake):
 
     account = linked.account
     account.refresh_from_db()
-    assert account.current_balance == D("1234.56")
+    assert account.current_balance == D("999.00")
     assert account.balance_updated_at is not None
 
     draft = StatementImport.objects.get(source="bank")
@@ -634,10 +662,33 @@ def test_cambiare_la_data_di_partenza_rilegge_da_li(api, user, tracker, linked, 
 # ------------------------------------------------------------ saldo a mano --
 
 
-def test_saldo_corretto_a_mano_non_si_sovrascrive(api, user, tracker, linked, fake):
+def test_correggere_a_mano_non_spegne_il_saldo_dalla_banca(api, user, tracker, linked, fake):
+    """ADR 0022: col saldo dalla banca acceso la lettura dopo riporta il saldo della banca."""
+    sync_service.sync_account(linked)
+    account = linked.account
+    response = api(user).patch(
+        reverse("account-detail", args=[tracker.pk, account.pk]),
+        {"current_balance": "50.00"},
+        format="json",
+    )
+    assert response.status_code == 200, response.data
+    linked.refresh_from_db()
+    assert linked.sync_balance is True
+    sync_service.sync_account(linked)
+    account.refresh_from_db()
+    assert account.current_balance == D("999.00")
+
+
+def test_saldo_a_mano_non_si_sovrascrive(api, user, tracker, linked, fake):
     """Caso reale: la banca da' il conto senza il deposito e cancellava l'allineamento."""
     sync_service.sync_account(linked)
     account = linked.account
+    response = api(user).patch(
+        reverse("bankaccount-detail", args=[tracker.pk, linked.pk]),
+        {"sync_balance": False},
+        format="json",
+    )
+    assert response.status_code == 200, response.data
     response = api(user).patch(
         reverse("account-detail", args=[tracker.pk, account.pk]),
         {"current_balance": "84700.09"},
@@ -645,7 +696,6 @@ def test_saldo_corretto_a_mano_non_si_sovrascrive(api, user, tracker, linked, fa
     )
     assert response.status_code == 200, response.data
     linked.refresh_from_db()
-    assert linked.sync_balance is False
 
     fake.balances_data = [
         {"balance_type": "CLBD", "balance_amount": {"amount": "19977.65", "currency": "EUR"}}
@@ -684,9 +734,9 @@ def test_riaccendere_il_saldo_dalla_banca_lo_applica_subito(api, user, tracker, 
         format="json",
     )
     assert response.status_code == 200, response.data
-    assert response.data["bank_balance"] == "1234.56"
+    assert response.data["bank_balance"] == "999.00"
     account.refresh_from_db()
-    assert account.current_balance == D("1234.56")
+    assert account.current_balance == D("999.00")
 
 
 def test_rinnovo_conserva_il_saldo_a_mano(user, tracker, linked, fake):
