@@ -19,9 +19,13 @@ def read_invite_token(token: str) -> str | None:
     return data.get("mid") if data else None
 
 
+def invite_url(membership) -> str:
+    """Link da aprire per accettare: lo stesso della mail, da girare anche a mano."""
+    return f"{settings.FRONTEND_BASE_URL}/inviti/{make_invite_token(membership)}"
+
+
 def send_invite_email(membership, inviter) -> str:
-    token = make_invite_token(membership)
-    url = f"{settings.FRONTEND_BASE_URL}/inviti/{token}"
+    url = invite_url(membership)
     # Chi non ha ancora un account riceve l'invito nella lingua di chi invita.
     invited = membership.user
     source = invited if invited else inviter
@@ -43,4 +47,4 @@ def send_invite_email(membership, inviter) -> str:
                 "L'invito vale 30 giorni."
             ),
         )
-    return token
+    return url

@@ -8,6 +8,58 @@ import { useCloseOnEscape } from '../lib/hooks'
 import { gettext } from '../lib/i18n'
 import type { Membership, UUID } from '../lib/types'
 
+/* ---------------------------------------------------------------- copia -- */
+
+/** Un valore da copiare (link, URL di callback); con ``shareTitle`` anche il
+ *  bottone Condividi del telefono, dove il browser lo offre. */
+export function CopyBox({
+  value,
+  shareTitle,
+  className,
+}: {
+  value: string
+  shareTitle?: string
+  className?: string
+}) {
+  const [copied, setCopied] = useState(false)
+  const canShare = Boolean(shareTitle) && typeof navigator.share === 'function'
+  return (
+    <span
+      className={clsx(
+        'mt-1.5 flex items-center gap-2 rounded-card bg-surface px-3 py-2',
+        className,
+      )}
+    >
+      <code className="min-w-0 flex-1 break-all !bg-transparent !px-0">{value}</code>
+      <button
+        type="button"
+        className="btn-text btn-sm shrink-0"
+        onClick={async () => {
+          await navigator.clipboard.writeText(value)
+          setCopied(true)
+          window.setTimeout(() => setCopied(false), 2000)
+        }}
+      >
+        <Icon name={copied ? 'check' : 'content_copy'} size={16} />
+        {copied ? gettext('Copiato') : gettext('Copia')}
+      </button>
+      {canShare && (
+        <button
+          type="button"
+          className="btn-text btn-sm shrink-0"
+          onClick={() => {
+            // Chi chiude il foglio di condivisione fa rigettare la promessa: va bene cosi'.
+            navigator.share({ title: shareTitle, url: value }).catch(() => undefined)
+          }}
+        >
+          <Icon name="share" size={16} />
+          {gettext('Condividi')}
+        </button>
+      )}
+    </span>
+  )
+}
+
 /* ---------------------------------------------------------------- icone -- */
 
 export function Icon({

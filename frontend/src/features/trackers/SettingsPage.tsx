@@ -9,6 +9,7 @@ import {
   useDeleteCategory,
   useDuplicateTracker,
   useInvite,
+  useInviteLink,
   useRemoveMember,
   useSaveCategory,
   useUpdateMember,
@@ -19,6 +20,7 @@ import { SelectField } from '../../components/selects'
 import { defaultPercentages, formatPct } from '../../components/SplitWidget'
 import {
   Avatar,
+  CopyBox,
   ErrorBanner,
   Field,
   Icon,
@@ -411,7 +413,15 @@ function MembersSection({ tracker, isOwner }: { tracker: Tracker; isOwner: boole
   const remove = useRemoveMember(tracker.id)
   const invite = useInvite(tracker.id)
   const [open, setOpen] = useState(false)
-  const [inviteLink, setInviteLink] = useState<string | null>(null)
+  const inviteLink = useInviteLink(tracker.id)
+  // Dopo l'invito (o riaprendone uno in sospeso) il modale mostra il link da girare a mano.
+  const [sent, setSent] = useState<{ email: string; url: string } | null>(null)
+
+  const showLink = async (memberId: string, email: string) => {
+    const { invite_url } = await inviteLink.mutateAsync(memberId)
+    setSent({ email, url: invite_url })
+    setOpen(true)
+  }
 
   const visible = tracker.members.filter((member) => member.status !== 'revoked')
   const maxWeight = Math.max(...visible.map((member) => Number(member.default_share_pct)), 1)
@@ -488,6 +498,14 @@ function MembersSection({ tracker, isOwner }: { tracker: Tracker; isOwner: boole
 
                 {isOwner && member.role !== 'owner' && (
                   <>
+                    {member.status === 'pending' && (
+                      <IconButton
+                        icon="link"
+                        label={gettext('Link di invito')}
+                        disabled={inviteLink.isPending}
+                        onClick={() => showLink(member.id, member.invited_email)}
+                      />
+                    )}
                     <SelectField
                       className="w-auto rounded-nested bg-surface-container px-3 py-2 text-body-medium"
                       value={member.role}
@@ -517,24 +535,42 @@ function MembersSection({ tracker, isOwner }: { tracker: Tracker; isOwner: boole
           'Pesi fra 0 e 100, non devono fare 100: a destra la percentuale che ne risulta nella divisione di default.',
         )}
       </p>
-      <ErrorBanner error={update.error ?? remove.error} />
+      <ErrorBanner error={update.error ?? remove.error ?? inviteLink.error} />
 
       <Modal
         open={open}
         onClose={() => {
           setOpen(false)
-          setInviteLink(null)
+          setSent(null)
+          invite.reset()
         }}
-        title={gettext('Invita una persona')}
+        title={sent ? gettext('Link di invito') : gettext('Invita una persona')}
       >
-        {inviteLink ? (
+        {sent ? (
           <div className="grid gap-2">
             <p className="text-body-medium">
-              {gettext('Invito creato. In sviluppo la mail va in console:')}
+              {interpolate(
+                gettext(
+                  "L'invito è stato mandato via email a %(email)s. Puoi anche girargli tu questo link, per esempio su WhatsApp:",
+                ),
+                { email: sent.email },
+                true,
+              )}
             </p>
-            <code className="block break-all rounded-row bg-surface-container p-3 text-body-small">
-              {inviteLink}
-            </code>
+            <CopyBox
+              value={sent.url}
+              shareTitle={interpolate(
+                gettext('Invito al tracker "%(tracker)s"'),
+                { tracker: tracker.name },
+                true,
+              )}
+              className="bg-surface-container"
+            />
+            <p className="text-body-small text-on-surface-variant">
+              {gettext(
+                "Il link si apre solo con quell'indirizzo email e vale 30 giorni.",
+              )}
+            </p>
           </div>
         ) : (
           <form
@@ -547,11 +583,7 @@ function MembersSection({ tracker, isOwner }: { tracker: Tracker; isOwner: boole
                 role: String(form.get('role')),
                 default_share_pct: normalizeDecimal(String(form.get('pct'))),
               })
-              setInviteLink(
-                result.invite_token
-                  ? `${window.location.origin}/inviti/${result.invite_token}`
-                  : gettext('Email inviata.'),
-              )
+              setSent({ email: result.invited_email, url: result.invite_url })
             }}
           >
             <ErrorBanner error={invite.error} />

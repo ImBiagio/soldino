@@ -281,6 +281,10 @@ class TrackerDuplicateSerializer(serializers.Serializer):
     recurring = serializers.BooleanField(default=False)
 
 
+class InviteLinkSerializer(serializers.Serializer):
+    invite_url = serializers.URLField()
+
+
 class InviteSerializer(serializers.Serializer):
     email = serializers.EmailField()
     role = serializers.ChoiceField(

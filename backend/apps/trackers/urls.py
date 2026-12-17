@@ -39,6 +39,8 @@ urlpatterns = [
     path("invites/<str:token>", InvitePreviewView.as_view(), name="invite-preview"),
     path("invites/<str:token>/accept", InviteAcceptView.as_view(), name="invite-accept"),
     # GET /api/trackers/{id}/members -> lista membri (piano §2.3)
+    path("trackers/<uuid:tracker_pk>/members/<uuid:pk>/invite-link",
+         MembershipViewSet.as_view({"get": "invite_link"}), name="membership-invite-link"),
     *nested(
         "members",
         MembershipViewSet,

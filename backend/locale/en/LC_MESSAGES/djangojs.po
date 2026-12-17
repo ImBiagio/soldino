@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Soldino\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 18:54+0100\n"
+"POT-Creation-Date: 2026-12-17 21:27+0100\n"
 "PO-Revision-Date: 2026-10-16 10:30+0200\n"
 "Last-Translator: Soldino\n"
 "Language-Team: English\n"
@@ -204,6 +204,15 @@ msgstr "Uncategorised"
 
 msgid "Nessuno"
 msgstr "None"
+
+msgid "Copiato"
+msgstr "Copied"
+
+msgid "Copia"
+msgstr "Copy"
+
+msgid "Condividi"
+msgstr "Share"
 
 msgid "Nascondi password"
 msgstr "Hide password"
@@ -810,12 +819,6 @@ msgstr "Verifying…"
 
 msgid "Verifica e salva"
 msgstr "Verify and save"
-
-msgid "Copiato"
-msgstr "Copied"
-
-msgid "Copia"
-msgstr "Copy"
 
 msgid "Andamento del patrimonio di %(name)s"
 msgstr "%(name)s's net worth over time"
@@ -2055,6 +2058,9 @@ msgstr "%(name)s's weight"
 msgid "conta da attivo"
 msgstr "counts once active"
 
+msgid "Link di invito"
+msgstr "Invite link"
+
 msgid "Ruolo di %(name)s"
 msgstr "%(name)s's role"
 
@@ -2068,11 +2074,16 @@ msgstr ""
 msgid "Invita una persona"
 msgstr "Invite someone"
 
-msgid "Invito creato. In sviluppo la mail va in console:"
-msgstr "Invite created. In development the email goes to the console:"
+msgid ""
+"L'invito è stato mandato via email a %(email)s. Puoi anche girargli tu "
+"questo link, per esempio su WhatsApp:"
+msgstr "The invite was emailed to %(email)s. You can also send them this link yourself, for example on WhatsApp:"
 
-msgid "Email inviata."
-msgstr "Email sent."
+msgid "Invito al tracker \"%(tracker)s\""
+msgstr "Invite to the tracker \"%(tracker)s\""
+
+msgid "Il link si apre solo con quell'indirizzo email e vale 30 giorni."
+msgstr "The link only works with that email address and is valid for 30 days."
 
 msgid "Email"
 msgstr "Email"

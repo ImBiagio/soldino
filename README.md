@@ -165,7 +165,11 @@ risposta.
 porta a `/inviti/<token>`, un'anteprima pubblica; chi non è dentro entra con
 cornhub e torna lì, chi non ha un account lo crea su cornhub
 (`register_url` da `GET /api/auth/config`, in un'altra scheda: la
-registrazione di cornhub non riporta indietro) e poi torna ad accedere. Le
+registrazione di cornhub non riporta indietro) e poi torna ad accedere. Dopo
+l'invito il proprietario vede anche il **link di invito** da copiare o
+condividere (WhatsApp, messaggi), e lo riapre dal bottone link accanto a ogni
+invito in sospeso (`GET trackers/<id>/members/<id>/invite-link`, solo owner):
+il link vale 30 giorni e si accetta solo con l'email invitata. Le
 mail partono dal `worker` Celery dopo il commit (l'SMTP può essere lento o giù:
 riprova con attesa crescente), in testo e HTML con un solo layout
 (`backend/templates/emails/`). In produzione SMTP di Brevo, lo stesso account

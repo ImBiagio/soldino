@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from django.conf import settings
 from django.db import transaction as db_transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -25,13 +24,14 @@ from apps.transactions.services.reports import (
 from apps.users.serializers import UserBriefSerializer
 
 from .duplicate import duplicate_tracker
-from .invites import read_invite_token, send_invite_email
+from .invites import invite_url, read_invite_token, send_invite_email
 from .methods import active_memberships
 from .models import Category, Membership, Tracker
 from .serializers import (
     BalanceHistoryQuerySerializer,
     CategorySerializer,
     ForecastQuerySerializer,
+    InviteLinkSerializer,
     InviteSerializer,
     MembershipSerializer,
     SummaryQuerySerializer,
@@ -135,11 +135,10 @@ class TrackerViewSet(TrackerScopedMixin, viewsets.ModelViewSet):
             default_share_pct=serializer.validated_data["default_share_pct"],
             status=Membership.Status.PENDING,
         )
-        token = send_invite_email(membership, request.user.display_name or request.user.email)
-        payload = MembershipSerializer(membership).data
-        if settings.DEBUG:
-            # In sviluppo la mail va in console: il token serve a mano.
-            payload["invite_token"] = token
+        url = send_invite_email(membership, request.user.display_name or request.user.email)
+        # Il link si puo' girare anche a mano (WhatsApp, messaggi): vale solo per
+        # l'email invitata, quindi non apre il tracker a chi lo intercetta.
+        payload = {**MembershipSerializer(membership).data, "invite_url": url}
         return Response(payload, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=["get"], permission_classes=[IsAuthenticated, IsTrackerMember])
@@ -287,6 +286,22 @@ class MembershipViewSet(
             )
         instance.status = Membership.Status.REVOKED
         instance.save(update_fields=["status", "updated_at"])
+
+    @extend_schema(request=None, responses={200: InviteLinkSerializer})
+    def invite_link(self, request, *args, **kwargs):
+        """Il link di un invito in sospeso, per mandarlo di nuovo a mano."""
+        membership = self.get_object()
+        actor = self.get_membership()
+        if actor is None or actor.role != Membership.Role.OWNER:
+            self.permission_denied(
+                self.request, message=_("Solo il proprietario vede il link di invito.")
+            )
+        if membership.status != Membership.Status.PENDING:
+            return Response(
+                {"detail": _("Questa persona ha gia' accettato l'invito.")},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response({"invite_url": invite_url(membership)})
 
 
 class CategoryViewSet(TrackerScopedMixin, viewsets.ModelViewSet):

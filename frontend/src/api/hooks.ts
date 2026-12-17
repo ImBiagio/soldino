@@ -206,8 +206,16 @@ export function useInvite(trackerId: UUID) {
   const invalidate = useTrackerInvalidation(trackerId)
   return useMutation({
     mutationFn: (body: { email: string; role: string; default_share_pct: string }) =>
-      api.post<Membership & { invite_token?: string }>(`${trackerBase(trackerId)}/invite`, body),
+      api.post<Membership & { invite_url: string }>(`${trackerBase(trackerId)}/invite`, body),
     onSuccess: invalidate,
+  })
+}
+
+/** Il link di un invito ancora in sospeso, chiesto solo quando serve. */
+export function useInviteLink(trackerId: UUID) {
+  return useMutation({
+    mutationFn: (memberId: UUID) =>
+      api.get<{ invite_url: string }>(`${trackerBase(trackerId)}/members/${memberId}/invite-link`),
   })
 }
 
