@@ -24,7 +24,13 @@ from apps.transactions.services.reports import (
 from apps.users.serializers import UserBriefSerializer
 
 from .duplicate import duplicate_tracker
-from .invites import invite_url, read_invite_token, send_invite_email
+from .invites import (
+    invite_url,
+    join_url,
+    new_join_code,
+    read_invite_token,
+    send_invite_email,
+)
 from .methods import active_memberships
 from .models import Category, Membership, Tracker
 from .serializers import (
@@ -33,6 +39,8 @@ from .serializers import (
     ForecastQuerySerializer,
     InviteLinkSerializer,
     InviteSerializer,
+    JoinLinkSerializer,
+    JoinPreviewSerializer,
     MembershipSerializer,
     SummaryQuerySerializer,
     TrackerDuplicateSerializer,
@@ -110,6 +118,9 @@ class TrackerViewSet(TrackerScopedMixin, viewsets.ModelViewSet):
     @action(detail=True, methods=["post"], permission_classes=[IsAuthenticated, IsTrackerOwner])
     def invite(self, request, pk=None):
         tracker = self.get_object()
+        # Le rotte sono scritte a mano (urls.py), non da un router: il
+        # ``permission_classes`` di @action non si applica, il controllo e' qui.
+        self._require_owner(tracker, _("Solo il proprietario invita."))
         serializer = InviteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         email = normalize_email(serializer.validated_data["email"])
@@ -140,6 +151,34 @@ class TrackerViewSet(TrackerScopedMixin, viewsets.ModelViewSet):
         # l'email invitata, quindi non apre il tracker a chi lo intercetta.
         payload = {**MembershipSerializer(membership).data, "invite_url": url}
         return Response(payload, status=status.HTTP_201_CREATED)
+
+    @extend_schema(methods=["GET", "DELETE"], request=None, responses={200: JoinLinkSerializer})
+    @extend_schema(
+        methods=["POST", "PATCH"], request=JoinLinkSerializer,
+        responses={200: JoinLinkSerializer},
+    )
+    @action(
+        detail=True,
+        methods=["get", "post", "patch", "delete"],
+        permission_classes=[IsAuthenticated, IsTrackerOwner],
+    )
+    def join_link(self, request, pk=None):
+        """Link pubblico per entrare (ADR 0024). POST lo crea o lo rigenera
+        (il vecchio smette di funzionare), PATCH cambia solo il ruolo, DELETE
+        lo spegne."""
+        tracker = self.get_object()
+        self._require_owner(tracker, _("Solo il proprietario gestisce il link per entrare."))
+        if request.method in ("POST", "PATCH"):
+            serializer = JoinLinkSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            tracker.join_role = serializer.validated_data["role"]
+            if request.method == "POST" or not tracker.join_code:
+                tracker.join_code = new_join_code()
+            tracker.save(update_fields=["join_code", "join_role", "updated_at"])
+        elif request.method == "DELETE":
+            tracker.join_code = None
+            tracker.save(update_fields=["join_code", "updated_at"])
+        return Response({"url": join_url(tracker), "role": tracker.join_role})
 
     @action(detail=True, methods=["get"], permission_classes=[IsAuthenticated, IsTrackerMember])
     def balances(self, request, pk=None):
@@ -375,3 +414,76 @@ class InvitePreviewView(APIView):
                 "status": membership.status,
             }
         )
+
+
+def _joinable(code: str):
+    return (
+        Tracker.objects.filter(join_code=code, archived_at__isnull=True)
+        .select_related("owner")
+        .first()
+    )
+
+
+class JoinPreviewView(APIView):
+    """Di che tracker e' il link pubblico, anche per chi non e' ancora loggato."""
+
+    permission_classes = [AllowAny]
+    throttle_scope = "auth"
+
+    @extend_schema(responses={200: JoinPreviewSerializer})
+    def get(self, request, code: str):
+        tracker = _joinable(code)
+        if tracker is None:
+            return Response(
+                {"detail": _("Link non valido o disattivato.")},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response(
+            {
+                "tracker_name": tracker.name,
+                "owner_name": tracker.owner.display_name or tracker.owner.email,
+                "role": tracker.join_role,
+                "members": tracker.active_members().count(),
+            }
+        )
+
+
+class JoinAcceptView(APIView):
+    """Entra nel tracker dal link pubblico: chi lo apre diventa membro attivo."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_scope = "auth"
+
+    @extend_schema(request=None, responses={200: MembershipSerializer})
+    @db_transaction.atomic
+    def post(self, request, code: str):
+        tracker = _joinable(code)
+        if tracker is None:
+            return Response(
+                {"detail": _("Link non valido o disattivato.")},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        user = request.user
+        memberships = Membership.objects.select_for_update().filter(tracker=tracker)
+        existing = memberships.filter(models_q(user=user, invited_email=user.email)).first()
+        if existing and existing.status == Membership.Status.REVOKED:
+            # Chi e' stato tolto non rientra dal link: serve un invito nuovo.
+            return Response(
+                {"detail": _("Sei stato tolto da questo tracker: chiedi al proprietario "
+                             "di invitarti di nuovo.")},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        if existing is None:
+            existing = Membership.objects.create(
+                tracker=tracker,
+                user=user,
+                invited_email=user.email,
+                role=tracker.join_role,
+                status=Membership.Status.ACTIVE,
+            )
+        elif existing.status == Membership.Status.PENDING:
+            # Aveva gia' un invito per email: vale quello, col suo ruolo e peso.
+            existing.user = user
+            existing.status = Membership.Status.ACTIVE
+            existing.save(update_fields=["user", "status", "updated_at"])
+        return Response({**MembershipSerializer(existing).data, "tracker_id": str(tracker.pk)})

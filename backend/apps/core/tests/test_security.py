@@ -108,6 +108,21 @@ def test_solo_il_proprietario_modifica_il_tracker(api, tracker, role):
     assert api(tracker.owner).patch(url, {"name": "Mio"}, format="json").status_code == 200
 
 
+@pytest.mark.parametrize("role", [Membership.Role.EDITOR, Membership.Role.VIEWER])
+def test_solo_il_proprietario_invita(api, tracker, role):
+    member = UserFactory()
+    Membership.objects.create(
+        tracker=tracker, user=member, role=role, status=Membership.Status.ACTIVE
+    )
+    response = api(member).post(
+        reverse("tracker-invite", args=[tracker.pk]),
+        {"email": "nuovo@soldino.test", "role": "editor"},
+        format="json",
+    )
+    assert response.status_code == 403
+    assert not Membership.objects.filter(invited_email="nuovo@soldino.test").exists()
+
+
 def test_non_si_invita_un_secondo_proprietario(api, tracker, user):
     response = api(user).post(
         reverse("tracker-invite", args=[tracker.pk]),

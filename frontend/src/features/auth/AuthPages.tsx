@@ -7,7 +7,8 @@ import { LanguageSwitcher } from '../../components/LanguageSwitcher'
 import { ErrorBanner, Icon, Skeleton } from '../../components/ui'
 import { api } from '../../lib/api'
 import { loginUrl, useAuth } from '../../lib/auth'
-import { gettext, interpolate } from '../../lib/i18n'
+import { gettext, interpolate, ngettext } from '../../lib/i18n'
+import { ROLE_LABEL } from '../../lib/labels'
 
 /** Pagina piena: pannello primary con il marchio, card chiara con il form. */
 function Shell({
@@ -207,6 +208,114 @@ export function AcceptInvitePage() {
                 <p className="text-body-small text-on-surface-variant">
                   {gettext(
                     "Usa lo stesso indirizzo dell'invito. Confermata la mail, torna su questa pagina e premi Accedi.",
+                  )}
+                </p>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+    </Shell>
+  )
+}
+
+interface JoinPreview {
+  tracker_name: string
+  owner_name: string
+  role: 'editor' | 'viewer'
+  members: number
+}
+
+/** Link pubblico per entrare in un tracker (ADR 0024): vale per chiunque lo apra. */
+export function JoinTrackerPage() {
+  const { code } = useParams()
+  const { user, ready } = useAuth()
+  const { data: config } = useAuthConfig()
+  const navigate = useNavigate()
+  const [preview, setPreview] = useState<JoinPreview | null>(null)
+  const [error, setError] = useState<unknown>(null)
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    if (!code) return
+    api.get<JoinPreview>(`/api/join/${code}`).then(setPreview).catch(setError)
+  }, [code])
+
+  if (!ready) {
+    return (
+      <Shell title={gettext('Entra nel tracker')}>
+        <Skeleton className="h-12" />
+      </Shell>
+    )
+  }
+
+  return (
+    <Shell title={gettext('Entra nel tracker')}>
+      <div className="grid gap-3">
+        <ErrorBanner error={error} />
+        {preview && (
+          <div className="rounded-row bg-surface-container p-4">
+            <p className="text-body-large font-medium">{preview.tracker_name}</p>
+            <p className="text-body-small text-on-surface-variant">
+              {interpolate(
+                ngettext(
+                  'Di %(owner)s · %(count)s persona dentro · entri come %(role)s',
+                  'Di %(owner)s · %(count)s persone dentro · entri come %(role)s',
+                  preview.members,
+                ),
+                {
+                  owner: preview.owner_name,
+                  count: preview.members,
+                  role: ROLE_LABEL[preview.role],
+                },
+                true,
+              )}
+            </p>
+          </div>
+        )}
+        {user ? (
+          <button
+            type="button"
+            className="btn-filled w-full"
+            disabled={busy || !preview}
+            onClick={async () => {
+              setBusy(true)
+              setError(null)
+              try {
+                const joined = await api.post<{ tracker_id: string }>(`/api/join/${code}/accept`)
+                navigate(`/t/${joined.tracker_id}`)
+              } catch (err) {
+                setError(err)
+              } finally {
+                setBusy(false)
+              }
+            }}
+          >
+            <Icon name="login" size={20} />
+            {gettext('Entra')}
+          </button>
+        ) : (
+          <div className="grid gap-2">
+            <p className="text-body-medium text-on-surface-variant">
+              {gettext('Accedi con il tuo account cornhub per entrare.')}
+            </p>
+            <a className="btn-filled w-full" href={loginUrl(`/entra/${code ?? ''}`)}>
+              <Icon name="login" size={18} />
+              {gettext('Accedi con cornhub')}
+            </a>
+            {config && (
+              <>
+                <a
+                  className="btn-outlined w-full"
+                  href={config.register_url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {gettext('Crea un account su cornhub')}
+                </a>
+                <p className="text-body-small text-on-surface-variant">
+                  {gettext(
+                    'Non hai ancora un account? Crealo, conferma la mail, poi torna su questa pagina e premi Accedi.',
                   )}
                 </p>
               </>

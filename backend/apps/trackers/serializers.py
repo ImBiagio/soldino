@@ -281,6 +281,23 @@ class TrackerDuplicateSerializer(serializers.Serializer):
     recurring = serializers.BooleanField(default=False)
 
 
+class JoinLinkSerializer(serializers.Serializer):
+    """Il link pubblico del tracker, visto dal proprietario."""
+
+    url = serializers.URLField(allow_null=True, read_only=True)
+    role = serializers.ChoiceField(
+        choices=[Membership.Role.EDITOR, Membership.Role.VIEWER],
+        default=Membership.Role.EDITOR,
+    )
+
+
+class JoinPreviewSerializer(serializers.Serializer):
+    tracker_name = serializers.CharField()
+    owner_name = serializers.CharField()
+    role = serializers.CharField()
+    members = serializers.IntegerField()
+
+
 class InviteLinkSerializer(serializers.Serializer):
     invite_url = serializers.URLField()
 

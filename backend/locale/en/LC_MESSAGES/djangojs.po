@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Soldino\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 21:27+0100\n"
+"POT-Creation-Date: 2026-12-17 21:45+0100\n"
 "PO-Revision-Date: 2026-10-16 10:30+0200\n"
 "Last-Translator: Soldino\n"
 "Language-Team: English\n"
@@ -427,6 +427,25 @@ msgid ""
 msgstr ""
 "Use the same address the invite was sent to. Once your email is confirmed, "
 "come back to this page and sign in."
+
+msgid "Entra nel tracker"
+msgstr "Join the tracker"
+
+msgid "Di %(owner)s · %(count)s persona dentro · entri come %(role)s"
+msgid_plural "Di %(owner)s · %(count)s persone dentro · entri come %(role)s"
+msgstr[0] "By %(owner)s · %(count)s person in · you join as %(role)s"
+msgstr[1] "By %(owner)s · %(count)s people in · you join as %(role)s"
+
+msgid "Entra"
+msgstr "Join"
+
+msgid "Accedi con il tuo account cornhub per entrare."
+msgstr "Sign in with your cornhub account to join."
+
+msgid ""
+"Non hai ancora un account? Crealo, conferma la mail, poi torna su questa "
+"pagina e premi Accedi."
+msgstr "No account yet? Create one, confirm your email, then come back to this page and sign in."
 
 msgid "Collegamento non riuscito"
 msgstr "Connection failed"
@@ -2077,7 +2096,9 @@ msgstr "Invite someone"
 msgid ""
 "L'invito è stato mandato via email a %(email)s. Puoi anche girargli tu "
 "questo link, per esempio su WhatsApp:"
-msgstr "The invite was emailed to %(email)s. You can also send them this link yourself, for example on WhatsApp:"
+msgstr ""
+"The invite was emailed to %(email)s. You can also send them this link "
+"yourself, for example on WhatsApp:"
 
 msgid "Invito al tracker \"%(tracker)s\""
 msgstr "Invite to the tracker \"%(tracker)s\""
@@ -2096,6 +2117,33 @@ msgstr "Default weight"
 
 msgid "Invia invito"
 msgstr "Send invite"
+
+msgid "Entra come"
+msgstr "Joins as"
+
+msgid "Link per entrare"
+msgstr "Join link"
+
+msgid ""
+"Chi apre il link entra nel tracker con il suo account cornhub, e se non ce "
+"l'ha lo crea. Giralo solo a chi vuoi dentro: puoi cambiarlo o spegnerlo "
+"quando vuoi."
+msgstr "Whoever opens the link joins the tracker with their cornhub account, creating one if they don't have it. Only share it with people you want in: you can change it or turn it off at any time."
+
+msgid "Entra nel tracker \"%(tracker)s\" su Soldino"
+msgstr "Join the tracker \"%(tracker)s\" on Soldino"
+
+msgid "Nuovo link"
+msgstr "New link"
+
+msgid "Spegni"
+msgstr "Turn off"
+
+msgid "Con un nuovo link, o spegnendolo, quello di prima smette di funzionare."
+msgstr "With a new link, or turning it off, the previous one stops working."
+
+msgid "Crea il link"
+msgstr "Create link"
 
 msgid "Categorie"
 msgstr "Categories"

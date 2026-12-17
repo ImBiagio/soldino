@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import secrets
+
 from django.conf import settings
 from django.utils import translation
 from django.utils.translation import gettext as _
@@ -48,3 +50,14 @@ def send_invite_email(membership, inviter) -> str:
             ),
         )
     return url
+
+
+def new_join_code() -> str:
+    """Codice del link pubblico: 128 bit casuali, non si indovina."""
+    return secrets.token_urlsafe(16)
+
+
+def join_url(tracker) -> str | None:
+    if not tracker.join_code:
+        return None
+    return f"{settings.FRONTEND_BASE_URL}/entra/{tracker.join_code}"

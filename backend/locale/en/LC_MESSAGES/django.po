@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Soldino\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 21:27+0100\n"
+"POT-Creation-Date: 2026-12-17 21:45+0100\n"
 "PO-Revision-Date: 2026-10-16 10:30+0200\n"
 "Last-Translator: Soldino\n"
 "Language-Team: English\n"
@@ -246,12 +246,12 @@ msgstr "Invalid format: [{user, share_pct}]."
 msgid "Questa occorrenza e' gia' stata gestita."
 msgstr "This occurrence has already been handled."
 
-#: apps/trackers/invites.py:36
+#: apps/trackers/invites.py:38
 #, python-format
 msgid "%(inviter)s ti ha invitato su Soldino"
 msgstr "%(inviter)s invited you to Soldino"
 
-#: apps/trackers/invites.py:39
+#: apps/trackers/invites.py:41
 #, python-format
 msgid ""
 "%(inviter)s ti ha invitato nel tracker \"%(tracker)s\" su Soldino, per "
@@ -260,11 +260,11 @@ msgstr ""
 "%(inviter)s invited you to the tracker \"%(tracker)s\" on Soldino, to keep "
 "track of shared expenses together."
 
-#: apps/trackers/invites.py:43
+#: apps/trackers/invites.py:45
 msgid "Apri l'invito"
 msgstr "Open the invite"
 
-#: apps/trackers/invites.py:46
+#: apps/trackers/invites.py:48
 msgid ""
 "Se non hai ancora un account, crealo con questo stesso indirizzo email. "
 "L'invito vale 30 giorni."
@@ -345,77 +345,95 @@ msgstr "The name is required."
 msgid "Esiste gia' una categoria con questo nome."
 msgstr "A category with this name already exists."
 
-#: apps/trackers/serializers.py:314
+#: apps/trackers/serializers.py:331
 msgid "Categoria non valida."
 msgstr "Invalid category."
 
-#: apps/trackers/serializers.py:337
+#: apps/trackers/serializers.py:354
 msgid "Al massimo tre anni per volta."
 msgstr "At most three years at a time."
 
-#: apps/trackers/views.py:61
+#: apps/trackers/views.py:69
 msgid "Solo il proprietario puo' modificare il tracker."
 msgstr "Only the owner can edit the tracker."
 
-#: apps/trackers/views.py:73
+#: apps/trackers/views.py:81
 msgid "Solo il proprietario puo' eliminare il tracker."
 msgstr "Only the owner can delete the tracker."
 
-#: apps/trackers/views.py:82
+#: apps/trackers/views.py:90
 msgid "Solo il proprietario puo' archiviare il tracker."
 msgstr "Only the owner can archive the tracker."
 
-#: apps/trackers/views.py:91
+#: apps/trackers/views.py:99
 msgid "Solo il proprietario puo' ripristinare il tracker."
 msgstr "Only the owner can restore the tracker."
 
-#: apps/trackers/views.py:102
+#: apps/trackers/views.py:110
 msgid "Solo il proprietario puo' duplicare il tracker."
 msgstr "Only the owner can duplicate the tracker."
 
-#: apps/trackers/views.py:126
+#: apps/trackers/views.py:123
+msgid "Solo il proprietario invita."
+msgstr "Only the owner can send invites."
+
+#: apps/trackers/views.py:137
 msgid "Questa persona e' gia' invitata o gia' membro."
 msgstr "This person has already been invited or is already a member."
 
-#: apps/trackers/views.py:265
+#: apps/trackers/views.py:170
+msgid "Solo il proprietario gestisce il link per entrare."
+msgstr "Only the owner can manage the join link."
+
+#: apps/trackers/views.py:304
 msgid "Solo il proprietario modifica i membri."
 msgstr "Only the owner can edit members."
 
-#: apps/trackers/views.py:273
+#: apps/trackers/views.py:312
 msgid "Il proprietario non puo' declassare se stesso."
 msgstr "The owner can't demote themselves."
 
-#: apps/trackers/views.py:281
+#: apps/trackers/views.py:320
 msgid "Solo il proprietario rimuove i membri."
 msgstr "Only the owner can remove members."
 
-#: apps/trackers/views.py:285
+#: apps/trackers/views.py:324
 msgid "Il proprietario non si puo' rimuovere."
 msgstr "The owner can't be removed."
 
-#: apps/trackers/views.py:297
+#: apps/trackers/views.py:336
 msgid "Solo il proprietario vede il link di invito."
 msgstr "Only the owner can see the invite link."
 
-#: apps/trackers/views.py:301
+#: apps/trackers/views.py:340
 msgid "Questa persona ha gia' accettato l'invito."
 msgstr "This person has already accepted the invite."
 
-#: apps/trackers/views.py:326 apps/trackers/views.py:368
+#: apps/trackers/views.py:365 apps/trackers/views.py:407
 msgid "Invito non valido o scaduto."
 msgstr "Invalid or expired invite."
 
-#: apps/trackers/views.py:331
+#: apps/trackers/views.py:370
 msgid "Invito non piu' disponibile."
 msgstr "Invite no longer available."
 
-#: apps/trackers/views.py:338
+#: apps/trackers/views.py:377
 msgid "L'invito e' intestato a un altro utente."
 msgstr "The invite is for another user."
 
-#: apps/trackers/views.py:344
+#: apps/trackers/views.py:383
 msgid "L'invito e' stato inviato a un altro indirizzo email."
 msgstr "The invite was sent to a different email address."
+
+#: apps/trackers/views.py:438 apps/trackers/views.py:463
+msgid "Link non valido o disattivato."
+msgstr "Invalid or disabled link."
+
+#: apps/trackers/views.py:472
+msgid ""
+"Sei stato tolto da questo tracker: chiedi al proprietario di invitarti di "
+"nuovo."
+msgstr "You were removed from this tracker: ask the owner to invite you again."
 
 #: apps/transactions/models.py:109 apps/transactions/services/splits.py:83
 #, python-format

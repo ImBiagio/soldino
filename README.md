@@ -169,8 +169,16 @@ registrazione di cornhub non riporta indietro) e poi torna ad accedere. Dopo
 l'invito il proprietario vede anche il **link di invito** da copiare o
 condividere (WhatsApp, messaggi), e lo riapre dal bottone link accanto a ogni
 invito in sospeso (`GET trackers/<id>/members/<id>/invite-link`, solo owner):
-il link vale 30 giorni e si accetta solo con l'email invitata. Le
-mail partono dal `worker` Celery dopo il commit (l'SMTP può essere lento o giù:
+il link vale 30 giorni e si accetta solo con l'email invitata.
+
+**Link per entrare** ([ADR 0024](docs/decisions/0024-link-pubblico-per-entrare.md)):
+in alternativa all'invito per email il proprietario accende da Setup un link
+unico del tracker (`/entra/<codice>`) da girare a tutti, per esempio nella chat
+di un gruppo. Chi lo apre entra con cornhub (o si registra lì) col ruolo
+scelto per il link; il link si rigenera o si spegne quando si vuole, e chi è
+stato tolto non rientra da lì.
+
+Le mail partono dal `worker` Celery dopo il commit (l'SMTP può essere lento o giù:
 riprova con attesa crescente), in testo e HTML con un solo layout
 (`backend/templates/emails/`). In produzione SMTP di Brevo, lo stesso account
 di cinemino.

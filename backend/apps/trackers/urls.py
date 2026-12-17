@@ -6,6 +6,8 @@ from .views import (
     CategoryViewSet,
     InviteAcceptView,
     InvitePreviewView,
+    JoinAcceptView,
+    JoinPreviewView,
     MembershipViewSet,
     TrackerViewSet,
 )
@@ -26,6 +28,11 @@ urlpatterns = [
          name="tracker-duplicate"),
     path("trackers/<uuid:pk>/invite", TrackerViewSet.as_view({"post": "invite"}),
          name="tracker-invite"),
+    path("trackers/<uuid:pk>/join-link",
+         TrackerViewSet.as_view({
+             "get": "join_link", "post": "join_link", "patch": "join_link", "delete": "join_link",
+         }),
+         name="tracker-join-link"),
     path("trackers/<uuid:pk>/balances", TrackerViewSet.as_view({"get": "balances"}),
          name="tracker-balances"),
     path("trackers/<uuid:pk>/summary", TrackerViewSet.as_view({"get": "summary"}),
@@ -38,6 +45,8 @@ urlpatterns = [
          TrackerViewSet.as_view({"get": "reconciliation"}), name="tracker-reconciliation"),
     path("invites/<str:token>", InvitePreviewView.as_view(), name="invite-preview"),
     path("invites/<str:token>/accept", InviteAcceptView.as_view(), name="invite-accept"),
+    path("join/<str:code>", JoinPreviewView.as_view(), name="join-preview"),
+    path("join/<str:code>/accept", JoinAcceptView.as_view(), name="join-accept"),
     # GET /api/trackers/{id}/members -> lista membri (piano §2.3)
     path("trackers/<uuid:tracker_pk>/members/<uuid:pk>/invite-link",
          MembershipViewSet.as_view({"get": "invite_link"}), name="membership-invite-link"),

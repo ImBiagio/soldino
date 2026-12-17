@@ -44,6 +44,10 @@ class Tracker(BaseModel):
     bank_sync_frequency = models.CharField(
         max_length=8, choices=BankSync.choices, default=BankSync.MONTHLY
     )
+    # Link pubblico per entrare (ADR 0024): chi lo apre entra col ruolo
+    # ``join_role``. Vuoto = spento; rigenerarlo invalida il vecchio.
+    join_code = models.CharField(max_length=32, null=True, blank=True, unique=True)
+    join_role = models.CharField(max_length=10, default="editor")
     simplify_debts = models.BooleanField(
         default=True,
         help_text="Chiude i debiti col minor numero di bonifici, anche fra persone "

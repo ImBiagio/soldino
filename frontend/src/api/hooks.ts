@@ -211,6 +211,36 @@ export function useInvite(trackerId: UUID) {
   })
 }
 
+export interface JoinLink {
+  url: string | null
+  role: 'editor' | 'viewer'
+}
+
+/** Link pubblico per entrare nel tracker (ADR 0024), solo per il proprietario. */
+export function useJoinLink(trackerId: UUID, enabled: boolean) {
+  return useQuery({
+    queryKey: ['trackers', trackerId, 'join-link'],
+    queryFn: () => api.get<JoinLink>(`${trackerBase(trackerId)}/join-link`),
+    enabled,
+  })
+}
+
+/** create = nuovo link (il vecchio smette di valere), role = solo il ruolo, off = spento. */
+export function useSetJoinLink(trackerId: UUID) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (
+      change: { action: 'create' | 'role'; role: JoinLink['role'] } | { action: 'off' },
+    ) => {
+      const path = `${trackerBase(trackerId)}/join-link`
+      if (change.action === 'off') return api.delete<JoinLink>(path)
+      const body = { role: change.role }
+      return change.action === 'create' ? api.post<JoinLink>(path, body) : api.patch<JoinLink>(path, body)
+    },
+    onSuccess: (data) => client.setQueryData(['trackers', trackerId, 'join-link'], data),
+  })
+}
+
 /** Il link di un invito ancora in sospeso, chiesto solo quando serve. */
 export function useInviteLink(trackerId: UUID) {
   return useMutation({

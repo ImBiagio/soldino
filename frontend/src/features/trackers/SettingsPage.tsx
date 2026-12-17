@@ -10,11 +10,14 @@ import {
   useDuplicateTracker,
   useInvite,
   useInviteLink,
+  useJoinLink,
+  useSetJoinLink,
   useRemoveMember,
   useSaveCategory,
   useUpdateMember,
   useUpdateTracker,
 } from '../../api/hooks'
+import type { JoinLink } from '../../api/hooks'
 import { activeMembers } from '../../components/Layout'
 import { SelectField } from '../../components/selects'
 import { defaultPercentages, formatPct } from '../../components/SplitWidget'
@@ -536,6 +539,7 @@ function MembersSection({ tracker, isOwner }: { tracker: Tracker; isOwner: boole
         )}
       </p>
       <ErrorBanner error={update.error ?? remove.error ?? inviteLink.error} />
+      {isOwner && <JoinLinkBlock tracker={tracker} />}
 
       <Modal
         open={open}
@@ -603,6 +607,100 @@ function MembersSection({ tracker, isOwner }: { tracker: Tracker; isOwner: boole
         )}
       </Modal>
     </section>
+  )
+}
+
+/** Link pubblico per entrare (ADR 0024): chiunque lo apra entra, col ruolo scelto. */
+function JoinLinkBlock({ tracker }: { tracker: Tracker }) {
+  const { data, isLoading } = useJoinLink(tracker.id, true)
+  const set = useSetJoinLink(tracker.id)
+  const [role, setRole] = useState<JoinLink['role']>('editor')
+  const roleLabel = gettext('Entra come')
+
+  return (
+    <div className="mt-5 grid gap-3 border-t border-outline-variant pt-5">
+      <div>
+        <h3 className="flex items-center gap-2 text-body-large font-medium">
+          <Icon name="link" size={20} />
+          {gettext('Link per entrare')}
+        </h3>
+        <p className="mt-1 text-body-small text-on-surface-variant">
+          {gettext(
+            "Chi apre il link entra nel tracker con il suo account cornhub, e se non ce l'ha lo crea. Giralo solo a chi vuoi dentro: puoi cambiarlo o spegnerlo quando vuoi.",
+          )}
+        </p>
+      </div>
+
+      {isLoading ? (
+        <Skeleton className="h-12" />
+      ) : data?.url ? (
+        <>
+          <CopyBox
+            value={data.url}
+            shareTitle={interpolate(
+              gettext('Entra nel tracker "%(tracker)s" su Soldino'),
+              { tracker: tracker.name },
+              true,
+            )}
+            className="!mt-0 bg-surface-container"
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-body-small text-on-surface-variant">{roleLabel}</span>
+            <SelectField
+              className="w-auto rounded-nested bg-surface-container px-3 py-2 text-body-medium"
+              value={data.role}
+              options={ROLE_OPTIONS}
+              onChange={(value) => set.mutate({ action: 'role', role: value as JoinLink['role'] })}
+              ariaLabel={roleLabel}
+            />
+            <div className="ml-auto flex flex-wrap gap-1">
+              <button
+                type="button"
+                className="btn-text btn-sm"
+                disabled={set.isPending}
+                onClick={() => set.mutate({ action: 'create', role: data.role })}
+              >
+                <Icon name="refresh" size={16} />
+                {gettext('Nuovo link')}
+              </button>
+              <button
+                type="button"
+                className="btn-text btn-sm"
+                disabled={set.isPending}
+                onClick={() => set.mutate({ action: 'off' })}
+              >
+                <Icon name="link_off" size={16} />
+                {gettext('Spegni')}
+              </button>
+            </div>
+          </div>
+          <p className="text-body-small text-on-surface-variant">
+            {gettext('Con un nuovo link, o spegnendolo, quello di prima smette di funzionare.')}
+          </p>
+        </>
+      ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-body-small text-on-surface-variant">{roleLabel}</span>
+          <SelectField
+            className="w-auto rounded-nested bg-surface-container px-3 py-2 text-body-medium"
+            value={role}
+            options={ROLE_OPTIONS}
+            onChange={(value) => setRole(value as JoinLink['role'])}
+            ariaLabel={roleLabel}
+          />
+          <button
+            type="button"
+            className="btn-tonal btn-sm ml-auto"
+            disabled={set.isPending}
+            onClick={() => set.mutate({ action: 'create', role })}
+          >
+            <Icon name="add_link" size={16} />
+            {gettext('Crea il link')}
+          </button>
+        </div>
+      )}
+      <ErrorBanner error={set.error} />
+    </div>
   )
 }
 

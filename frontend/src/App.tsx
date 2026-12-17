@@ -2,7 +2,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 
 import { PlainLayout, TrackerLayout } from './components/Layout'
 import { Skeleton } from './components/ui'
-import { AcceptInvitePage, LoginPage } from './features/auth/AuthPages'
+import { AcceptInvitePage, JoinTrackerPage, LoginPage } from './features/auth/AuthPages'
 import { AccountPage } from './features/account/AccountPage'
 import { AccountsPage } from './features/accounts/AccountsPage'
 import { BankCallbackPage } from './features/banking/BankCallbackPage'
@@ -41,6 +41,7 @@ export default function App() {
       {/* Registrazione, password e conferma email stanno su cornhub (ADR 0021). */}
       <Route path="/accedi" element={<LoginPage />} />
       <Route path="/inviti/:token" element={<AcceptInvitePage />} />
+      <Route path="/entra/:code" element={<JoinTrackerPage />} />
       {/* Fuori dai tracker: stesse pannocchie del rail, senza le sezioni. */}
       <Route
         element={
