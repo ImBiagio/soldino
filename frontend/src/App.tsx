@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 
+import { InstallPrompt } from './components/InstallPrompt'
 import { PlainLayout, TrackerLayout } from './components/Layout'
 import { Skeleton } from './components/ui'
 import { AcceptInvitePage, JoinTrackerPage, LoginPage } from './features/auth/AuthPages'
@@ -37,48 +38,51 @@ function RequireAuth({ children }: { children: JSX.Element }) {
 
 export default function App() {
   return (
-    <Routes>
-      {/* Registrazione, password e conferma email stanno su cornhub (ADR 0021). */}
-      <Route path="/accedi" element={<LoginPage />} />
-      <Route path="/inviti/:token" element={<AcceptInvitePage />} />
-      <Route path="/entra/:code" element={<JoinTrackerPage />} />
-      {/* Fuori dai tracker: stesse pannocchie del rail, senza le sezioni. */}
-      <Route
-        element={
-          <RequireAuth>
-            <PlainLayout />
-          </RequireAuth>
-        }
-      >
-        <Route path="/account" element={<AccountPage />} />
-        <Route path="/banca/callback" element={<BankCallbackPage />} />
-        <Route path="/" element={<TrackerListPage />} />
-      </Route>
-      <Route
-        path="/t/:trackerId"
-        element={
-          <RequireAuth>
-            <TrackerLayout />
-          </RequireAuth>
-        }
-      >
-        <Route index element={<DashboardPage />} />
-        <Route path="movimenti" element={<TransactionsPage />} />
-        <Route path="grafici" element={<ChartsPage />} />
-        <Route path="conti" element={<AccountsPage />} />
-        <Route path="scan" element={<ScanPage />} />
-        <Route path="scan/:statementId" element={<ScanReviewPage />} />
-        <Route path="scontrino" element={<ReceiptPage />} />
-        <Route path="scontrino/:statementId" element={<ScanReviewPage />} />
-        <Route path="banca" element={<BankPage />} />
-        <Route path="voce" element={<VoicePage />} />
-        <Route path="voce/:statementId" element={<ScanReviewPage />} />
-        <Route path="da-rivedere" element={<InboxPage />} />
-        <Route path="attese" element={<PendingPage />} />
-        <Route path="abbonamenti" element={<SubscriptionsPage />} />
-        <Route path="impostazioni" element={<SettingsPage />} />
-      </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <>
+      <Routes>
+        {/* Registrazione, password e conferma email stanno su cornhub (ADR 0021). */}
+        <Route path="/accedi" element={<LoginPage />} />
+        <Route path="/inviti/:token" element={<AcceptInvitePage />} />
+        <Route path="/entra/:code" element={<JoinTrackerPage />} />
+        {/* Fuori dai tracker: stesse pannocchie del rail, senza le sezioni. */}
+        <Route
+          element={
+            <RequireAuth>
+              <PlainLayout />
+            </RequireAuth>
+          }
+        >
+          <Route path="/account" element={<AccountPage />} />
+          <Route path="/banca/callback" element={<BankCallbackPage />} />
+          <Route path="/" element={<TrackerListPage />} />
+        </Route>
+        <Route
+          path="/t/:trackerId"
+          element={
+            <RequireAuth>
+              <TrackerLayout />
+            </RequireAuth>
+          }
+        >
+          <Route index element={<DashboardPage />} />
+          <Route path="movimenti" element={<TransactionsPage />} />
+          <Route path="grafici" element={<ChartsPage />} />
+          <Route path="conti" element={<AccountsPage />} />
+          <Route path="scan" element={<ScanPage />} />
+          <Route path="scan/:statementId" element={<ScanReviewPage />} />
+          <Route path="scontrino" element={<ReceiptPage />} />
+          <Route path="scontrino/:statementId" element={<ScanReviewPage />} />
+          <Route path="banca" element={<BankPage />} />
+          <Route path="voce" element={<VoicePage />} />
+          <Route path="voce/:statementId" element={<ScanReviewPage />} />
+          <Route path="da-rivedere" element={<InboxPage />} />
+          <Route path="attese" element={<PendingPage />} />
+          <Route path="abbonamenti" element={<SubscriptionsPage />} />
+          <Route path="impostazioni" element={<SettingsPage />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <InstallPrompt app="Soldino" />
+    </>
   )
 }
