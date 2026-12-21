@@ -5,9 +5,12 @@ import { BrowserRouter } from 'react-router-dom'
 
 import './index.css'
 import { loadCatalog } from './lib/i18n'
+import { listenForInstall } from './lib/pwa'
 import { initSentry } from './lib/sentry'
 
 initSentry()
+// Subito, prima del catalogo: il browser puo' offrire l'installazione presto.
+listenForInstall()
 
 const queryClient = new QueryClient({
   defaultOptions: {
