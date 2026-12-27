@@ -15,7 +15,7 @@ from apps.banking.services import sync as sync_service
 from apps.banking.services.crypto import decrypt, encrypt
 from apps.banking.services.enablebanking import BankingError, EnableBankingClient
 from apps.banking.services.sync import callback_url, parse_transaction, pick_balance
-from apps.conftest import AccountFactory, UserFactory
+from apps.conftest import AccountFactory, CategoryFactory, UserFactory
 from apps.ingestion.models import StatementImport
 from apps.transactions.models import Transaction
 
@@ -747,3 +747,120 @@ def test_rinnovo_conserva_il_saldo_a_mano(user, tracker, linked, fake):
     )
     sync_service.complete_connection(user, code="c", state="nuovo")
     assert new.accounts.get().sync_balance is False
+
+
+# ------------------------------------------------------- titoli e descrizioni --
+
+
+def test_titolo_carta_senza_prefisso_e_descrizione_originale():
+    row = parse_transaction(
+        tx(None, "29.92", remittance_information=["PAGAMENTO PRESSO DELIVEROO MILANO"])
+    )
+    assert row["title"] == "DELIVEROO MILANO"
+    assert row["description"] == "PAGAMENTO PRESSO DELIVEROO MILANO"
+    paypal = parse_transaction(
+        tx(None, "12.75", remittance_information=["PAGAMENTO PRESSO PAYPAL *STEAM GAMES BELLEVUE"])
+    )
+    assert paypal["title"] == "STEAM GAMES BELLEVUE (PayPal)"
+
+
+def test_bonifico_ricevuto_tiene_la_causale():
+    row = parse_transaction(
+        tx("b1", "2397.00", "CRDT", debtor={"name": "Jenia Solutions Srl"},
+           remittance_information=[
+               "HAI RICEVUTO UN BONIFICO DA JENIA SOLUTIONS SRL - NOVEMBRE 2026"
+           ])
+    )
+    assert row["title"] == "Jenia Solutions Srl - NOVEMBRE 2026"
+    assert row["counterparty"] == "Jenia Solutions Srl"
+
+
+def test_la_descrizione_della_banca_finisce_nella_nota(user, tracker, linked, fake):
+    fake.transactions_data = [
+        tx(None, "29.92", remittance_information=["PAGAMENTO PRESSO DELIVEROO MILANO"])
+    ]
+    sync_service.sync_account(linked)
+    draft = StatementImport.objects.get(source="bank")
+    assert draft.lines.get().bank_description == "PAGAMENTO PRESSO DELIVEROO MILANO"
+    from apps.ingestion.services.scan import commit_statement
+
+    commit_statement(draft, mock.Mock(user=user))
+    created = Transaction.objects.get(source=Transaction.Source.BANK)
+    assert (created.title, created.note) == (
+        "DELIVEROO MILANO", "PAGAMENTO PRESSO DELIVEROO MILANO"
+    )
+
+
+def test_lo_storico_vale_anche_col_titolo_di_prima(user, tracker, linked, fake, make_expense):
+    """Movimenti registrati col titolo lungo: la categoria si ritrova lo stesso."""
+    food = CategoryFactory(tracker=tracker, name="Cibo")
+    make_expense(
+        tracker, paid_by=user, amount="20.00", title="PAGAMENTO PRESSO DELIVEROO MILANO",
+        tx_date=date(2026, 9, 1), category=food,
+    )
+    fake.transactions_data = [
+        tx(None, "29.92", remittance_information=["PAGAMENTO PRESSO DELIVEROO MILANO"])
+    ]
+    sync_service.sync_account(linked)
+    assert StatementImport.objects.get(source="bank").lines.get().category == food
+
+
+def test_addebito_diretto_riprende_il_titolo_del_mese_prima(user, tracker, linked, fake):
+    from apps.ingestion.services.scan import commit_statement
+
+    sdd = {"bank_transaction_code": {"code": "sdd"}}
+    fake.transactions_data = [
+        tx(None, "20.08", day="2026-11-06", **sdd, remittance_information=[
+            "CARACCIOLO BIAGIO      I1300090837566172611063002012114118495"
+        ])
+    ]
+    sync_service.sync_account(linked)
+    draft = StatementImport.objects.get(source="bank")
+    line = draft.lines.get()
+    line.title = "Generali Italia"
+    line.save()
+    commit_statement(draft, mock.Mock(user=user))
+
+    fake.transactions_data = [
+        tx(None, "20.08", day="2026-12-07", **sdd, remittance_information=[
+            "CARACCIOLO BIAGIO      I1300090837566172612063002012284008606"
+        ]),
+        # Un altro mandato: resta com'e'.
+        tx(None, "65.00", day="2026-12-23", **sdd, remittance_information=[
+            "CARACCIOLO BIAGIO      I13003D4504105562612232003010012BNRQKF"
+        ]),
+    ]
+    sync_service.sync_account(linked)
+    titles = set(
+        StatementImport.objects.get(source="bank", status="ready").lines.values_list(
+            "title", flat=True
+        )
+    )
+    assert titles == {
+        "Generali Italia", "CARACCIOLO BIAGIO I13003D4504105562612232003010012BNRQKF"
+    }
+
+
+def test_backfill_data_della_spesa_e_descrizione(user, tracker, linked, fake):
+    """Una riga letta quando si salvava la contabilizzazione."""
+    from django.core.management import call_command
+
+    from apps.ingestion.services.scan import commit_statement
+
+    raw = tx(None, "0.85", day="2026-12-01", value_date="2026-11-28",
+             remittance_information=["PAGAMENTO PRESSO PAYPAL *EASYPARK MILANO"])
+    fake.transactions_data = [raw]
+    sync_service.sync_account(linked)
+    draft = StatementImport.objects.get(source="bank")
+    draft.lines.update(date=date(2026, 12, 1), bank_description="")
+    commit_statement(draft, mock.Mock(user=user))
+
+    call_command("backfill_bank_lines")
+    created = Transaction.objects.get(source=Transaction.Source.BANK)
+    assert (created.date, created.note) == (date(2026, 12, 1), "")  # senza --apply: nulla
+
+    call_command("backfill_bank_lines", "--apply")
+    created.refresh_from_db()
+    assert created.date == date(2026, 11, 28)
+    assert created.note == "PAGAMENTO PRESSO PAYPAL *EASYPARK MILANO"
+    assert draft.lines.get().date == date(2026, 11, 28)

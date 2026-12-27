@@ -139,6 +139,9 @@ class StatementLine(BaseModel):
     )
     # Id del movimento presso la banca, solo per le righe arrivate dall'open banking.
     external_id = models.CharField(max_length=128, blank=True)
+    # La descrizione come l'ha mandata la banca: il titolo e' ripulito e si puo'
+    # cambiare, questa resta (e finisce nella nota del movimento).
+    bank_description = models.TextField(blank=True)
 
     class Meta:
         ordering = ["position", "date"]

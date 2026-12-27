@@ -162,6 +162,8 @@ def draft_line(
     external_id: str = "",
     paid_by_id=None,
     to_user_id=None,
+    description: str = "",
+    aliases: tuple[str, ...] = (),
 ) -> StatementLine:
     """Una riga in bozza: categoria dallo storico, poi quella suggerita, e doppioni.
 
@@ -183,9 +185,20 @@ def draft_line(
             paid_by_id=paid_by_id,
             to_user_id=to_user_id,
             external_id=external_id,
+            bank_description=description,
         )
 
-    category_id, source = history.get((merchant, kind)), StatementLine.CategorySource.HISTORY
+    # Il titolo della banca ora arriva ripulito: lo storico si cerca anche con la
+    # descrizione originale e col nome della controparte, come era scritto prima.
+    category_id = next(
+        (
+            found
+            for name in (merchant, *map(normalize_merchant, aliases))
+            if name and (found := history.get((name, kind)))
+        ),
+        None,
+    )
+    source = StatementLine.CategorySource.HISTORY
     if not category_id and suggested and (valid or {}).get(suggested) == kind:
         category_id, source = suggested, StatementLine.CategorySource.AI
     if not category_id:
@@ -212,6 +225,7 @@ def draft_line(
             account=statement.account,
         ),
         external_id=external_id,
+        bank_description=description,
     )
 
 
@@ -434,6 +448,8 @@ def commit_statement(statement: StatementImport, request) -> list[Transaction]:
                 "paid_by": str(line.paid_by_id),
                 "split_mode": line.split_mode,
                 "source": source,
+                # Quello che ha scritto la banca, prima di ripulire il titolo.
+                "note": line.bank_description,
             },
             context=context,
         )

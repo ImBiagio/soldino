@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import re
 import secrets
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
@@ -285,13 +286,90 @@ def parse_transaction(tx: dict) -> dict | None:
         return None
     indicator = tx.get("credit_debit_indicator")
     kind = "income" if indicator == "CRDT" or (indicator is None and signed > 0) else "expense"
-    counterparty = (tx.get("creditor") if kind == "expense" else tx.get("debtor")) or {}
-    remittance = " ".join(tx.get("remittance_information") or [])
-    title = " ".join(
-        (counterparty.get("name") or remittance or tx.get("note") or "Movimento").split()
-    )[:255]
+    title, description, counterparty = describe(tx, kind)
     return {"date": when, "booked": booked, "title": title, "amount": abs(signed), "type": kind,
-            "external_id": external_id(tx)}
+            "external_id": external_id(tx), "description": description,
+            "counterparty": counterparty, "direct_debit": is_direct_debit(tx, description)}
+
+
+# Come Hype scrive un pagamento con carta e un bonifico ricevuto: il prefisso non
+# dice nulla, e nel bonifico la causale viene dopo il nome di chi paga.
+CARD_PREFIX = "PAGAMENTO PRESSO "
+TRANSFER_PREFIX = "HAI RICEVUTO UN BONIFICO DA "
+PAYPAL_RE = re.compile(r"^PAYPAL\s*\*\s*", re.IGNORECASE)
+# Il codice di un addebito diretto: i primi caratteri sono il mandato, uguali
+# ogni mese; il resto (data e progressivo) cambia.
+CODE_RE = re.compile(r"[A-Z0-9]{20,}")
+MANDATE_LENGTH = 16
+
+
+def describe(tx: dict, kind: str) -> tuple[str, str, str]:
+    """Titolo leggibile, descrizione originale della banca e nome della controparte.
+
+    La descrizione originale resta nella nota del movimento: il titolo si puo'
+    ripulire (o cambiare a mano) senza perdere quello che ha scritto la banca.
+    """
+    counterparty = (tx.get("creditor") if kind == "expense" else tx.get("debtor")) or {}
+    name = " ".join((counterparty.get("name") or "").split())
+    remittance = " ".join(" ".join(tx.get("remittance_information") or []).split())
+    description = remittance or name or " ".join((tx.get("note") or "").split())
+
+    text = remittance
+    transfer = text.upper().startswith(TRANSFER_PREFIX)
+    if transfer:
+        text = text[len(TRANSFER_PREFIX):]
+    elif text.upper().startswith(CARD_PREFIX):
+        text = text[len(CARD_PREFIX):]
+        if match := PAYPAL_RE.match(text):
+            # Il nome resta nel titolo: serve a riconoscere il doppione col conto PayPal.
+            text = f"{text[match.end():]} (PayPal)"
+
+    if name and transfer and text.upper().startswith(name.upper()):
+        title = name + text[len(name):]  # nome come lo scrive la banca + causale
+    else:
+        title = name or text or description or "Movimento"
+    return title[:255], description, name
+
+
+def is_direct_debit(tx: dict, description: str) -> bool:
+    code = ((tx.get("bank_transaction_code") or {}).get("code") or "").lower()
+    return code == "sdd" or "SDD" in description.upper().split()
+
+
+def mandate_key(description: str) -> str | None:
+    """La parte di un addebito diretto che non cambia da un mese all'altro."""
+    text = " ".join(description.upper().split())
+    if not CODE_RE.search(text):
+        return None
+    return CODE_RE.sub(lambda match: match.group()[:MANDATE_LENGTH], text)
+
+
+def remember_titles(account, rows: list[dict]) -> None:
+    """Un addebito diretto riprende il titolo scelto l'ultima volta.
+
+    La banca manda solo il proprio nome e il codice del mandato ("CARACCIOLO
+    BIAGIO I13003D45..."): chi incassa non c'e'. Lo sa chi ha gia' rinominato
+    lo stesso addebito il mese prima.
+    """
+    wanted = {
+        key: row
+        for row in rows
+        if row.get("direct_debit") and (key := mandate_key(row["description"]))
+    }
+    if not wanted:
+        return
+    known = (
+        StatementLine.objects.filter(statement__account=account, transaction__isnull=False)
+        .exclude(bank_description="")
+        .select_related("transaction")
+        .order_by("-date")[:500]
+    )
+    for line in known:
+        key = mandate_key(line.bank_description)
+        if key in wanted and line.transaction is not None:
+            wanted.pop(key)["title"] = line.transaction.title
+            if not wanted:
+                return
 
 
 def _date(raw) -> date | None:
@@ -338,6 +416,8 @@ def _append(statement: StatementImport, rows: list[dict], history) -> None:
             kind=row["type"],
             history=history,
             external_id=row["external_id"],
+            description=row.get("description", ""),
+            aliases=(row.get("description", ""), row.get("counterparty", "")),
         )
         for i, row in enumerate(rows)
     ]
@@ -436,6 +516,7 @@ def _store(bank_account: BankAccount, *, balance, raw: list[dict], date_from: da
 
     committed = drafted = 0
     if fresh:
+        remember_titles(account, fresh)
         history = history_categories(account.tracker)
         if bank_account.auto_commit:
             committed, drafted, draft = _auto_commit(bank_account, fresh, history)

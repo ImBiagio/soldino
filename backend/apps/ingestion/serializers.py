@@ -31,11 +31,12 @@ class StatementLineSerializer(serializers.ModelSerializer):
             "transaction",
             "settlement",
             "external_id",
+            "bank_description",
         ]
         # Posizione e provenienza della categoria le decide il server.
         read_only_fields = [
             "id", "position", "category_source", "duplicate_of", "transaction", "settlement",
-            "external_id",
+            "external_id", "bank_description",
         ]
 
     def validate_amount(self, value):
