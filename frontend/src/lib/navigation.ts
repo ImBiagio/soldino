@@ -1,13 +1,15 @@
 /**
- * Le sezioni di un tracker e il loro ordine. L'ordine lo sceglie l'utente
- * (`User.nav_order`, salvato sul server cosi' vale su ogni dispositivo) e vale
- * per la rail desktop, la barra in basso e il menu "Altro".
+ * Le sezioni di un tracker, il loro ordine e quali si vedono. Li sceglie
+ * l'utente (`User.nav_order` e `User.nav_hidden`, salvati sul server cosi'
+ * valgono su ogni dispositivo) per la rail desktop, la barra in basso e il menu
+ * "Altro". Una voce nascosta esce dal menu, ma la sua pagina resta raggiungibile.
  */
 
 import { gettext } from './i18n'
+import type { User } from './types'
 
 export interface Destination {
-  /** Chiave stabile salvata in `nav_order`. */
+  /** Chiave stabile salvata in `nav_order` e `nav_hidden`. */
   key: string
   /** Segmento di URL sotto /t/:id. */
   to: string
@@ -49,10 +51,18 @@ export function orderDestinations(order: readonly string[] | undefined): Destina
   )
 }
 
+/** Le voci da mostrare nel menu, nell'ordine dell'utente e senza le nascoste. */
+export function menuDestinations(
+  user: Pick<User, 'nav_order' | 'nav_hidden'> | null | undefined,
+): Destination[] {
+  const hidden = new Set(user?.nav_hidden ?? [])
+  return orderDestinations(user?.nav_order).filter((destination) => !hidden.has(destination.key))
+}
+
 /**
  * Sposta `key` di un posto fra le voci `visible` (quelle che l'utente vede in
  * questo momento) e restituisce l'ordine completo: le voci nascoste, per
- * esempio in un tracker "group", restano dove sono.
+ * esempio in un tracker "group" o tolte dal menu, restano dove sono.
  */
 export function moveDestination(
   ordered: readonly Destination[],

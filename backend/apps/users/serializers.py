@@ -23,6 +23,7 @@ class UserSerializer(serializers.ModelSerializer):
             "avatar",
             "email_verified_at",
             "nav_order",
+            "nav_hidden",
             "language",
         ]
         # Nome ed email si cambiano su cornhub (account unico della suite):
@@ -30,6 +31,12 @@ class UserSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "email", "display_name", "email_verified_at"]
 
     def validate_nav_order(self, value):
+        return self._validate_nav_keys(value)
+
+    def validate_nav_hidden(self, value):
+        return self._validate_nav_keys(value)
+
+    def _validate_nav_keys(self, value):
         # Le sezioni le conosce il frontend: qui basta che sia una lista corta di
         # chiavi pulite e senza doppioni.
         if not isinstance(value, list) or len(value) > NAV_MAX_ITEMS:

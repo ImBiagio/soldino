@@ -51,6 +51,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     # Ordine delle voci di navigazione scelto dall'utente (chiavi delle sezioni
     # del frontend). Vuoto = ordine predefinito; le voci che mancano vanno in coda.
     nav_order = models.JSONField(default=list, blank=True)
+    # Voci di navigazione nascoste dall'utente (stesse chiavi). Le sezioni restano
+    # raggiungibili dal loro indirizzo: qui si decide solo cosa mostra il menu.
+    nav_hidden = models.JSONField(default=list, blank=True)
     # Lingua dell'interfaccia e delle mail (settings.LANGUAGES).
     language = models.CharField(max_length=8, choices=settings.LANGUAGES, default="it")
 

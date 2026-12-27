@@ -6,17 +6,17 @@ import { useOpenStatements, useTracker, useTrackers } from '../api/hooks'
 import { useAuth } from '../lib/auth'
 import { memberColor } from '../lib/colors'
 import { gettext } from '../lib/i18n'
-import { MOBILE_SLOTS, orderDestinations } from '../lib/navigation'
+import { MOBILE_SLOTS, menuDestinations } from '../lib/navigation'
 import { showsSection } from '../lib/trackerKind'
-import type { Membership, Tracker } from '../lib/types'
+import type { Membership, Tracker, User } from '../lib/types'
 import { CornCounter } from './Ai'
 import { FabMenu } from './FabMenu'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { NavOrderModal } from './NavOrderModal'
 import { Avatar, AvatarStack, Chip, Icon, Modal, Skeleton } from './ui'
 
-function destinationsFor(tracker: Tracker, order: readonly string[] | undefined) {
-  const visible = orderDestinations(order).filter((destination) =>
+function destinationsFor(tracker: Tracker, user: User | null | undefined) {
+  const visible = menuDestinations(user).filter((destination) =>
     showsSection(tracker, destination.to),
   )
   return { all: visible, bar: visible.slice(0, MOBILE_SLOTS), menu: visible.slice(MOBILE_SLOTS) }
@@ -52,7 +52,7 @@ export function TrackerLayout() {
     )
   }
 
-  const destinations = destinationsFor(tracker, user?.nav_order)
+  const destinations = destinationsFor(tracker, user)
   const section = location.pathname.split('/')[3] ?? ''
   const inMenuSection = destinations.menu.some((destination) => destination.to === section)
 
@@ -351,7 +351,7 @@ function MenuSheet({
         ))}
 
         <div className="mt-2 grid gap-2">
-          {destinationsFor(tracker, user?.nav_order).menu.map((destination) => (
+          {destinationsFor(tracker, user).menu.map((destination) => (
             <button
               key={destination.key}
               type="button"
@@ -370,8 +370,8 @@ function MenuSheet({
             onClick={onReorder}
             className="state flex items-center gap-3 rounded-card bg-surface-container-low px-4 py-3 text-left"
           >
-            <Icon name="swap_vert" size={22} />
-            <span className="flex-1 text-body-large">{gettext('Riordina il menu')}</span>
+            <Icon name="tune" size={22} />
+            <span className="flex-1 text-body-large">{gettext('Gestisci il menu')}</span>
           </button>
           <button
             type="button"

@@ -221,9 +221,11 @@ compaiono hex. Roboto Flex per il testo, **Roboto Mono per ogni importo**,
 Material Symbols Rounded per le icone.
 
 Navigation rail su desktop, bottom bar con FAB sotto i 768px. La palette è solo
-chiara: il design non definisce una variante scura. L'**ordine delle voci** lo
-sceglie ogni utente ("Riordina il menu" nel menu o in Account): si salva in
-`User.nav_order` e le prime quattro finiscono nella bottom bar.
+chiara: il design non definisce una variante scura. **Ordine e visibilità delle
+voci** li sceglie ogni utente ("Gestisci il menu" nel menu o in Account): si
+salvano in `User.nav_order` e `User.nav_hidden`, e le prime quattro visibili
+finiscono nella bottom bar. Una voce nascosta esce solo dal menu: la pagina
+resta raggiungibile dal suo indirizzo e dai link dell'app.
 
 **Lingue: italiano e inglese** (ADR 0016), con il gettext di Django anche nel
 frontend. L'italiano è la lingua sorgente; l'inglese sta in

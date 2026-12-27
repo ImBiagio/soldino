@@ -7,7 +7,7 @@ import { NavOrderModal } from '../../components/NavOrderModal'
 import { Avatar, Icon } from '../../components/ui'
 import { useAuth } from '../../lib/auth'
 import { gettext } from '../../lib/i18n'
-import { orderDestinations } from '../../lib/navigation'
+import { menuDestinations } from '../../lib/navigation'
 import type { User } from '../../lib/types'
 
 /**
@@ -79,18 +79,18 @@ function ProfileSection({ user }: { user: User }) {
   )
 }
 
-/** Ordine delle voci di navigazione: vale in tutti i tracker e su ogni dispositivo. */
+/** Ordine e visibilità delle voci di navigazione: vale in tutti i tracker e su ogni dispositivo. */
 function MenuSection({ user }: { user: User }) {
   const [open, setOpen] = useState(false)
-  const labels = orderDestinations(user.nav_order).map((destination) => destination.label)
+  const labels = menuDestinations(user).map((destination) => destination.label)
 
   return (
     <section className="rounded-card bg-surface-container-low p-5">
       <h2 className="text-body-large font-medium">{gettext('Menu')}</h2>
       <p className="mt-1 text-body-small text-on-surface-variant">{labels.join(' · ')}</p>
       <button type="button" className="btn-tonal btn-sm mt-3" onClick={() => setOpen(true)}>
-        <Icon name="swap_vert" size={18} />
-        {gettext('Riordina il menu')}
+        <Icon name="tune" size={18} />
+        {gettext('Gestisci il menu')}
       </button>
       {open && <NavOrderModal open onClose={() => setOpen(false)} />}
     </section>

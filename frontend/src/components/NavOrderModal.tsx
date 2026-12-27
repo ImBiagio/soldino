@@ -10,8 +10,9 @@ import type { User } from '../lib/types'
 import { ErrorBanner, Icon, IconButton, Modal } from './ui'
 
 /**
- * Riordino delle voci di navigazione con le frecce (piu' affidabile del drag
- * su un telefono). `isVisible` limita la lista alle voci del tracker aperto;
+ * Gestione delle voci di navigazione: ordine con le frecce (piu' affidabile del
+ * drag su un telefono) e occhio per nasconderle o mostrarle. Le nascoste stanno
+ * in fondo e, se tornano, riprendono il loro posto. `isVisible` limita la lista alle voci del tracker aperto;
  * dall'Account si vedono tutte.
  */
 export function NavOrderModal({
@@ -25,22 +26,32 @@ export function NavOrderModal({
 }) {
   const { user, setUser } = useAuth()
   const [order, setOrder] = useState(() => orderDestinations(user?.nav_order))
+  const [hidden, setHidden] = useState<ReadonlySet<string>>(() => new Set(user?.nav_hidden ?? []))
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
 
-  const visible = new Set(order.filter(isVisible).map((destination) => destination.key))
-  const shown = order.filter((destination) => visible.has(destination.key))
+  const available = order.filter(isVisible)
+  const shown = available.filter((destination) => !hidden.has(destination.key))
+  const concealed = available.filter((destination) => hidden.has(destination.key))
+  const visible = new Set(shown.map((destination) => destination.key))
 
   const move = (key: string, direction: -1 | 1) =>
     setOrder(orderDestinations(moveDestination(order, visible, key, direction)))
 
+  const toggle = (key: string) =>
+    setHidden((current) => {
+      const next = new Set(current)
+      if (!next.delete(key)) next.add(key)
+      return next
+    })
+
   return (
-    <Modal open={open} onClose={onClose} title={gettext('Riordina il menu')}>
+    <Modal open={open} onClose={onClose} title={gettext('Gestisci il menu')}>
       <div className="grid gap-3">
         <p className="text-body-medium text-on-surface-variant">
           {interpolate(
             gettext(
-              'Sposta le voci con le frecce. Su mobile le prime %(count)s stanno nella barra in basso, le altre in "Altro".',
+              'Sposta le voci con le frecce e nascondi con l\'occhio quelle che non usi. Su mobile le prime %(count)s stanno nella barra in basso, le altre in "Altro".',
             ),
             { count: MOBILE_SLOTS },
             true,
@@ -81,17 +92,56 @@ export function NavOrderModal({
                   disabled={index === shown.length - 1}
                   className="disabled:opacity-30"
                 />
+                {/* Almeno una voce resta: un menu vuoto non porta da nessuna parte. */}
+                <IconButton
+                  icon="visibility"
+                  label={interpolate(gettext('Nascondi %s'), [destination.label])}
+                  onClick={() => toggle(destination.key)}
+                  disabled={shown.length === 1}
+                  className="disabled:opacity-30"
+                />
               </li>
             </Fragment>
           ))}
         </ol>
+        {concealed.length > 0 && (
+          <section className="grid gap-1.5">
+            <h3 className="px-1 pt-2 text-label-small uppercase tracking-wide text-on-surface-variant">
+              {gettext('Nascoste')}
+            </h3>
+            <ul className="grid gap-1.5">
+              {concealed.map((destination) => (
+                <li
+                  key={destination.key}
+                  className="flex items-center gap-3 rounded-row border border-outline-variant py-1.5 pl-4 pr-1.5 text-on-surface-variant"
+                >
+                  <Icon name={destination.icon} size={22} />
+                  <span className="min-w-0 flex-1 truncate text-body-large">
+                    {destination.label}
+                  </span>
+                  <IconButton
+                    icon="visibility_off"
+                    label={interpolate(gettext('Mostra %s'), [destination.label])}
+                    onClick={() => toggle(destination.key)}
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <ErrorBanner error={error} />
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             className="btn-text"
-            onClick={() => setOrder(DESTINATIONS)}
-            disabled={order.every((destination, index) => destination === DESTINATIONS[index])}
+            onClick={() => {
+              setOrder(DESTINATIONS)
+              setHidden(new Set())
+            }}
+            disabled={
+              hidden.size === 0 &&
+              order.every((destination, index) => destination === DESTINATIONS[index])
+            }
           >
             {gettext('Ripristina')}
           </button>
@@ -104,7 +154,7 @@ export function NavOrderModal({
               setError(null)
               try {
                 const nav_order = order.map((destination) => destination.key)
-                setUser(await api.patch<User>('/api/me', { nav_order }))
+                setUser(await api.patch<User>('/api/me', { nav_order, nav_hidden: [...hidden] }))
                 onClose()
               } catch (err) {
                 setError(err)
