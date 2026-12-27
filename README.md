@@ -578,7 +578,12 @@ eliminano e aggiungono righe. Solo "Registra" le scrive nei movimenti
 dall'AI che legge le **descrizioni** delle categorie. I possibili doppioni sono
 segnalati e ricontrollati ogni volta che si apre la bozza; un pagamento PayPal
 e il suo addebito in banca ("PAYPAL *...") si riconoscono anche a tre giorni
-di distanza. Il PDF si cancella appena letto. Le righe in attesa che arrivano
+di distanza. I titoli che arrivano dalla banca sono ripuliti (via "PAGAMENTO
+PRESSO", il bonifico ricevuto tiene la causale, un addebito diretto riprende il
+titolo dato il mese prima allo stesso mandato) e la descrizione originale resta
+nella nota del movimento; `manage.py backfill_bank_lines [--apply]` la aggiunge
+ai movimenti gia' importati e corregge le date rimaste alla contabilizzazione.
+Il PDF si cancella appena letto. Le righe in attesa che arrivano
 dalla banca seguono la stessa regola: storico subito, poi il task
 `suggest_statement_categories` chiede all'AI la categoria delle righe scoperte
 (solo il testo, senza PDF, a nome di chi ha collegato la banca; se l'AI non
