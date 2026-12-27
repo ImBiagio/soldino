@@ -62,7 +62,7 @@ def test_catalogo_inglese_traduce_il_frontend():
     client.cookies[COOKIE] = "en"
     catalog = client.get("/api/i18n/catalog").json()["catalog"]
     assert catalog["Movimenti"] == "Transactions"
-    assert catalog["Riordina il menu"] == "Reorder menu"
+    assert catalog["Gestisci il menu"] == "Manage menu"
 
 
 def test_errori_dell_api_nella_lingua_scelta():
