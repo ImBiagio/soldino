@@ -11,6 +11,7 @@ import {
   useSummary,
 } from '../../api/hooks'
 import { ReconciliationWaterfall } from './ReconciliationWaterfall'
+import { ScartoHints } from '../accounts/AccountsPage'
 import { AppBar, activeMembers } from '../../components/Layout'
 import {
   Avatar,
@@ -740,6 +741,10 @@ function ReconciliationCard({
                 true,
               )}
       </p>
+
+      <div className="mb-5 max-w-2xl empty:hidden">
+        <ScartoHints tracker={tracker} figures={figures} />
+      </div>
 
       <ReconciliationWaterfall figures={figures} currency={tracker.currency} />
 

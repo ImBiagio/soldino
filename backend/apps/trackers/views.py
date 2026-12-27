@@ -249,8 +249,14 @@ class TrackerViewSet(TrackerScopedMixin, viewsets.ModelViewSet):
 
     @action(detail=True, methods=["get"], permission_classes=[IsAuthenticated, IsTrackerMember])
     def reconciliation(self, request, pk=None):
+        from apps.accounts.models import ReconciliationClosing
+
         tracker = self.get_object()
         total, people = reconcile(tracker.pk)
+        # L'ultima chiusura di ognuno (ordinate dalla piu' recente): lo scarto di allora.
+        closings: dict = {}
+        for closing in ReconciliationClosing.objects.filter(tracker=tracker):
+            closings.setdefault(closing.user_id, closing)
         return Response(
             {
                 **total.as_dict(),
@@ -259,6 +265,11 @@ class TrackerViewSet(TrackerScopedMixin, viewsets.ModelViewSet):
                         "user": UserBriefSerializer(membership.user).data,
                         "opening_date": membership.opening_date,
                         **result.as_dict(),
+                        "last_closing": (
+                            {"date": closing.date, "delta": money_str(closing.delta)}
+                            if (closing := closings.get(membership.user_id))
+                            else None
+                        ),
                     }
                     for membership, result in people
                 ],

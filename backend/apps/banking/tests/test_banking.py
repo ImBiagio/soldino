@@ -864,3 +864,59 @@ def test_backfill_data_della_spesa_e_descrizione(user, tracker, linked, fake):
     assert created.date == date(2026, 11, 28)
     assert created.note == "PAGAMENTO PRESSO PAYPAL *EASYPARK MILANO"
     assert draft.lines.get().date == date(2026, 11, 28)
+
+
+# ------------------------------------------------- in attesa e chiusura mese --
+
+
+def test_i_movimenti_in_attesa_spiegano_lo_scarto(api, user, tracker, linked, fake):
+    """Hype: il disponibile ha gia' tolto 1,99 e 15,00, i movimenti non ci sono ancora."""
+    fake.transactions_data = [
+        tx("r1", "12.50", creditor={"name": "ESSELUNGA"}),
+        tx(None, "1.99", status="PDNG", remittance_information=["ILIAD"]),
+        tx(None, "15.00", status="PDNG", remittance_information=["PAYPAL *X"]),
+    ]
+    sync_service.sync_account(linked)
+    linked.refresh_from_db()
+    assert (linked.pending_amount, linked.pending_count) == (D("-16.99"), 2)
+    assert linked.balance_available is True  # il finto risponde con ITAV
+
+    response = api(user).get(reverse("tracker-reconciliation", args=[tracker.pk]))
+    assert response.data["bank_pending"] == "-16.99"
+    assert response.data["people"][0]["bank_pending"] == "-16.99"
+
+    # Contabilizzati: alla lettura dopo non sono piu' in attesa.
+    fake.transactions_data = [tx("r1", "12.50", creditor={"name": "ESSELUNGA"})]
+    sync_service.sync_account(linked)
+    linked.refresh_from_db()
+    assert (linked.pending_amount, linked.pending_count) == (D("0.00"), 0)
+
+
+def test_col_saldo_contabile_l_attesa_non_conta(api, user, tracker, linked, fake):
+    fake.balances_data = [
+        {"balance_type": "CLBD", "balance_amount": {"amount": "500.00", "currency": "EUR"}}
+    ]
+    fake.transactions_data = [tx(None, "20.00", status="PDNG")]
+    sync_service.sync_account(linked)
+    response = api(user).get(reverse("tracker-reconciliation", args=[tracker.pk]))
+    assert response.data["bank_pending"] == "0.00"
+
+
+def test_chiusura_di_fine_mese(api, user, tracker, linked, make_expense):
+    from apps.accounts.models import ReconciliationClosing
+    from apps.accounts.tasks import close_month
+
+    linked.account.current_balance = D("90.00")
+    linked.account.save()
+    make_expense(tracker, paid_by=user, amount="7.00", tx_date=date(2026, 11, 12))
+    assert close_month(today=date(2026, 12, 1)) == {"date": "2026-11-30", "created": 1}
+    closing = ReconciliationClosing.objects.get()
+    assert (closing.date, closing.delta) == (date(2026, 11, 30), D("97.00"))
+    # Una chiusura fatta non si riscrive.
+    make_expense(tracker, paid_by=user, amount="3.00", tx_date=date(2026, 11, 13))
+    assert close_month(today=date(2026, 12, 1))["created"] == 0
+
+    response = api(user).get(reverse("tracker-reconciliation", args=[tracker.pk]))
+    person = response.data["people"][0]
+    assert person["last_closing"] == {"date": date(2026, 11, 30), "delta": "97.00"}
+    assert person["delta"] == "100.00"

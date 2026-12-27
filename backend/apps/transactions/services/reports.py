@@ -36,6 +36,9 @@ class Reconciliation:
     settlements_net: Decimal
     accounts_balance: Decimal
     pending_total: Decimal
+    # Pagamenti ancora in attesa in banca: il saldo disponibile li ha gia' tolti,
+    # i movimenti non ci sono ancora. Non cambiano lo scarto: ne spiegano una parte.
+    bank_pending: Decimal = ZERO
 
     @property
     def transactions_balance(self) -> Decimal:
@@ -64,6 +67,7 @@ class Reconciliation:
                     "settlements_net",
                     "accounts_balance",
                     "pending_total",
+                    "bank_pending",
                 )
             )
         )
@@ -82,6 +86,7 @@ class Reconciliation:
                 "pending_total",
                 "available_balance",
                 "delta",
+                "bank_pending",
             )
         }
 
@@ -124,6 +129,25 @@ def reconcile_person(membership) -> Reconciliation:
             ),
             "amount",
         ),
+        bank_pending=_bank_pending(tracker_id, user_id),
+    )
+
+
+def _bank_pending(tracker_id, user_id) -> Decimal:
+    """I movimenti in attesa sui conti collegati il cui saldo li ha gia' tolti."""
+    from apps.banking.models import BankAccount, BankConnection
+
+    return sum_amount(
+        BankAccount.objects.filter(
+            account__tracker_id=tracker_id,
+            account__owner_id=user_id,
+            account__include_in_totals=True,
+            account__deleted_at__isnull=True,
+            connection__status=BankConnection.Status.ACTIVE,
+            sync_balance=True,
+            balance_available=True,
+        ),
+        "pending_amount",
     )
 
 

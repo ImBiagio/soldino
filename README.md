@@ -331,6 +331,13 @@ di chi paga; l'altra metà è un credito che rientra col pareggio). Il saldo
 iniziale e la data da cui contare stanno sul membro. Il totale del tracker è la
 somma delle persone. Vedi [ADR 0007](docs/decisions/0007-riconciliazione-per-persona.md).
 
+Due aiuti per capire da dove viene lo scarto
+([ADR 0026](docs/decisions/0026-scarto-spiegato.md)): `bank_pending`, i
+pagamenti che la banca ha ancora **in attesa** (il saldo disponibile li ha già
+tolti, il movimento arriva dopo), e `last_closing`, lo scarto salvato il primo
+di ogni mese per il mese appena chiuso (`apps.accounts.tasks.close_month`):
+quello che è cambiato è nato dopo quella data.
+
 È la funzione più preziosa del foglio, quindi ha un endpoint suo e sta in cima
 alla dashboard (globale e per persona) e nella tab Conti.
 

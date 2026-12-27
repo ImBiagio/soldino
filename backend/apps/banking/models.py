@@ -102,6 +102,13 @@ class BankAccount(BaseModel):
     sync_balance = models.BooleanField(default=True)
     bank_balance = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     bank_balance_at = models.DateTimeField(null=True, blank=True)
+    # Pagamenti che la banca non ha ancora contabilizzato, col segno (un'uscita e'
+    # negativa). Il saldo disponibile li ha gia' tolti ma il movimento non c'e'
+    # ancora: nella riconciliazione spiegano una parte dello scarto.
+    pending_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    pending_count = models.PositiveIntegerField(default=0)
+    # Il saldo letto e' quello disponibile (li comprende) o quello contabile (no).
+    balance_available = models.BooleanField(default=False)
     sync_from = models.DateField(null=True, blank=True)
     last_synced_at = models.DateTimeField(null=True, blank=True)
     # Ultima data di contabilizzazione letta: il giro successivo riparte da li'.

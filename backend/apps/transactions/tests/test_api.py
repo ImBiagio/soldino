@@ -259,7 +259,7 @@ def test_gli_importi_escono_come_stringhe_mai_come_numeri_json(
     people = reconciliation.pop("people")
     for row in [reconciliation, *people]:
         for field, value in row.items():
-            if field not in ("user", "opening_date"):
+            if field not in ("user", "opening_date", "last_closing"):
                 assert isinstance(value, str), field
 
     summary = client.get(reverse("tracker-summary", args=[tracker.pk])).data
