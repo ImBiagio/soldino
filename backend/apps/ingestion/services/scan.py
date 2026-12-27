@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 from collections import Counter
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 from functools import partial
 
@@ -76,22 +76,75 @@ def _parse_amount(raw: str) -> Decimal | None:
     return value if value > 0 else None
 
 
-def find_duplicate(tracker, *, when, amount, kind, merchant):
+# Un pagamento PayPal coperto dalla carta compare due volte: nel conto PayPal
+# (col nome dell'esercente) e in banca ("PAGAMENTO PRESSO PAYPAL *ESERCENTE"),
+# a volte con un giorno o due di scarto.
+PAYPAL = "paypal"
+PAYPAL_DAYS = 3
+
+
+def find_duplicate(tracker, *, when, amount, kind, merchant, title="", account=None):
     """Un movimento gia' registrato con stessa data, importo e tipo.
 
     Non si usa solo l'impronta (che include il titolo): il titolo di una riga
     letta dal PDF raramente e' identico a quello scritto a mano o letto in un
     altro giro. A parita' di candidati vince quello con lo stesso esercente.
     Resta un avviso: due caffe' da 1,20 lo stesso giorno sono legittimi.
+
+    Se non c'e', si cerca l'altra meta' di un pagamento PayPal a pochi giorni
+    di distanza: la riga della banca contro il movimento del conto PayPal, o
+    la riga di PayPal contro l'addebito gia' registrato in banca.
     """
-    candidates = list(
-        Transaction.objects.filter(tracker=tracker, date=when, amount=amount, type=kind)
-        .values_list("pk", "merchant_normalized")[:10]
-    )
+    same = Transaction.objects.filter(tracker=tracker, amount=amount, type=kind)
+    candidates = list(same.filter(date=when).values_list("pk", "merchant_normalized")[:10])
     for pk, existing in candidates:
         if existing == merchant:
             return pk
-    return candidates[0][0] if candidates else None
+    if candidates:
+        return candidates[0][0]
+
+    near = same.filter(
+        date__range=(when - timedelta(days=PAYPAL_DAYS), when + timedelta(days=PAYPAL_DAYS))
+    )
+    if account is not None:
+        near = near.exclude(account=account)
+    if PAYPAL in title.lower():
+        near = near.filter(account__name__icontains=PAYPAL)
+    elif account is not None and PAYPAL in account.name.lower():
+        near = near.filter(title__icontains=PAYPAL)
+    else:
+        return None
+    return near.order_by("date").values_list("pk", flat=True).first()
+
+
+def refresh_duplicates(statement: StatementImport) -> int:
+    """Ricontrolla i doppioni di una bozza ancora da rivedere.
+
+    L'avviso si calcolava solo alla nascita della riga: due bozze lette insieme
+    (PayPal e la banca che lo paga, 27/12/2026) non si vedevano, e registrata
+    la prima la seconda non segnalava nulla. Restituisce quante righe cambiano.
+    """
+    if statement.status != StatementImport.Status.READY:
+        return 0
+    changed = []
+    lines = statement.lines.filter(transaction__isnull=True).exclude(
+        type=StatementLine.Type.TRANSFER
+    )
+    for line in lines:
+        duplicate_id = find_duplicate(
+            statement.tracker,
+            when=line.date,
+            amount=line.amount,
+            kind=line.type,
+            merchant=normalize_merchant(line.title),
+            title=line.title,
+            account=statement.account,
+        )
+        if duplicate_id != line.duplicate_of_id:
+            line.duplicate_of_id = duplicate_id
+            changed.append(line)
+    StatementLine.objects.bulk_update(changed, ["duplicate_of"])
+    return len(changed)
 
 
 def draft_line(
@@ -150,7 +203,13 @@ def draft_line(
         paid_by_id=paid_by_id,
         split_mode=split_mode,
         duplicate_of_id=find_duplicate(
-            tracker, when=when, amount=amount, kind=kind, merchant=merchant
+            tracker,
+            when=when,
+            amount=amount,
+            kind=kind,
+            merchant=merchant,
+            title=title,
+            account=statement.account,
         ),
         external_id=external_id,
     )

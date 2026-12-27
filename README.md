@@ -576,7 +576,9 @@ tabella: data, titolo, importo, tipo, categoria, chi paga, divisione; si
 eliminano e aggiungono righe. Solo "Registra" le scrive nei movimenti
 (`source=scan`). La categoria viene prima dallo storico dell'esercente, poi
 dall'AI che legge le **descrizioni** delle categorie. I possibili doppioni sono
-segnalati. Il PDF si cancella appena letto. Le righe in attesa che arrivano
+segnalati e ricontrollati ogni volta che si apre la bozza; un pagamento PayPal
+e il suo addebito in banca ("PAYPAL *...") si riconoscono anche a tre giorni
+di distanza. Il PDF si cancella appena letto. Le righe in attesa che arrivano
 dalla banca seguono la stessa regola: storico subito, poi il task
 `suggest_statement_categories` chiede all'AI la categoria delle righe scoperte
 (solo il testo, senza PDF, a nome di chi ha collegato la banca; se l'AI non

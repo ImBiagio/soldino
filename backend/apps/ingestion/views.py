@@ -24,7 +24,7 @@ from .serializers import (
     StatementUploadSerializer,
     VoiceInputSerializer,
 )
-from .services.scan import commit_statement
+from .services.scan import commit_statement, refresh_duplicates
 from .tasks import scan_statement
 
 
@@ -58,6 +58,14 @@ class StatementViewSet(
         if self.action == "list" and self.request.query_params.get("open"):
             qs = qs.exclude(status=StatementImport.Status.COMMITTED)
         return qs
+
+    def retrieve(self, request, *args, **kwargs):
+        """Aprire una bozza ricontrolla i doppioni: nel frattempo puo' essere
+        stato registrato l'altro lato dello stesso pagamento."""
+        statement = self.get_object()
+        if refresh_duplicates(statement):
+            statement = self._fresh(statement)
+        return Response(self.get_serializer(statement).data)
 
     @property
     def throttle_scope(self):
@@ -150,6 +158,7 @@ class StatementViewSet(
                     data["category_source"] = StatementLine.CategorySource.NONE
                 keep.add(str(StatementLine.objects.create(statement=statement, **data).pk))
         statement.lines.exclude(pk__in=keep).hard_delete()
+        refresh_duplicates(statement)
         return Response(self.get_serializer(self._fresh(statement)).data)
 
     @extend_schema(request=None, responses={201: StatementImportSerializer})

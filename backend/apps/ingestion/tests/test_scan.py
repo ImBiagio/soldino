@@ -304,3 +304,74 @@ def test_doppione_anche_se_il_titolo_e_diverso(api, user, tracker, make_expense)
     lines = list(statement.lines.order_by("position"))
     assert lines[0].duplicate_of_id == existing.pk
     assert lines[1].duplicate_of_id is None  # un'entrata non e' il doppione di una spesa
+
+
+def test_aprire_la_bozza_ricontrolla_i_doppioni(api, user, tracker, make_expense):
+    """Due bozze lette insieme: registrata la prima, la seconda deve accorgersene."""
+    statement = _upload(api, user, tracker)
+    run_scan(statement, extractor=_fake([
+        {"date": "2026-03-02", "description": "ESSELUNGA", "amount": "40.00", "direction": "out"},
+    ]))
+    assert statement.lines.get().duplicate_of_id is None
+
+    existing = make_expense(
+        tracker, paid_by=user, amount="40.00", title="Esselunga", tx_date=date(2026, 3, 2)
+    )
+    url = reverse("statement-detail", args=[tracker.pk, statement.pk])
+    response = api(user).get(url)
+    assert response.data["lines"][0]["duplicate_of"] == existing.pk
+
+    # Il movimento finisce nel cestino: l'avviso sparisce.
+    existing.delete()
+    assert api(user).get(url).data["lines"][0]["duplicate_of"] is None
+
+
+def test_pagamento_paypal_addebitato_in_banca_e_un_doppione(api, user, tracker, make_expense):
+    """PayPal lo chiama "Valve Corporation", la banca "PAYPAL *STEAM GAMES", due giorni dopo."""
+    paypal = AccountFactory(tracker=tracker, owner=user, name="PayPal")
+    bank = AccountFactory(tracker=tracker, owner=user, name="Hype")
+    on_paypal = make_expense(
+        tracker, paid_by=user, amount="12.75", title="Valve Corporation",
+        tx_date=date(2026, 12, 7), account=paypal,
+    )
+    # Stesso importo negli stessi giorni, ma PayPal non c'entra: non e' un doppione.
+    make_expense(
+        tracker, paid_by=user, amount="9.00", title="Bar", tx_date=date(2026, 12, 7),
+        account=paypal,
+    )
+    statement = _upload(api, user, tracker, account=str(bank.pk))
+    run_scan(statement, extractor=_fake([
+        {"date": "2026-12-09", "description": "PAGAMENTO PRESSO PAYPAL *STEAM GAMES BELLEVUE",
+         "amount": "12.75", "direction": "out"},
+        {"date": "2026-12-09", "description": "BARAONDA BAR", "amount": "9.00",
+         "direction": "out"},
+    ]))
+    lines = list(statement.lines.order_by("position"))
+    assert lines[0].duplicate_of_id == on_paypal.pk
+    assert lines[1].duplicate_of_id is None
+
+
+def test_riga_di_paypal_gia_registrata_dalla_banca_e_un_doppione(
+    api, user, tracker, make_expense
+):
+    paypal = AccountFactory(tracker=tracker, owner=user, name="PayPal")
+    bank = AccountFactory(tracker=tracker, owner=user, name="Hype")
+    on_bank = make_expense(
+        tracker, paid_by=user, amount="7.50", title="PAGAMENTO PRESSO PAYPAL *NABU CASA",
+        tx_date=date(2026, 12, 11), account=bank,
+    )
+    # Pagato col saldo PayPal: in banca c'e' una spesa uguale che non passa da PayPal.
+    make_expense(
+        tracker, paid_by=user, amount="88.29", title="ESSELUNGA", tx_date=date(2026, 12, 15),
+        account=bank,
+    )
+    statement = _upload(api, user, tracker, account=str(paypal.pk))
+    run_scan(statement, extractor=_fake([
+        {"date": "2026-12-10", "description": "Nabu Casa, Inc.", "amount": "7.50",
+         "direction": "out"},
+        {"date": "2026-12-16", "description": "esselunga spa", "amount": "88.29",
+         "direction": "out"},
+    ]))
+    lines = list(statement.lines.order_by("position"))
+    assert lines[0].duplicate_of_id == on_bank.pk
+    assert lines[1].duplicate_of_id is None
