@@ -583,7 +583,10 @@ PRESSO", il bonifico ricevuto tiene la causale, un addebito diretto riprende il
 titolo dato il mese prima allo stesso mandato) e la descrizione originale resta
 nella nota del movimento; `manage.py backfill_bank_lines [--apply]` la aggiunge
 ai movimenti gia' importati e corregge le date rimaste alla contabilizzazione.
-Il PDF si cancella appena letto. Le righe in attesa che arrivano
+Un **giroconto** fra due conti della stessa persona (uscita su
+un conto, entrata uguale sull'altro entro 4 giorni) e' proposto in coppia e
+"Togli i giroconti" elimina le due righe da tutte e due le bozze
+([ADR 0025](docs/decisions/0025-giroconti-fra-i-propri-conti.md)). Il PDF si cancella appena letto. Le righe in attesa che arrivano
 dalla banca seguono la stessa regola: storico subito, poi il task
 `suggest_statement_categories` chiede all'AI la categoria delle righe scoperte
 (solo il testo, senza PDF, a nome di chi ha collegato la banca; se l'AI non

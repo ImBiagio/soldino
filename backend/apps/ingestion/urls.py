@@ -23,6 +23,11 @@ urlpatterns = [
         name="statement-lines",
     ),
     path(
+        "trackers/<uuid:tracker_pk>/statements/<uuid:pk>/own-transfers",
+        StatementViewSet.as_view({"post": "own_transfers"}),
+        name="statement-own-transfers",
+    ),
+    path(
         "trackers/<uuid:tracker_pk>/statements/<uuid:pk>/commit",
         StatementViewSet.as_view({"post": "commit"}),
         name="statement-commit",
