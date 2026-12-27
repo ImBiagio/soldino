@@ -222,6 +222,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.trackers.tasks.translate_categories",
         "schedule": crontab(minute=20),
     },
+    # Lo scarto di fine mese resta scritto: quando ricompare si sa da quando.
+    "close-month": {
+        "task": "apps.accounts.tasks.close_month",
+        "schedule": crontab(day_of_month=1, hour=0, minute=10),
+    },
     "flush-expired-tokens": {
         "task": "apps.users.tasks.flush_expired_tokens",
         "schedule": crontab(hour=4, minute=0),

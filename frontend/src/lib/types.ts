@@ -259,6 +259,10 @@ export interface ReconciliationFigures {
   pending_total: Money
   available_balance: Money
   delta: Money
+  /** Pagamenti ancora in attesa in banca, col segno: gia' tolti dal saldo, senza movimento. */
+  bank_pending: Money
+  /** Solo per persona: lo scarto all'ultima chiusura di fine mese. */
+  last_closing?: { date: string; delta: Money } | null
 }
 
 export type StatementStatus = 'processing' | 'ready' | 'failed' | 'committed'

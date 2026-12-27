@@ -339,6 +339,47 @@ export function PersonFormula({
         <Line label={gettext('+ In attesa')} value={signed(figures.pending_total)} />
         <Line label={gettext('= Reale')} value={money(figures.available_balance)} strong />
       </div>
+      <ScartoHints tracker={tracker} figures={figures} />
+    </div>
+  )
+}
+
+/** Da dove puo' venire lo scarto: pagamenti in attesa in banca e ultima chiusura. */
+export function ScartoHints({
+  tracker,
+  figures,
+}: {
+  tracker: Tracker
+  figures: ReconciliationFigures
+}) {
+  const pending = toCents(figures.bank_pending)
+  const closing = figures.last_closing
+  if (pending === 0 && !closing) return null
+  return (
+    <div className="grid gap-1 text-body-small text-on-surface-variant">
+      {pending !== 0 && (
+        <p>
+          {interpolate(
+            gettext(
+              'In attesa in banca: %(amount)s. Il saldo li ha già contati, i movimenti arrivano quando la banca li contabilizza.',
+            ),
+            { amount: formatSigned(figures.bank_pending, tracker.currency) },
+            true,
+          )}
+        </p>
+      )}
+      {closing && (
+        <p>
+          {interpolate(
+            gettext('Alla chiusura del %(date)s: %(delta)s. Quello che è cambiato è nato dopo.'),
+            {
+              date: formatDate(closing.date),
+              delta: deltaText(closing.delta, tracker.currency).toLowerCase(),
+            },
+            true,
+          )}
+        </p>
+      )}
     </div>
   )
 }

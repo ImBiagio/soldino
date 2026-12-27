@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import uuid
 from decimal import Decimal
 
 from django.conf import settings
@@ -86,3 +87,37 @@ class PendingItem(BaseModel):
 
     def __str__(self) -> str:
         return f"{self.title} ({self.amount})"
+
+
+class ReconciliationClosing(models.Model):
+    """Lo scarto di una persona a fine mese: una fotografia, non si ricalcola.
+
+    Quando lo scarto ricompare si sa che e' nato dopo l'ultima chiusura: non
+    serve ripassare tutto lo storico (27/12/2026: due scarti nati in dicembre
+    cercati partendo da ottobre).
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tracker = models.ForeignKey(
+        Tracker, on_delete=models.CASCADE, related_name="reconciliation_closings"
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reconciliation_closings"
+    )
+    # L'ultimo giorno del mese chiuso.
+    date = models.DateField()
+    expected_balance = models.DecimalField(max_digits=12, decimal_places=2)
+    available_balance = models.DecimalField(max_digits=12, decimal_places=2)
+    delta = models.DecimalField(max_digits=12, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-date"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["tracker", "user", "date"], name="uniq_reconciliation_closing"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.date} {self.delta}"

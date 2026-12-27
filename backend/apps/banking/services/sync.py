@@ -212,7 +212,11 @@ def _amount(raw: dict) -> Decimal | None:
         return None
 
 
-def pick_balance(balances: list[dict], currencies: tuple[str, ...] = ()) -> Decimal | None:
+# I tipi di saldo che tolgono gia' i pagamenti in attesa.
+AVAILABLE_TYPES = {"ITAV", "CLAV", "XPCD"}
+
+
+def pick_balance_entry(balances: list[dict], currencies: tuple[str, ...] = ()) -> dict | None:
     """Il saldo da mostrare: prima nella valuta del conto (o del tracker), poi per tipo.
 
     PayPal restituisce un saldo per valuta (EUR, USD...) tutti dello stesso tipo.
@@ -226,8 +230,30 @@ def pick_balance(balances: list[dict], currencies: tuple[str, ...] = ()) -> Deci
         by_type.setdefault(b.get("balance_type"), b)
     for kind in BALANCE_PREFERENCE:
         if kind in by_type:
-            return _amount(by_type[kind].get("balance_amount"))
-    return _amount(balances[0].get("balance_amount")) if balances else None
+            return by_type[kind]
+    return balances[0] if balances else None
+
+
+def pick_balance(balances: list[dict], currencies: tuple[str, ...] = ()) -> Decimal | None:
+    entry = pick_balance_entry(balances, currencies)
+    return _amount(entry.get("balance_amount")) if entry else None
+
+
+def pending_movements(raw: list[dict]) -> tuple[Decimal, int]:
+    """Somma (col segno) e numero dei movimenti che la banca ha ancora in attesa."""
+    total, count = Decimal("0.00"), 0
+    for tx in raw:
+        if tx.get("status") != "PDNG":
+            continue
+        amount = _amount(tx.get("transaction_amount"))
+        if not amount:
+            continue
+        credit = tx.get("credit_debit_indicator") == "CRDT" or (
+            tx.get("credit_debit_indicator") is None and amount > 0
+        )
+        total += abs(amount) if credit else -abs(amount)
+        count += 1
+    return quantize(total), count
 
 
 def external_id(tx: dict) -> str:
@@ -448,10 +474,13 @@ def sync_account(bank_account: BankAccount, *, today: date | None = None) -> dic
 
     try:
         client = client_for(require_app(connection.user))
-        balance = pick_balance(
+        entry = pick_balance_entry(
             client.balances(bank_account.uid),
             (bank_account.currency, account.tracker.currency),
         )
+        balance = _amount(entry.get("balance_amount")) if entry else None
+        if balance is not None:
+            bank_account.balance_available = entry.get("balance_type") in AVAILABLE_TYPES
         if bank_account.synced_until:
             date_from = bank_account.synced_until - timedelta(days=OVERLAP_DAYS)
         else:
@@ -483,6 +512,10 @@ def apply_bank_balance(bank_account: BankAccount) -> None:
 def _store(bank_account: BankAccount, *, balance, raw: list[dict], date_from: date) -> dict:
     account = bank_account.account
     now = timezone.now()
+    bank_account.pending_amount, bank_account.pending_count = pending_movements(raw)
+    bank_account.save(
+        update_fields=["pending_amount", "pending_count", "balance_available", "updated_at"]
+    )
     if balance is not None:
         bank_account.bank_balance = balance
         bank_account.bank_balance_at = now
