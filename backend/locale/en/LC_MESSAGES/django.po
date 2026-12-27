@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Soldino\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 21:45+0100\n"
+"POT-Creation-Date: 2026-12-27 12:35+0100\n"
 "PO-Revision-Date: 2026-10-16 10:30+0200\n"
 "Last-Translator: Soldino\n"
 "Language-Team: English\n"
@@ -34,7 +34,7 @@ msgstr "This item has already been closed."
 msgid "Il file e' troppo grande per essere una chiave."
 msgstr "The file is too large to be a key."
 
-#: apps/banking/serializers.py:102 apps/ingestion/serializers.py:169
+#: apps/banking/serializers.py:102 apps/ingestion/serializers.py:181
 #: apps/transactions/models.py:124
 msgid "Il conto appartiene a un altro tracker."
 msgstr "The account belongs to another tracker."
@@ -101,11 +101,11 @@ msgstr "Enable Banking responded with an error (%(code)s): %(detail)s"
 msgid "Enable Banking non risponde: %(error)s"
 msgstr "Enable Banking isn't responding: %(error)s"
 
-#: apps/banking/services/sync.py:54
+#: apps/banking/services/sync.py:55
 msgid "Prima configura la tua applicazione Enable Banking."
 msgstr "Set up your Enable Banking application first."
 
-#: apps/banking/services/sync.py:69
+#: apps/banking/services/sync.py:70
 #, python-format
 msgid ""
 "L'applicazione non ha %(url)s tra gli URL di ritorno (Redirect URLs): "
@@ -114,19 +114,19 @@ msgstr ""
 "The application doesn't have %(url)s among its return URLs (Redirect URLs): "
 "add it in the Enable Banking dashboard and try again."
 
-#: apps/banking/services/sync.py:140
+#: apps/banking/services/sync.py:141
 msgid "Collegamento non trovato: riparti dalla sezione Banca."
 msgstr "Connection not found: start again from the Bank section."
 
-#: apps/banking/services/sync.py:357
+#: apps/banking/services/sync.py:463
 msgid "non abbinato"
 msgstr "not linked"
 
-#: apps/banking/services/sync.py:361
+#: apps/banking/services/sync.py:467
 msgid "Il consenso della banca e' scaduto: rinnova il collegamento."
 msgstr "The bank consent has expired: renew the connection."
 
-#: apps/banking/services/sync.py:367
+#: apps/banking/services/sync.py:473
 msgid "consenso scaduto"
 msgstr "consent expired"
 
@@ -154,35 +154,35 @@ msgstr "Only the tracker owner can do this."
 msgid "Tracker non accessibile."
 msgstr "Tracker not accessible."
 
-#: apps/ingestion/serializers.py:49
+#: apps/ingestion/serializers.py:61
 msgid "Categoria di un altro tracker."
 msgstr "Category from another tracker."
 
-#: apps/ingestion/serializers.py:52
+#: apps/ingestion/serializers.py:64
 msgid "La categoria e' di tipo diverso dal movimento."
 msgstr "The category's type doesn't match the transaction."
 
-#: apps/ingestion/serializers.py:56
+#: apps/ingestion/serializers.py:68
 msgid "Deve essere un membro del tracker."
 msgstr "Must be a member of the tracker."
 
-#: apps/ingestion/serializers.py:62
+#: apps/ingestion/serializers.py:74
 msgid "Il pareggio va a un altro membro del tracker."
 msgstr "The settlement goes to another member of the tracker."
 
-#: apps/ingestion/serializers.py:66
+#: apps/ingestion/serializers.py:78
 msgid "Chi da' e chi riceve devono essere diversi."
 msgstr "The payer and the recipient must be different."
 
-#: apps/ingestion/serializers.py:151
+#: apps/ingestion/serializers.py:163
 msgid "Il file e' troppo grande (max 15 MB)."
 msgstr "The file is too large (max 15 MB)."
 
-#: apps/ingestion/serializers.py:158
+#: apps/ingestion/serializers.py:170
 msgid "Serve una foto (JPEG, PNG, WebP o HEIC)."
 msgstr "A photo is required (JPEG, PNG, WebP or HEIC)."
 
-#: apps/ingestion/serializers.py:163
+#: apps/ingestion/serializers.py:175
 msgid "Serve un file PDF."
 msgstr "A PDF file is required."
 
@@ -202,27 +202,27 @@ msgstr ""
 "I couldn't find any amount in what you said: try again saying how much, what "
 "for and who paid."
 
-#: apps/ingestion/services/scan.py:325
+#: apps/ingestion/services/scan.py:398
 msgid "Errore imprevisto nella lettura."
 msgstr "Unexpected error while reading."
 
-#: apps/ingestion/views.py:116
+#: apps/ingestion/views.py:125
 msgid "Questo estratto conto non e' in revisione."
 msgstr "This bank statement isn't under review."
 
-#: apps/ingestion/views.py:163
+#: apps/ingestion/views.py:184
 msgid "Non ci sono righe da registrare."
 msgstr "There are no lines to record."
 
-#: apps/ingestion/views.py:175
+#: apps/ingestion/views.py:196
 msgid "Nessuna foto per questo import."
 msgstr "No photo for this import."
 
-#: apps/ingestion/views.py:195
+#: apps/ingestion/views.py:216
 msgid "Solo chi ha caricato il file puo' farlo rileggere."
 msgstr "Only the person who uploaded the file can have it re-read."
 
-#: apps/ingestion/views.py:205
+#: apps/ingestion/views.py:226
 msgid "Niente da rileggere."
 msgstr "Nothing to re-read."
 
@@ -385,51 +385,51 @@ msgstr "This person has already been invited or is already a member."
 msgid "Solo il proprietario gestisce il link per entrare."
 msgstr "Only the owner can manage the join link."
 
-#: apps/trackers/views.py:304
+#: apps/trackers/views.py:315
 msgid "Solo il proprietario modifica i membri."
 msgstr "Only the owner can edit members."
 
-#: apps/trackers/views.py:312
+#: apps/trackers/views.py:323
 msgid "Il proprietario non puo' declassare se stesso."
 msgstr "The owner can't demote themselves."
 
-#: apps/trackers/views.py:320
+#: apps/trackers/views.py:331
 msgid "Solo il proprietario rimuove i membri."
 msgstr "Only the owner can remove members."
 
-#: apps/trackers/views.py:324
+#: apps/trackers/views.py:335
 msgid "Il proprietario non si puo' rimuovere."
 msgstr "The owner can't be removed."
 
-#: apps/trackers/views.py:336
+#: apps/trackers/views.py:347
 msgid "Solo il proprietario vede il link di invito."
 msgstr "Only the owner can see the invite link."
 
-#: apps/trackers/views.py:340
+#: apps/trackers/views.py:351
 msgid "Questa persona ha gia' accettato l'invito."
 msgstr "This person has already accepted the invite."
 
-#: apps/trackers/views.py:365 apps/trackers/views.py:407
+#: apps/trackers/views.py:376 apps/trackers/views.py:418
 msgid "Invito non valido o scaduto."
 msgstr "Invalid or expired invite."
 
-#: apps/trackers/views.py:370
+#: apps/trackers/views.py:381
 msgid "Invito non piu' disponibile."
 msgstr "Invite no longer available."
 
-#: apps/trackers/views.py:377
+#: apps/trackers/views.py:388
 msgid "L'invito e' intestato a un altro utente."
 msgstr "The invite is for another user."
 
-#: apps/trackers/views.py:383
+#: apps/trackers/views.py:394
 msgid "L'invito e' stato inviato a un altro indirizzo email."
 msgstr "The invite was sent to a different email address."
 
-#: apps/trackers/views.py:438 apps/trackers/views.py:463
+#: apps/trackers/views.py:449 apps/trackers/views.py:474
 msgid "Link non valido o disattivato."
 msgstr "Invalid or disabled link."
 
-#: apps/trackers/views.py:472
+#: apps/trackers/views.py:483
 msgid ""
 "Sei stato tolto da questo tracker: chiedi al proprietario di invitarti di "
 "nuovo."
@@ -474,8 +474,8 @@ msgstr "Both transactions must be paid or received by the same person."
 msgid "Il risultato deve restare sopra zero: scegli un movimento piu' piccolo."
 msgstr "The result must stay above zero: pick a smaller transaction."
 
-#: apps/transactions/services/reports.py:208
-#: apps/transactions/services/reports.py:471
+#: apps/transactions/services/reports.py:232
+#: apps/transactions/services/reports.py:495
 msgid "Senza categoria"
 msgstr "Uncategorised"
 

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Soldino\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 21:45+0100\n"
+"POT-Creation-Date: 2026-12-27 12:35+0100\n"
 "PO-Revision-Date: 2026-10-16 10:30+0200\n"
 "Last-Translator: Soldino\n"
 "Language-Team: English\n"
@@ -61,6 +61,25 @@ msgstr "New expense"
 
 msgid "Nuovo movimento"
 msgstr "New transaction"
+
+#, javascript-format
+msgid "Installa %s"
+msgstr "Install %s"
+
+msgid "Tocca"
+msgstr "Tap"
+
+msgid "Condividi e poi «Aggiungi alla schermata Home»."
+msgstr "Share, then “Add to Home Screen”."
+
+msgid "La apri dalla schermata Home come un'app, a tutto schermo."
+msgstr "Open it from your Home Screen like an app, full screen."
+
+msgid "Non ora"
+msgstr "Not now"
+
+msgid "Installa"
+msgstr "Install"
 
 msgid "Sezioni"
 msgstr "Sections"
@@ -342,6 +361,18 @@ msgstr "+ Pending"
 msgid "= Reale"
 msgstr "= Actual"
 
+msgid ""
+"In attesa in banca: %(amount)s. Il saldo li ha già contati, i movimenti "
+"arrivano quando la banca li contabilizza."
+msgstr ""
+"Pending at the bank: %(amount)s. The balance already counts them, the "
+"transactions arrive once the bank books them."
+
+msgid ""
+"Alla chiusura del %(date)s: %(delta)s. Quello che è cambiato è nato dopo."
+msgstr ""
+"At the %(date)s closing: %(delta)s. Whatever changed came up after that."
+
 msgid "Nuovo conto di %(name)s"
 msgstr "New account for %(name)s"
 
@@ -445,7 +476,9 @@ msgstr "Sign in with your cornhub account to join."
 msgid ""
 "Non hai ancora un account? Crealo, conferma la mail, poi torna su questa "
 "pagina e premi Accedi."
-msgstr "No account yet? Create one, confirm your email, then come back to this page and sign in."
+msgstr ""
+"No account yet? Create one, confirm your email, then come back to this page "
+"and sign in."
 
 msgid "Collegamento non riuscito"
 msgstr "Connection failed"
@@ -1612,6 +1645,16 @@ msgstr "Default split"
 msgid "Divisa"
 msgstr "Split"
 
+msgid ""
+"Stesso importo, tipo opposto e pochi giorni di distanza su un altro tuo "
+"conto: non è né una spesa né un'entrata"
+msgstr ""
+"Same amount, opposite type and a few days apart on another account of "
+"yours: it is neither an expense nor an income"
+
+msgid "Giroconto con %(account)s?"
+msgstr "Own transfer with %(account)s?"
+
 msgid "Stessa data, importo e tipo di un movimento già registrato"
 msgstr "Same date, amount and type as a transaction already recorded"
 
@@ -1773,6 +1816,21 @@ msgstr "Just the payer's"
 
 msgid "Solo di chi non paga"
 msgstr "Only the non-payers'"
+
+msgid "%(count)s possibile giroconto"
+msgid_plural "%(count)s possibili giroconti"
+msgstr[0] "%(count)s possible own transfer"
+msgstr[1] "%(count)s possible own transfers"
+
+msgid ""
+"Toglie le due righe di ogni giroconto: questa e quella nella bozza "
+"dell'altro conto"
+msgstr ""
+"Removes both lines of each own transfer: this one and the one in the other "
+"account's draft"
+
+msgid "Togli i giroconti"
+msgstr "Remove own transfers"
 
 msgid "%(count)s possibile doppione"
 msgid_plural "%(count)s possibili doppioni"
@@ -2128,7 +2186,10 @@ msgid ""
 "Chi apre il link entra nel tracker con il suo account cornhub, e se non ce "
 "l'ha lo crea. Giralo solo a chi vuoi dentro: puoi cambiarlo o spegnerlo "
 "quando vuoi."
-msgstr "Whoever opens the link joins the tracker with their cornhub account, creating one if they don't have it. Only share it with people you want in: you can change it or turn it off at any time."
+msgstr ""
+"Whoever opens the link joins the tracker with their cornhub account, "
+"creating one if they don't have it. Only share it with people you want in: "
+"you can change it or turn it off at any time."
 
 msgid "Entra nel tracker \"%(tracker)s\" su Soldino"
 msgstr "Join the tracker \"%(tracker)s\" on Soldino"
@@ -2494,22 +2555,3 @@ msgid "Viaggi, cene fra amici: solo spese e chi deve cosa, alla Splitwise."
 msgstr ""
 "Trips, dinners with friends: just expenses and who owes what, Splitwise-"
 "style."
-
-#, javascript-format
-msgid "Installa %s"
-msgstr "Install %s"
-
-msgid "Tocca"
-msgstr "Tap"
-
-msgid "Condividi e poi «Aggiungi alla schermata Home»."
-msgstr "Share, then “Add to Home Screen”."
-
-msgid "La apri dalla schermata Home come un'app, a tutto schermo."
-msgstr "Open it from your Home Screen like an app, full screen."
-
-msgid "Non ora"
-msgstr "Not now"
-
-msgid "Installa"
-msgstr "Install"
