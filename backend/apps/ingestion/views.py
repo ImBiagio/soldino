@@ -25,6 +25,7 @@ from .serializers import (
     VoiceInputSerializer,
 )
 from .services.scan import commit_statement, refresh_duplicates
+from .services.transfers import refresh_own_transfers, resolve_own_transfers
 from .tasks import scan_statement
 
 
@@ -63,7 +64,7 @@ class StatementViewSet(
         """Aprire una bozza ricontrolla i doppioni: nel frattempo puo' essere
         stato registrato l'altro lato dello stesso pagamento."""
         statement = self.get_object()
-        if refresh_duplicates(statement):
+        if refresh_duplicates(statement) + refresh_own_transfers(statement):
             statement = self._fresh(statement)
         return Response(self.get_serializer(statement).data)
 
@@ -159,6 +160,17 @@ class StatementViewSet(
                 keep.add(str(StatementLine.objects.create(statement=statement, **data).pk))
         statement.lines.exclude(pk__in=keep).hard_delete()
         refresh_duplicates(statement)
+        refresh_own_transfers(statement)
+        return Response(self.get_serializer(self._fresh(statement)).data)
+
+    @extend_schema(request=None, responses={200: StatementImportSerializer})
+    @action(detail=True, methods=["post"], url_path="own-transfers")
+    def own_transfers(self, request, tracker_pk=None, pk=None):
+        """Toglie i giroconti: le due righe di ogni coppia, qui e nell'altra bozza."""
+        statement = self.get_object()
+        if error := self._editable(statement):
+            return error
+        resolve_own_transfers(statement)
         return Response(self.get_serializer(self._fresh(statement)).data)
 
     @extend_schema(request=None, responses={201: StatementImportSerializer})

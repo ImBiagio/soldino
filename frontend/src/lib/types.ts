@@ -284,6 +284,10 @@ export interface StatementLine {
   split_mode: 'personal' | 'others' | 'default'
   duplicate_of?: UUID | null
   transaction?: UUID | null
+  /** La descrizione come l'ha mandata la banca, prima di ripulire il titolo. */
+  bank_description?: string
+  /** L'altra meta' di un giroconto fra due conti della stessa persona (ADR 0025). */
+  own_transfer?: { account_name: string; date: string } | null
 }
 
 /** Scan di un estratto conto: righe in bozza finche' non si conferma (ADR 0008). */

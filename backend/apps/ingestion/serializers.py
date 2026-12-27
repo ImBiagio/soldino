@@ -13,6 +13,8 @@ from .models import StatementImport, StatementLine
 
 
 class StatementLineSerializer(serializers.ModelSerializer):
+    own_transfer = serializers.SerializerMethodField()
+
     class Meta:
         model = StatementLine
         fields = [
@@ -32,12 +34,21 @@ class StatementLineSerializer(serializers.ModelSerializer):
             "settlement",
             "external_id",
             "bank_description",
+            "own_transfer",
         ]
         # Posizione e provenienza della categoria le decide il server.
         read_only_fields = [
             "id", "position", "category_source", "duplicate_of", "transaction", "settlement",
             "external_id", "bank_description",
         ]
+
+    def get_own_transfer(self, obj) -> dict | None:
+        """L'altra meta' del giroconto: su quale conto e in che giorno."""
+        pair = obj.transfer_pair if obj.transfer_pair_id else None
+        if pair is None:
+            return None
+        account = pair.statement.account
+        return {"account_name": account.name if account else "", "date": pair.date.isoformat()}
 
     def validate_amount(self, value):
         return validate_positive_amount(value)

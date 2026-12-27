@@ -142,6 +142,11 @@ class StatementLine(BaseModel):
     # La descrizione come l'ha mandata la banca: il titolo e' ripulito e si puo'
     # cambiare, questa resta (e finisce nella nota del movimento).
     bank_description = models.TextField(blank=True)
+    # L'altra meta' di un giroconto fra due conti della stessa persona (ADR 0025):
+    # la riga di tipo opposto nella bozza dell'altro conto.
+    transfer_pair = models.ForeignKey(
+        "self", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
 
     class Meta:
         ordering = ["position", "date"]

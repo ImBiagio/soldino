@@ -245,7 +245,7 @@ function Review({ tracker, statement }: { tracker: Tracker; statement: Statement
   const navigate = useNavigate()
   const members = useMemo(() => activeMembers(tracker), [tracker])
   const categories = useCategories(tracker.id).data?.results ?? []
-  const { save, commit, discard } = useStatementAction(tracker.id, statement.id)
+  const { save, commit, discard, ownTransfers } = useStatementAction(tracker.id, statement.id)
   const confirm = useConfirm()
   // Lo scontrino e' una spesa sola: niente "applica a tutte", niente righe in piu'.
   const receipt = statement.source === 'receipt'
@@ -320,10 +320,18 @@ function Review({ tracker, statement }: { tracker: Tracker; statement: Statement
     { expense: 0, income: 0 } as Record<TransactionType, number>,
   )
   const duplicates = rows.filter((row) => row.duplicate_of).length
+  const ownTransferCount = rows.filter((row) => row.own_transfer).length
   const transfers = rows.filter((row) => row.type === 'transfer').length
 
   const saveDraft = async () => {
     const saved = await save.mutateAsync(payload())
+    setRows(saved.lines.map(toRow))
+    setDirty(false)
+  }
+  // Le due meta' stanno in due bozze: le toglie il server, tutte e due insieme.
+  const removeOwnTransfers = async () => {
+    if (dirty) await save.mutateAsync(payload())
+    const saved = await ownTransfers.mutateAsync()
     setRows(saved.lines.map(toRow))
     setDirty(false)
   }
@@ -366,8 +374,41 @@ function Review({ tracker, statement }: { tracker: Tracker; statement: Statement
             leading={<Icon name="group" size={16} />}
             label={gettext('Divisione')}
           />
-          {duplicates > 0 && (
+          {ownTransferCount > 0 && (
             <span className="ml-auto inline-flex flex-wrap items-center gap-1">
+              <span className="inline-flex h-8 items-center gap-1.5 rounded-pill bg-secondary-container px-3 text-[13px] font-medium text-on-secondary-container">
+                <Icon name="swap_horiz" size={15} />
+                {interpolate(
+                  ngettext(
+                    '%(count)s possibile giroconto',
+                    '%(count)s possibili giroconti',
+                    ownTransferCount,
+                  ),
+                  { count: ownTransferCount },
+                  true,
+                )}
+              </span>
+              <button
+                type="button"
+                className="btn-text btn-sm"
+                disabled={ownTransfers.isPending || save.isPending}
+                title={gettext(
+                  "Toglie le due righe di ogni giroconto: questa e quella nella bozza dell'altro conto",
+                )}
+                onClick={removeOwnTransfers}
+              >
+                {gettext('Togli i giroconti')}
+              </button>
+            </span>
+          )}
+          {duplicates > 0 && (
+            <span
+              className={
+                ownTransferCount > 0
+                  ? 'inline-flex flex-wrap items-center gap-1'
+                  : 'ml-auto inline-flex flex-wrap items-center gap-1'
+              }
+            >
               <span className="inline-flex h-8 items-center gap-1.5 rounded-pill bg-warning-container px-3 text-[13px] font-medium text-on-warning-container">
                 <Icon name="content_copy" size={15} />
                 {interpolate(

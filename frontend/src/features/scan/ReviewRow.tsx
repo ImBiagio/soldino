@@ -369,6 +369,27 @@ export function ReviewRow({
             />
           )}
 
+          {row.own_transfer && (
+            <span
+              className={clsx(
+                CHIP,
+                'border-transparent bg-secondary-container text-on-secondary-container',
+              )}
+              title={gettext(
+                "Stesso importo, tipo opposto e pochi giorni di distanza su un altro tuo conto: non è né una spesa né un'entrata",
+              )}
+            >
+              <Icon name="swap_horiz" size={15} />
+              {interpolate(
+                gettext('Giroconto con %(account)s?'),
+                {
+                  account: row.own_transfer.account_name,
+                },
+                true,
+              )}
+            </span>
+          )}
+
           {row.duplicate_of && (
             <span
               className={clsx(

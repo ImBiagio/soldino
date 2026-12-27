@@ -235,7 +235,9 @@ export function useSetJoinLink(trackerId: UUID) {
       const path = `${trackerBase(trackerId)}/join-link`
       if (change.action === 'off') return api.delete<JoinLink>(path)
       const body = { role: change.role }
-      return change.action === 'create' ? api.post<JoinLink>(path, body) : api.patch<JoinLink>(path, body)
+      return change.action === 'create'
+        ? api.post<JoinLink>(path, body)
+        : api.patch<JoinLink>(path, body)
     },
     onSuccess: (data) => client.setQueryData(['trackers', trackerId, 'join-link'], data),
   })
@@ -497,6 +499,11 @@ export function useStatementAction(trackerId: UUID, statementId: UUID) {
     }),
     commit: useMutation({
       mutationFn: () => api.post<StatementImport>(`${base}/commit`),
+      onSuccess: invalidate,
+    }),
+    // Toglie i giroconti: le due righe di ogni coppia, qui e nella bozza dell'altro conto.
+    ownTransfers: useMutation({
+      mutationFn: () => api.post<StatementImport>(`${base}/own-transfers`),
       onSuccess: invalidate,
     }),
     retry: useMutation({
