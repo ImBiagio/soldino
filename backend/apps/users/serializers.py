@@ -59,6 +59,12 @@ class UserBriefSerializer(serializers.ModelSerializer):
         fields = ["id", "email", "display_name", "avatar"]
         read_only_fields = fields
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if instance.is_placeholder:
+            data["email"] = ""  # inventata, non dice niente a nessuno
+        return data
+
 
 class PushKeysSerializer(serializers.Serializer):
     p256dh = serializers.CharField(max_length=200)

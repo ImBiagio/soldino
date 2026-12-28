@@ -39,6 +39,8 @@ def notify(
     """
     from .tasks import deliver_push
 
+    if user.is_placeholder:
+        return  # un posto libero (ADR 0027): non c'e' nessuno da avvisare
     if user.notify_push:
         user_id = str(user.pk)
         transaction.on_commit(lambda: deliver_push.delay(user_id, title, body, path, tag))

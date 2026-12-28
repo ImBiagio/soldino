@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Soldino\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 08:56+0100\n"
+"POT-Creation-Date: 2026-12-28 10:30+0100\n"
 "PO-Revision-Date: 2026-10-16 10:30+0200\n"
 "Last-Translator: Soldino\n"
 "Language-Team: English\n"
@@ -154,6 +154,15 @@ msgstr "Saving…"
 
 msgid "Salva"
 msgstr "Save"
+
+msgid "Quante persone siete"
+msgstr "How many of you there are"
+
+msgid "Una persona in meno"
+msgstr "One person fewer"
+
+msgid "Una persona in più"
+msgstr "One more person"
 
 msgid "Cerca…"
 msgstr "Search…"
@@ -593,6 +602,14 @@ msgstr "Sign-in failed: try again."
 msgid "Accedi con cornhub"
 msgstr "Sign in with cornhub"
 
+msgid "Chi sei?"
+msgstr "Who are you?"
+
+msgid ""
+"Le spese già divise contano anche te. Se il tuo nome non c’è, scegli un "
+"posto ancora senza nome."
+msgstr "Expenses already split include you. If your name isn't here, pick a spot that has no name yet."
+
 msgid "Invito"
 msgstr "Invite"
 
@@ -625,6 +642,11 @@ msgid "Di %(owner)s · %(count)s persona dentro · entri come %(role)s"
 msgid_plural "Di %(owner)s · %(count)s persone dentro · entri come %(role)s"
 msgstr[0] "By %(owner)s · %(count)s person in · you join as %(role)s"
 msgstr[1] "By %(owner)s · %(count)s people in · you join as %(role)s"
+
+msgid "%(count)s deve entrare"
+msgid_plural "%(count)s devono entrare"
+msgstr[0] "%(count)s yet to join"
+msgstr[1] "%(count)s yet to join"
 
 msgid "Entra"
 msgstr "Join"
@@ -2393,11 +2415,34 @@ msgstr ""
 msgid "Duplico…"
 msgstr "Duplicating…"
 
+msgid "Una persona in meno?"
+msgstr "One person fewer?"
+
+msgid ""
+"La sua parte delle spese già inserite passa agli altri, in proporzione alle "
+"loro quote."
+msgstr "Their part of the expenses already added goes to the others, in proportion to their shares."
+
+msgid "Togli il posto"
+msgstr "Remove the spot"
+
 msgid "Chi c'è, e con quale peso"
 msgstr "Who's in, and with what weight"
 
 msgid "Invita"
 msgstr "Invite"
+
+msgid ""
+"Conta anche chi deve ancora entrare: le spese nuove si dividono già per "
+"tutti, e chi entra trova la sua parte. Se aggiungi qualcuno, le spese già "
+"inserite restano come sono."
+msgstr "Count those who haven't joined yet too: new expenses are already split between everyone, and whoever joins finds their part. If you add someone, expenses already added stay as they are."
+
+msgid "Nome di %(name)s"
+msgstr "Name of %(name)s"
+
+msgid "deve ancora entrare"
+msgstr "hasn't joined yet"
 
 msgid "invito in sospeso"
 msgstr "invite pending"
@@ -2548,6 +2593,11 @@ msgstr "Archived · %(count)s"
 
 msgid "Es. “Spese casa 2026”"
 msgstr "E.g. “Home expenses 2026”"
+
+msgid ""
+"Te compreso. Le spese si dividono subito per tutti, anche se gli altri "
+"entrano dopo."
+msgstr "Including you. Expenses are split between everyone right away, even if the others join later."
 
 msgid "%(count)s membro"
 msgid_plural "%(count)s membri"

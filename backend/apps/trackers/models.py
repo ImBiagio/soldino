@@ -97,6 +97,8 @@ class Membership(BaseModel):
         help_text="Peso proposto di default negli split di gruppo, fra 0 e 100.",
     )
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    # Posto di chi deve ancora entrare: ``user`` e' un segnaposto (ADR 0027).
+    is_placeholder = models.BooleanField(default=False)
     # Il punto di partenza della riconciliazione di questa persona: quanto aveva
     # sui conti alla data ``opening_date``. Contano solo i movimenti da li' in poi.
     opening_balance = models.DecimalField(

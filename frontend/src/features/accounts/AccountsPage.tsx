@@ -67,19 +67,21 @@ export function AccountsPage() {
       {accounts.isLoading ? (
         <RowsSkeleton rows={4} />
       ) : (
-        members.map((member, index) => (
-          <PersonSection
-            key={member.id}
-            tracker={tracker}
-            member={member}
-            color={memberColor(index)}
-            accounts={accountsOf(member)}
-            figures={reconciliation.data?.people.find((p) => p.user.id === member.user!.id)}
-            onAdd={() => setAdding(member)}
-            onEdit={(account) => setEditing({ member, account })}
-            onMove={() => setMoving(member)}
-          />
-        ))
+        members.map((member, index) =>
+          member.is_placeholder ? null : (
+            <PersonSection
+              key={member.id}
+              tracker={tracker}
+              member={member}
+              color={memberColor(index)}
+              accounts={accountsOf(member)}
+              figures={reconciliation.data?.people.find((p) => p.user.id === member.user!.id)}
+              onAdd={() => setAdding(member)}
+              onEdit={(account) => setEditing({ member, account })}
+              onMove={() => setMoving(member)}
+            />
+          ),
+        )
       )}
 
       <TransfersCard tracker={tracker} />
