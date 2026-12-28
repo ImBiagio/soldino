@@ -14,7 +14,7 @@ import type { User } from '../../lib/types'
 
 type Preference = 'notify_push' | 'notify_email' | 'notify_only_news'
 
-/** Dove arrivano gli avvisi: letture della banca e budget (ADR 0027). */
+/** Dove arrivano gli avvisi: letture della banca e budget (ADR 0028). */
 export function NotificationsSection({ user }: { user: User }) {
   const { setUser } = useAuth()
   const save = useSaveNotifyPreferences()
@@ -56,7 +56,7 @@ export function NotificationsSection({ user }: { user: User }) {
 }
 
 /**
- * Le notifiche su questo dispositivo (ADR 0027). Lo stato vero e' quello del
+ * Le notifiche su questo dispositivo (ADR 0028). Lo stato vero e' quello del
  * browser (permesso e iscrizione): il server sa solo quanti dispositivi ci sono.
  */
 function PushRow() {

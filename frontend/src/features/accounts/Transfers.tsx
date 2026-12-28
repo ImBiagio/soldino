@@ -13,7 +13,7 @@ import { gettext } from '../../lib/i18n'
 import { formatMoney, normalizeDecimal } from '../../lib/money'
 import type { Account, Tracker } from '../../lib/types'
 
-/** Soldi spostati fra i propri conti: non e' una spesa (ADR 0029). */
+/** Soldi spostati fra i propri conti: non e' una spesa (ADR 0030). */
 export function TransferModal({
   tracker,
   accounts,

@@ -1,4 +1,4 @@
-"""Il riepilogo della lettura programmata: uno per persona, non uno per conto (ADR 0027)."""
+"""Il riepilogo della lettura programmata: uno per persona, non uno per conto (ADR 0028)."""
 
 from __future__ import annotations
 

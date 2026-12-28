@@ -1,5 +1,5 @@
 /**
- * Notifiche push sul telefono (ADR 0027): iscrizione di questo dispositivo.
+ * Notifiche push sul telefono (ADR 0028): iscrizione di questo dispositivo.
  *
  * Il browser chiede il permesso, si iscrive al suo servizio push con la
  * chiave pubblica VAPID del server e l'iscrizione va a `POST /api/push`. Il

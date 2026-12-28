@@ -33,7 +33,7 @@ class Account(BaseModel):
         default=Decimal("0.00"),
         help_text="Saldo dichiarato dall'utente, non derivato dalle transazioni.",
     )
-    # Solo per gli investimenti (ADR 0029): quanto ci si e' messo, al netto di
+    # Solo per gli investimenti (ADR 0030): quanto ci si e' messo, al netto di
     # quanto si e' ripreso. ``current_balance`` e' il valore di mercato; la
     # riconciliazione usa questo, cosi' un giorno di borsa non crea scarto. Puo'
     # essere negativo: si e' ripreso piu' di quanto messo, e' guadagno incassato.
@@ -64,7 +64,7 @@ class Account(BaseModel):
 
 
 class AccountTransfer(BaseModel):
-    """Soldi spostati fra due conti della stessa persona (ADR 0029).
+    """Soldi spostati fra due conti della stessa persona (ADR 0030).
 
     Non e' una spesa ne' un'entrata: non tocca statistiche, budget e divisioni.
     """

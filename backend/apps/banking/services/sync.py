@@ -506,7 +506,7 @@ def apply_bank_balance(bank_account: BankAccount) -> None:
     if account is None or bank_account.bank_balance is None:
         return
     if account.is_investment:
-        return  # la banca da' solo la liquidita', non il valore dei titoli (ADR 0029)
+        return  # la banca da' solo la liquidita', non il valore dei titoli (ADR 0030)
     account.current_balance = bank_account.bank_balance
     account.balance_updated_at = bank_account.bank_balance_at or timezone.now()
     account.save(update_fields=["current_balance", "balance_updated_at", "updated_at"])

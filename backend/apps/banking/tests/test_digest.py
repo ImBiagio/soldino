@@ -1,4 +1,4 @@
-"""Il riepilogo della lettura programmata (ADR 0027)."""
+"""Il riepilogo della lettura programmata (ADR 0028)."""
 
 from datetime import timedelta
 from unittest import mock

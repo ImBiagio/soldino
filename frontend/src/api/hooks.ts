@@ -74,7 +74,7 @@ export function useAuthConfig() {
   })
 }
 
-// --- Avvisi (ADR 0027) ---
+// --- Avvisi (ADR 0028) ---
 
 export function useSaveNotifyPreferences() {
   return useMutation({
@@ -237,7 +237,7 @@ export function useCreateTracker() {
   })
 }
 
-// --- Budget (ADR 0028) ---
+// --- Budget (ADR 0029) ---
 
 /** Speso e rimasto di ogni budget; `month` e' "YYYY-MM". */
 export function useBudgets(trackerId: UUID, month: string, enabled = true) {
@@ -279,7 +279,7 @@ export function useUndoQuickSpend(trackerId: UUID) {
   })
 }
 
-// --- Widget Android (ADR 0030) ---
+// --- Widget Android (ADR 0031) ---
 
 export function useWidgetDevices() {
   return useQuery({
@@ -405,7 +405,7 @@ export function useDeleteAccount(trackerId: UUID) {
   return useDeleteResource(trackerId, 'accounts')
 }
 
-/** Soldi spostati fra i propri conti (ADR 0029): non sono spese. */
+/** Soldi spostati fra i propri conti (ADR 0030): non sono spese. */
 export function useAccountTransfers(trackerId: UUID) {
   return useQuery({
     queryKey: keys.accountTransfers(trackerId),

@@ -86,7 +86,7 @@ class User(AbstractBaseUser, PermissionsMixin):
 
 
 class PushSubscription(models.Model):
-    """Un telefono o un browser che riceve le notifiche push (ADR 0027).
+    """Un telefono o un browser che riceve le notifiche push (ADR 0028).
 
     E' quello che il browser da' con ``pushManager.subscribe``: l'indirizzo del
     servizio push (Google, Apple, Mozilla) e le due chiavi per cifrare il

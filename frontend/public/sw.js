@@ -1,5 +1,5 @@
 /*
- * Service worker di Soldino: solo notifiche push (ADR 0027).
+ * Service worker di Soldino: solo notifiche push (ADR 0028).
  *
  * Niente cache delle pagine: l'app resta online come prima. Il server manda
  * {title, body, url, tag}; la notifica apre (o porta davanti) l'app su url.

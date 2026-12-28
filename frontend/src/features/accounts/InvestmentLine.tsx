@@ -2,7 +2,7 @@ import { gettext, interpolate, intlLocale } from '../../lib/i18n'
 import { formatMoney, formatSignedCents, toCents } from '../../lib/money'
 import type { Account } from '../../lib/types'
 
-/** Versato e guadagno di un investimento: valore meno versato (ADR 0029). */
+/** Versato e guadagno di un investimento: valore meno versato (ADR 0030). */
 export function InvestmentLine({ account, currency }: { account: Account; currency: string }) {
   const contributed = toCents(account.contributed)
   const gain = toCents(account.current_balance) - contributed

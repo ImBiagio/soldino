@@ -1,4 +1,4 @@
-"""Avvisi a una persona: notifica sul telefono e mail, secondo le sue scelte (ADR 0027)."""
+"""Avvisi a una persona: notifica sul telefono e mail, secondo le sue scelte (ADR 0028)."""
 
 from __future__ import annotations
 

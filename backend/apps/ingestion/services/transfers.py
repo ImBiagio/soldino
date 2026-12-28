@@ -45,7 +45,7 @@ def _matches(line: StatementLine, other: StatementLine) -> bool:
 
 
 def _refresh_recorded(statement: StatementImport, lines: list[StatementLine]) -> int:
-    """Collega le righe agli spostamenti gia' segnati a mano (ADR 0029).
+    """Collega le righe agli spostamenti gia' segnati a mano (ADR 0030).
 
     Stesso conto, stesso verso, stesso importo e pochi giorni di distanza. Uno
     spostamento prende una riga sola per lato.

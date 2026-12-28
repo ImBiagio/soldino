@@ -152,7 +152,7 @@ class MeView(APIView):
 
 
 class PushView(APIView):
-    """Le notifiche push di questo utente (ADR 0027).
+    """Le notifiche push di questo utente (ADR 0028).
 
     ``GET``: se il server le sa mandare, la chiave pubblica VAPID per
     iscriversi e quanti dispositivi sono iscritti. ``POST``: questo

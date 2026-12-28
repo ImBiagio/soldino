@@ -10,7 +10,7 @@ import { listenForInstall } from './lib/pwa'
 import { initSentry } from './lib/sentry'
 
 initSentry()
-// Solo per le notifiche push (ADR 0027): niente cache delle pagine.
+// Solo per le notifiche push (ADR 0028): niente cache delle pagine.
 registerServiceWorker()
 // Subito, prima del catalogo: il browser puo' offrire l'installazione presto.
 listenForInstall()

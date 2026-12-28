@@ -13,7 +13,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
-/** Le quattro chiamate del widget (ADR 0030). */
+/** Le quattro chiamate del widget (ADR 0031). */
 final class Api {
     static final class Reply {
         final int status;

@@ -1,4 +1,4 @@
-"""Conto investimento e spostamenti fra conti (ADR 0029)."""
+"""Conto investimento e spostamenti fra conti (ADR 0030)."""
 
 from datetime import timedelta
 from decimal import Decimal

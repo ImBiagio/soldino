@@ -1,4 +1,4 @@
-"""Quanto resta di ogni budget: movimenti registrati piu' spese al volo (ADR 0028)."""
+"""Quanto resta di ogni budget: movimenti registrati piu' spese al volo (ADR 0029)."""
 
 from __future__ import annotations
 

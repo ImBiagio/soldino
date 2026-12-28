@@ -1,4 +1,4 @@
-"""Budget, spese al volo e avvisi (ADR 0028)."""
+"""Budget, spese al volo e avvisi (ADR 0029)."""
 
 from datetime import date, datetime, timedelta
 from decimal import Decimal

@@ -20,7 +20,7 @@ export interface User {
   nav_hidden?: string[]
   /** Lingua dell'interfaccia e delle mail ('it' | 'en'). */
   language?: string
-  /** Avvisi (ADR 0027): sul telefono, per mail, e solo quando c'e' qualcosa di nuovo. */
+  /** Avvisi (ADR 0028): sul telefono, per mail, e solo quando c'e' qualcosa di nuovo. */
   notify_push?: boolean
   notify_email?: boolean
   notify_only_news?: boolean
@@ -132,7 +132,7 @@ export interface Account {
   kind: 'bank' | 'card' | 'cash' | 'wallet' | 'investment'
   /** Per un investimento e' il valore di mercato. */
   current_balance: Money
-  /** Solo investimenti: quanto ci si e' messo, al netto di quanto ripreso (ADR 0029). */
+  /** Solo investimenti: quanto ci si e' messo, al netto di quanto ripreso (ADR 0030). */
   contributed: Money
   balance_updated_at: string | null
   include_in_totals: boolean
@@ -163,7 +163,7 @@ export interface PendingItem {
   note: string
 }
 
-/** Una spesa segnata al volo: abbassa il contatore, non e' un movimento (ADR 0028). */
+/** Una spesa segnata al volo: abbassa il contatore, non e' un movimento (ADR 0029). */
 export interface QuickSpend {
   id: UUID
   user: UUID
@@ -335,7 +335,7 @@ export interface ReconciliationFigures {
   delta: Money
   /** Pagamenti ancora in attesa in banca, col segno: gia' tolti dal saldo, senza movimento. */
   bank_pending: Money
-  /** Valore meno versato degli investimenti: fuori dallo scarto (ADR 0029). */
+  /** Valore meno versato degli investimenti: fuori dallo scarto (ADR 0030). */
   investment_gain: Money
   /** Solo per persona: lo scarto all'ultima chiusura di fine mese. */
   last_closing?: { date: string; delta: Money } | null

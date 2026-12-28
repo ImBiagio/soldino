@@ -147,7 +147,7 @@ class StatementLine(BaseModel):
     transfer_pair = models.ForeignKey(
         "self", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )
-    # Lo spostamento gia' segnato a mano a cui corrisponde questa riga (ADR 0029).
+    # Lo spostamento gia' segnato a mano a cui corrisponde questa riga (ADR 0030).
     account_transfer = models.ForeignKey(
         "accounts.AccountTransfer",
         on_delete=models.SET_NULL,

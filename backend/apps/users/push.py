@@ -1,4 +1,4 @@
-"""Notifiche push sul telefono (Web Push, ADR 0027).
+"""Notifiche push sul telefono (Web Push, ADR 0028).
 
 L'app e' una PWA: il service worker (``frontend/public/sw.js``) riceve il
 messaggio anche ad app chiusa e mostra la notifica. Il server firma ogni

@@ -1,4 +1,4 @@
-"""Il widget Android dei budget (ADR 0030).
+"""Il widget Android dei budget (ADR 0031).
 
 Il telefono non ha la sessione dell'app: si collega con un codice usa e getta
 creato dall'Account e riceve un token suo, che apre solo questi endpoint. Si

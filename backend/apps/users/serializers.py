@@ -66,7 +66,7 @@ class PushKeysSerializer(serializers.Serializer):
 
 
 class PushSubscriptionSerializer(serializers.Serializer):
-    """Quello che il browser da' con ``pushManager.subscribe`` (ADR 0027)."""
+    """Quello che il browser da' con ``pushManager.subscribe`` (ADR 0028)."""
 
     endpoint = serializers.URLField(max_length=500)
     keys = PushKeysSerializer(required=False)

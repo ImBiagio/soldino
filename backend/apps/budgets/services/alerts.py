@@ -1,4 +1,4 @@
-"""Avvisi a chi si avvicina al limite o lo supera (ADR 0028)."""
+"""Avvisi a chi si avvicina al limite o lo supera (ADR 0029)."""
 
 from __future__ import annotations
 

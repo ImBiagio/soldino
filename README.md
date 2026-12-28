@@ -79,6 +79,26 @@ diversa, così i token di uno stack non valgono sull'altro.
 
 ---
 
+## Come si usa
+
+**Budget.** Dal menu "Budget" si sceglie una categoria e quanto spenderci al
+mese. I tasti +5, +10, +20 segnano una spesa al volo: il contatore scende, ma
+non nasce nessun movimento. Quando registri quello vero, prende il suo posto.
+
+![La pagina Budget](docs/media/budget.jpg)
+
+**Widget Android.** In Account, "App Android e widget": scarica l'app, tocca
+"Collega un telefono", scrivi il codice nell'app e aggiungi il widget "Budget".
+
+<img src="docs/media/widget-android.png" alt="Il widget dei budget" width="360">
+
+**Investimenti.** In Conti crea un conto di tipo "Investimento" con il valore di
+oggi e quanto ci hai versato. Quando sposti soldi davvero, segnalo con "Sposta
+soldi".
+
+**Lettura della banca ogni giorno.** La frequenza si sceglie nel Setup del
+tracker; notifica e mail del riepilogo in Account, "Avvisi".
+
 ## I servizi, e perché ci sono
 
 | Servizio | Cosa fa |
@@ -371,12 +391,14 @@ backend/
     ├── transactions/    Transaction, TransactionSplit, Settlement
     │   └── services/    debts · splits · reports
     ├── recurring/       RecurringRule + task Celery
+    ├── budgets/         Budget, spese al volo, avvisi, API del widget
     └── ingestion/       import e scan (fasi 2-3, vuoto)
 frontend/src/
 ├── api/                 hook TanStack Query
 ├── lib/                 client HTTP, auth, money, format, hook, etichette, colori, tipi
 ├── components/          UI, select condivise, SplitWidget
 └── features/            per dominio: auth, trackers, transactions, dashboard…
+android/                 app Android (TWA) e widget dei budget
 docs/decisions/          ADR
 ```
 
@@ -439,6 +461,30 @@ docker compose run --rm --no-deps frontend npm run api:generate
 ```
 
 ---
+
+**Notifiche push**: una coppia di chiavi VAPID per ambiente (la pubblica va al
+browser, la privata firma gli invii), in `VAPID_PUBLIC_KEY` e
+`VAPID_PRIVATE_KEY` del `.env` e nel vault. Senza, solo mail. Cambiarle vuol dire
+riattivare le notifiche su ogni dispositivo. Per generarle:
+
+```bash
+docker compose run --rm --no-deps backend python -c "from py_vapid import Vapid01; from py_vapid.utils import b64urlencode; from cryptography.hazmat.primitives import serialization as s; v=Vapid01(); v.generate_keys(); print('VAPID_PUBLIC_KEY=' + b64urlencode(v.public_key.public_bytes(s.Encoding.X962, s.PublicFormat.UncompressedPoint))); print('VAPID_PRIVATE_KEY=' + b64urlencode(v.private_key.private_numbers().private_value.to_bytes(32, 'big')))"
+```
+
+**App Android**: serve un JDK 17 (`JAVA_HOME`) e l'SDK Android (`ANDROID_HOME`).
+La firma sta in `android/keystore/` (`soldino.jks` e `keystore.properties`),
+fuori da git: la copia è nel vault. Per una versione nuova alzare `versionCode`
+in `android/app/build.gradle.kts`, poi:
+
+```bash
+cd android && ./gradlew testDebugUnitTest assembleRelease && cp app/build/outputs/apk/release/app-release.apk ../frontend/public/app/soldino.apk
+```
+
+Per provarla nell'emulatore contro lo stack locale:
+
+```bash
+cd android && ./gradlew assembleDebug -Psoldino.url=http://localhost:8000 && adb reverse tcp:8000 tcp:8000 && adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
 
 ## Deploy (produzione)
 
@@ -668,6 +714,27 @@ dove direbbe la media oggi, media di un mese intero. Segue il filtro persona
 task beat giornaliero, vista Ricorrenze con divisione fra i membri. Con
 `auto_commit=False` la ricorrenza propone soltanto: `POST …/recurring-rules/{id}/approve`
 e `…/skip` gestiscono la proposta in una sola transazione.
+
+**Budget** (`/t/:id/budget`, card in Oggi,
+[ADR 0029](docs/decisions/0029-budget-e-spese-al-volo.md)). Limite mensile per
+categoria, di tutto il tracker o di una persona (conta la sua quota). Scala con i
+movimenti registrati e con le spese al volo, che non sono movimenti. Avvisi
+all'80% e al 100%, una volta al mese.
+
+**Investimenti e spostamenti**
+([ADR 0030](docs/decisions/0030-investimenti-come-conti.md)). Un investimento è
+un conto col valore aggiornato a mano e il versato: la riconciliazione conta il
+versato, il mercato resta fuori dallo scarto. "Sposta soldi" registra un
+passaggio fra due conti della stessa persona e non tocca le statistiche.
+
+**Avvisi** ([ADR 0028](docs/decisions/0028-avvisi-e-riepilogo-della-banca.md)).
+Notifiche Web Push e mail, scelte in Account: riepilogo dopo ogni lettura
+programmata della banca, consenso in scadenza, budget. I saldi stanno solo nella
+mail.
+
+**App Android e widget**
+([ADR 0031](docs/decisions/0031-app-android-e-widget.md)). `android/`: il sito a
+schermo intero più il widget dei budget, che funziona anche senza rete.
 
 ### Cosa manca
 

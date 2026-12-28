@@ -39,7 +39,7 @@ class Reconciliation:
     # Pagamenti ancora in attesa in banca: il saldo disponibile li ha gia' tolti,
     # i movimenti non ci sono ancora. Non cambiano lo scarto: ne spiegano una parte.
     bank_pending: Decimal = ZERO
-    # Valore di mercato meno versato, sugli investimenti nei totali (ADR 0029).
+    # Valore di mercato meno versato, sugli investimenti nei totali (ADR 0030).
     # Fuori dallo scarto: e' guadagno (o perdita), non un movimento mancante.
     investment_gain: Decimal = ZERO
 

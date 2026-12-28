@@ -1,4 +1,4 @@
-"""Budget mensili per categoria e spese al volo (ADR 0028)."""
+"""Budget mensili per categoria e spese al volo (ADR 0029)."""
 
 from __future__ import annotations
 
@@ -104,7 +104,7 @@ class BudgetAlert(models.Model):
 
 
 class WidgetDevice(models.Model):
-    """Un telefono col widget collegato (ADR 0030): del token si tiene solo l'hash."""
+    """Un telefono col widget collegato (ADR 0031): del token si tiene solo l'hash."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(

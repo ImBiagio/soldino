@@ -1,4 +1,4 @@
-"""Widget Android: collegamento, budget e spese al volo (ADR 0030)."""
+"""Widget Android: collegamento, budget e spese al volo (ADR 0031)."""
 
 from decimal import Decimal
 

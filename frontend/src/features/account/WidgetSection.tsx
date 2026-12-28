@@ -12,7 +12,7 @@ const isAndroid = /Android/i.test(navigator.userAgent)
 const linkUrl = (code: string) =>
   `intent://widget?code=${code}#Intent;scheme=soldino;package=${PACKAGE};end`
 
-/** App Android col widget dei budget: scaricarla, collegarla, scollegarla (ADR 0030). */
+/** App Android col widget dei budget: scaricarla, collegarla, scollegarla (ADR 0031). */
 export function WidgetSection() {
   const devices = useWidgetDevices()
   const code = useWidgetCode()

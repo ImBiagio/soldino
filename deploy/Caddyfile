@@ -40,7 +40,7 @@
 		reverse_proxy backend:8000
 	}
 
-	# Service worker delle notifiche (ADR 0027): il browser deve vedere
+	# Service worker delle notifiche (ADR 0028): il browser deve vedere
 	# subito la versione nuova.
 	handle /sw.js {
 		root * /srv/www
@@ -48,7 +48,7 @@
 		file_server
 	}
 
-	# L'app Android (ADR 0030): si scarica da qui, non dal Play Store.
+	# L'app Android (ADR 0031): si scarica da qui, non dal Play Store.
 	handle /app/soldino.apk {
 		root * /srv/www
 		header Content-Type "application/vnd.android.package-archive"

@@ -1,4 +1,4 @@
-"""Spostamenti fra conti della stessa persona (ADR 0029)."""
+"""Spostamenti fra conti della stessa persona (ADR 0030)."""
 
 from __future__ import annotations
 

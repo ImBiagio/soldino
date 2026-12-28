@@ -33,7 +33,7 @@ function shiftMonth(key: string, by: number): string {
   return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}`
 }
 
-/** Limiti mensili per categoria e spese al volo (ADR 0028). */
+/** Limiti mensili per categoria e spese al volo (ADR 0029). */
 export function BudgetPage() {
   const tracker = useOutletContext<Tracker>()
   const [params, setParams] = useSearchParams()

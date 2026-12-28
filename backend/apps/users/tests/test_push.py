@@ -1,4 +1,4 @@
-"""Notifiche push sul telefono (ADR 0027)."""
+"""Notifiche push sul telefono (ADR 0028)."""
 
 from __future__ import annotations
 
