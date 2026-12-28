@@ -13,6 +13,7 @@ from apps.core.methods import validate_date_range
 from apps.users.serializers import UserBriefSerializer
 
 from .models import Category, Membership, Tracker
+from .places import MAX_PEOPLE, set_people
 from .translate import (
     LANGUAGE_CODES,
     apply_manual_translations,
@@ -27,6 +28,8 @@ User = get_user_model()
 class MembershipSerializer(serializers.ModelSerializer):
     user = UserBriefSerializer(read_only=True)
     display_name = serializers.CharField(read_only=True)
+    # Il nome di un posto libero, per sapere di chi e' prima che entri.
+    place_name = serializers.CharField(max_length=120, write_only=True, required=False)
 
     class Meta:
         model = Membership
@@ -40,9 +43,26 @@ class MembershipSerializer(serializers.ModelSerializer):
             "opening_date",
             "status",
             "display_name",
+            "is_placeholder",
+            "place_name",
             "created_at",
         ]
-        read_only_fields = ["id", "user", "invited_email", "status", "created_at"]
+        read_only_fields = [
+            "id", "user", "invited_email", "status", "is_placeholder", "created_at",
+        ]
+
+    def validate_place_name(self, value: str) -> str:
+        if not getattr(self.instance, "is_placeholder", False):
+            raise serializers.ValidationError(_("Il nome si cambia solo a un posto libero."))
+        return value
+
+    @db_transaction.atomic
+    def update(self, instance, validated_data):
+        name = validated_data.pop("place_name", None)
+        if name:
+            instance.user.display_name = name
+            instance.user.save(update_fields=["display_name"])
+        return super().update(instance, validated_data)
 
     def validate_role(self, value: str) -> str:
         # Il proprietario e' uno solo, quello di ``Tracker.owner``.
@@ -55,6 +75,10 @@ class TrackerSerializer(serializers.ModelSerializer):
     owner = UserBriefSerializer(read_only=True)
     members = MembershipSerializer(source="memberships", many=True, read_only=True)
     my_role = serializers.SerializerMethodField()
+    # Quante persone in tutto, comprese quelle che devono ancora entrare (ADR 0027).
+    people = serializers.IntegerField(
+        min_value=1, max_value=MAX_PEOPLE, required=False, write_only=True
+    )
 
     class Meta:
         model = Tracker
@@ -68,6 +92,7 @@ class TrackerSerializer(serializers.ModelSerializer):
             "simplify_debts",
             "bank_sync_frequency",
             "members",
+            "people",
             "my_role",
             "created_at",
         ]
@@ -83,6 +108,7 @@ class TrackerSerializer(serializers.ModelSerializer):
     @db_transaction.atomic
     def create(self, validated_data):
         user = self.context["request"].user
+        people = validated_data.pop("people", 1)
         tracker = Tracker.objects.create(owner=user, **validated_data)
         Membership.objects.create(
             tracker=tracker,
@@ -94,6 +120,17 @@ class TrackerSerializer(serializers.ModelSerializer):
             default_share_pct="50.00",
         )
         _seed_default_categories(tracker)
+        set_people(tracker, people)
+        return tracker
+
+    @db_transaction.atomic
+    def update(self, instance, validated_data):
+        people = validated_data.pop("people", None)
+        tracker = super().update(instance, validated_data)
+        if people is not None:
+            set_people(tracker, people)
+            # I membri in risposta sono quelli di adesso, non quelli letti prima.
+            getattr(tracker, "_prefetched_objects_cache", {}).clear()
         return tracker
 
 
@@ -291,11 +328,24 @@ class JoinLinkSerializer(serializers.Serializer):
     )
 
 
+class PlaceSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    name = serializers.CharField(source="display_name")
+
+
+class EnterSerializer(serializers.Serializer):
+    """Il posto scelto da chi entra; senza, il primo libero."""
+
+    place = serializers.UUIDField(required=False, allow_null=True)
+
+
 class JoinPreviewSerializer(serializers.Serializer):
     tracker_name = serializers.CharField()
     owner_name = serializers.CharField()
     role = serializers.CharField()
     members = serializers.IntegerField()
+    free_places = serializers.IntegerField()
+    places = PlaceSerializer(many=True)
 
 
 class InviteLinkSerializer(serializers.Serializer):

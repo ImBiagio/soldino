@@ -61,17 +61,19 @@ export function AccountsPage() {
       {accounts.isLoading ? (
         <RowsSkeleton rows={4} />
       ) : (
-        members.map((member, index) => (
-          <PersonSection
-            key={member.id}
-            tracker={tracker}
-            member={member}
-            color={memberColor(index)}
-            accounts={(accounts.data?.results ?? []).filter((a) => a.owner === member.user!.id)}
-            figures={reconciliation.data?.people.find((p) => p.user.id === member.user!.id)}
-            onAdd={() => setAdding(member)}
-          />
-        ))
+        members.map((member, index) =>
+          member.is_placeholder ? null : (
+            <PersonSection
+              key={member.id}
+              tracker={tracker}
+              member={member}
+              color={memberColor(index)}
+              accounts={(accounts.data?.results ?? []).filter((a) => a.owner === member.user!.id)}
+              figures={reconciliation.data?.people.find((p) => p.user.id === member.user!.id)}
+              onAdd={() => setAdding(member)}
+            />
+          ),
+        )
       )}
 
       {adding && (

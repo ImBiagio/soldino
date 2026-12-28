@@ -114,11 +114,57 @@ export function LoginPage() {
   )
 }
 
+interface Place {
+  id: string
+  name: string
+}
+
+/** Chi entra dice quale dei posti liberi e' il suo (ADR 0027). Con uno solo non c'e' scelta. */
+function PlacePicker({
+  places,
+  value,
+  onChange,
+}: {
+  places: Place[]
+  value: string | null
+  onChange: (id: string) => void
+}) {
+  if (places.length < 2) return null
+  const selected = value ?? places[0].id
+  return (
+    <div className="grid gap-2" role="group" aria-label={gettext('Chi sei?')}>
+      <div>
+        <p className="text-body-large font-medium">{gettext('Chi sei?')}</p>
+        <p className="text-body-small text-on-surface-variant">
+          {gettext(
+            'Le spese già divise contano anche te. Se il tuo nome non c’è, scegli un posto ancora senza nome.',
+          )}
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {places.map((place) => (
+          <button
+            key={place.id}
+            type="button"
+            aria-pressed={selected === place.id}
+            className={selected === place.id ? 'chip-selected' : 'chip-outlined'}
+            onClick={() => onChange(place.id)}
+          >
+            {selected === place.id && <Icon name="check" size={18} />}
+            {place.name}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 interface InvitePreview {
   tracker_name: string
   invited_email: string
   role: string
   status: string
+  places: Place[]
 }
 
 /**
@@ -135,11 +181,13 @@ export function AcceptInvitePage() {
   const [preview, setPreview] = useState<InvitePreview | null>(null)
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
+  const [place, setPlace] = useState<string | null>(null)
+  const loggedIn = Boolean(user)
 
   useEffect(() => {
-    if (!token) return
+    if (!token || !ready) return
     api.get<InvitePreview>(`/api/invites/${token}`).then(setPreview).catch(setError)
-  }, [token])
+  }, [token, ready, loggedIn])
 
   if (!ready) {
     return (
@@ -165,6 +213,9 @@ export function AcceptInvitePage() {
             </p>
           </div>
         )}
+        {user && preview && (
+          <PlacePicker places={preview.places} value={place} onChange={setPlace} />
+        )}
         {user ? (
           <button
             type="button"
@@ -174,7 +225,7 @@ export function AcceptInvitePage() {
               setBusy(true)
               setError(null)
               try {
-                await api.post(`/api/invites/${token}/accept`)
+                await api.post(`/api/invites/${token}/accept`, { place: place ?? undefined })
                 navigate('/')
               } catch (err) {
                 setError(err)
@@ -224,6 +275,9 @@ interface JoinPreview {
   owner_name: string
   role: 'editor' | 'viewer'
   members: number
+  free_places: number
+  /** I posti liberi coi nomi: solo a chi e' loggato. */
+  places: Place[]
 }
 
 /** Link pubblico per entrare in un tracker (ADR 0024): vale per chiunque lo apra. */
@@ -235,11 +289,13 @@ export function JoinTrackerPage() {
   const [preview, setPreview] = useState<JoinPreview | null>(null)
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
+  const [place, setPlace] = useState<string | null>(null)
+  const loggedIn = Boolean(user)
 
   useEffect(() => {
-    if (!code) return
+    if (!code || !ready) return
     api.get<JoinPreview>(`/api/join/${code}`).then(setPreview).catch(setError)
-  }, [code])
+  }, [code, ready, loggedIn])
 
   if (!ready) {
     return (
@@ -270,8 +326,25 @@ export function JoinTrackerPage() {
                 },
                 true,
               )}
+              {preview.free_places > 0 && (
+                <>
+                  {' · '}
+                  {interpolate(
+                    ngettext(
+                      '%(count)s deve entrare',
+                      '%(count)s devono entrare',
+                      preview.free_places,
+                    ),
+                    { count: preview.free_places },
+                    true,
+                  )}
+                </>
+              )}
             </p>
           </div>
+        )}
+        {user && preview && (
+          <PlacePicker places={preview.places} value={place} onChange={setPlace} />
         )}
         {user ? (
           <button
@@ -282,7 +355,9 @@ export function JoinTrackerPage() {
               setBusy(true)
               setError(null)
               try {
-                const joined = await api.post<{ tracker_id: string }>(`/api/join/${code}/accept`)
+                const joined = await api.post<{ tracker_id: string }>(`/api/join/${code}/accept`, {
+                  place: place ?? undefined,
+                })
                 navigate(`/t/${joined.tracker_id}`)
               } catch (err) {
                 setError(err)

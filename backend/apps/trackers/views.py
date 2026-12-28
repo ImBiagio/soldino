@@ -33,15 +33,18 @@ from .invites import (
 )
 from .methods import active_memberships
 from .models import Category, Membership, Tracker
+from .places import enter, free_places, lock_tracker, remove_place
 from .serializers import (
     BalanceHistoryQuerySerializer,
     CategorySerializer,
+    EnterSerializer,
     ForecastQuerySerializer,
     InviteLinkSerializer,
     InviteSerializer,
     JoinLinkSerializer,
     JoinPreviewSerializer,
     MembershipSerializer,
+    PlaceSerializer,
     SummaryQuerySerializer,
     TrackerDuplicateSerializer,
     TrackerSerializer,
@@ -195,7 +198,7 @@ class TrackerViewSet(TrackerScopedMixin, viewsets.ModelViewSet):
                         "user": {
                             "id": b.user_id,
                             "display_name": by_id[b.user_id].display_name,
-                            "email": by_id[b.user_id].user.email,
+                            "email": UserBriefSerializer(by_id[b.user_id].user).data["email"],
                         },
                         "paid": money_str(b.paid),
                         "owed": money_str(b.owed),
@@ -324,6 +327,7 @@ class MembershipViewSet(
             )
         serializer.save()
 
+    @db_transaction.atomic
     def perform_destroy(self, instance):
         actor = self.get_membership()
         if actor is None or actor.role != Membership.Role.OWNER:
@@ -334,6 +338,11 @@ class MembershipViewSet(
             self.permission_denied(
                 self.request, message=_("Il proprietario non si puo' rimuovere.")
             )
+        lock_tracker(instance.tracker)
+        instance.refresh_from_db()  # nel frattempo qualcuno puo' averlo preso
+        if instance.is_placeholder:
+            remove_place(instance)
+            return
         instance.status = Membership.Status.REVOKED
         instance.save(update_fields=["status", "updated_at"])
 
@@ -367,7 +376,7 @@ class CategoryViewSet(TrackerScopedMixin, viewsets.ModelViewSet):
 class InviteAcceptView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(request=None, responses={200: MembershipSerializer})
+    @extend_schema(request=EnterSerializer, responses={200: MembershipSerializer})
     @db_transaction.atomic
     def post(self, request, token: str):
         membership_id = read_invite_token(token)
@@ -395,9 +404,17 @@ class InviteAcceptView(APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
-        membership.user = request.user
-        membership.status = Membership.Status.ACTIVE
-        membership.save(update_fields=["user", "status", "updated_at"])
+        body = EnterSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        lock_tracker(membership.tracker)
+        membership.refresh_from_db()  # un doppio clic non deve prendere due posti
+        if membership.status == Membership.Status.PENDING:
+            enter(
+                membership.tracker,
+                request.user,
+                invited=membership,
+                place_id=body.validated_data.get("place"),
+            )
         return Response(MembershipSerializer(membership).data)
 
 
@@ -423,8 +440,16 @@ class InvitePreviewView(APIView):
                 "invited_email": membership.invited_email,
                 "role": membership.role,
                 "status": membership.status,
+                "places": _places_for(request, membership.tracker),
             }
         )
+
+
+def _places_for(request, tracker) -> list:
+    """I posti liberi coi nomi, solo a chi e' loggato: sono nomi di persone."""
+    if not request.user.is_authenticated:
+        return []
+    return PlaceSerializer(free_places(tracker), many=True).data
 
 
 def _joinable(code: str):
@@ -454,7 +479,9 @@ class JoinPreviewView(APIView):
                 "tracker_name": tracker.name,
                 "owner_name": tracker.owner.display_name or tracker.owner.email,
                 "role": tracker.join_role,
-                "members": tracker.active_members().count(),
+                "members": tracker.active_members().filter(is_placeholder=False).count(),
+                "free_places": free_places(tracker).count(),
+                "places": _places_for(request, tracker),
             }
         )
 
@@ -465,7 +492,7 @@ class JoinAcceptView(APIView):
     permission_classes = [IsAuthenticated]
     throttle_scope = "auth"
 
-    @extend_schema(request=None, responses={200: MembershipSerializer})
+    @extend_schema(request=EnterSerializer, responses={200: MembershipSerializer})
     @db_transaction.atomic
     def post(self, request, code: str):
         tracker = _joinable(code)
@@ -474,8 +501,11 @@ class JoinAcceptView(APIView):
                 {"detail": _("Link non valido o disattivato.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        body = EnterSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
         user = request.user
-        memberships = Membership.objects.select_for_update().filter(tracker=tracker)
+        lock_tracker(tracker)
+        memberships = Membership.objects.filter(tracker=tracker)
         existing = memberships.filter(models_q(user=user, invited_email=user.email)).first()
         if existing and existing.status == Membership.Status.REVOKED:
             # Chi e' stato tolto non rientra dal link: serve un invito nuovo.
@@ -484,17 +514,13 @@ class JoinAcceptView(APIView):
                              "di invitarti di nuovo.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        if existing is None:
-            existing = Membership.objects.create(
-                tracker=tracker,
-                user=user,
-                invited_email=user.email,
+        if existing is None or existing.status == Membership.Status.PENDING:
+            # Se aveva gia' un invito per email vale quello, col suo ruolo.
+            existing = enter(
+                tracker,
+                user,
+                invited=existing,
                 role=tracker.join_role,
-                status=Membership.Status.ACTIVE,
+                place_id=body.validated_data.get("place"),
             )
-        elif existing.status == Membership.Status.PENDING:
-            # Aveva gia' un invito per email: vale quello, col suo ruolo e peso.
-            existing.user = user
-            existing.status = Membership.Status.ACTIVE
-            existing.save(update_fields=["user", "status", "updated_at"])
         return Response({**MembershipSerializer(existing).data, "tracker_id": str(tracker.pk)})

@@ -38,6 +38,8 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         out = []
         for user in get_user_model().objects.order_by("date_joined"):
+            if user.is_placeholder:
+                continue  # un posto libero, non una persona
             first, last = _split(user.display_name)
             out.append({
                 "email": user.email,

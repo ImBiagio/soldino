@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Soldino\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 12:35+0100\n"
+"POT-Creation-Date: 2026-12-28 08:27+0100\n"
 "PO-Revision-Date: 2026-10-16 10:30+0200\n"
 "Last-Translator: Soldino\n"
 "Language-Team: English\n"
@@ -276,160 +276,190 @@ msgstr ""
 msgid "Deve essere un membro attivo del tracker."
 msgstr "Must be an active member of the tracker."
 
-#: apps/trackers/serializers.py:50
+#: apps/trackers/places.py:71
+#, python-format
+msgid "Nel tracker ci sono gia' %(count)s persone."
+msgstr "There are already %(count)s people in the tracker."
+
+#: apps/trackers/places.py:81
+#, python-format
+msgid "Persona %(number)s"
+msgstr "Person %(number)s"
+
+#: apps/trackers/places.py:135
+#, python-format
+msgid "%(name)s ha gia' dei movimenti a suo nome: non si puo' togliere."
+msgstr "%(name)s already has transactions in their name and can't be removed."
+
+#: apps/trackers/places.py:140
+#, python-format
+msgid ""
+"C'e' una spesa tutta di %(name)s: cambiala o eliminala prima di togliere il "
+"posto."
+msgstr "One expense is entirely %(name)s's: change or delete it before removing the spot."
+
+#: apps/trackers/places.py:213
+msgid "Questo posto e' gia' stato preso: scegline un altro."
+msgstr "This spot has already been taken: pick another one."
+
+#: apps/trackers/serializers.py:56
+msgid "Il nome si cambia solo a un posto libero."
+msgstr "Only a free spot can be renamed."
+
+#: apps/trackers/serializers.py:70
 msgid "Il proprietario non si assegna."
 msgstr "The owner role can't be assigned."
 
-#: apps/trackers/serializers.py:106
+#: apps/trackers/serializers.py:143
 msgid "Spesa alimentare, discount, alimentari"
 msgstr "Groceries, discount stores, food shopping"
 
-#: apps/trackers/serializers.py:109
+#: apps/trackers/serializers.py:146
 msgid "Casa: affitto, mutuo, utenze, manutenzione, arredamento"
 msgstr "Home: rent, mortgage, utilities, maintenance, furniture"
 
-#: apps/trackers/serializers.py:112
+#: apps/trackers/serializers.py:149
 msgid "Carburante, mezzi pubblici, treni, pedaggi, manutenzione auto"
 msgstr "Fuel, public transport, trains, tolls, car maintenance"
 
-#: apps/trackers/serializers.py:115
+#: apps/trackers/serializers.py:152
 msgid "Ristoranti, bar, caffe', asporto, delivery"
 msgstr "Restaurants, bars, coffee, takeaway, delivery"
 
-#: apps/trackers/serializers.py:118
+#: apps/trackers/serializers.py:155
 msgid "Farmacia, visite mediche, esami, dentista"
 msgstr "Pharmacy, doctor visits, tests, dentist"
 
-#: apps/trackers/serializers.py:121
+#: apps/trackers/serializers.py:158
 msgid "Abbigliamento, elettronica, oggetti per la persona"
 msgstr "Clothing, electronics, personal items"
 
-#: apps/trackers/serializers.py:124
+#: apps/trackers/serializers.py:161
 msgid "Abbonamenti ricorrenti: streaming, cloud, software"
 msgstr "Recurring subscriptions: streaming, cloud, software"
 
-#: apps/trackers/serializers.py:127
+#: apps/trackers/serializers.py:164
 msgid "Cinema, viaggi, eventi, sport, hobby"
 msgstr "Cinema, travel, events, sport, hobbies"
 
-#: apps/trackers/serializers.py:129
+#: apps/trackers/serializers.py:166
 msgid "Regali e donazioni"
 msgstr "Gifts and donations"
 
-#: apps/trackers/serializers.py:131
+#: apps/trackers/serializers.py:168
 msgid "Tutto cio' che non rientra altrove"
 msgstr "Anything that doesn't fit elsewhere"
 
-#: apps/trackers/serializers.py:133
+#: apps/trackers/serializers.py:170
 msgid "Stipendio e compensi da lavoro"
 msgstr "Salary and work income"
 
-#: apps/trackers/serializers.py:134
+#: apps/trackers/serializers.py:171
 msgid "Rimborsi e storni"
 msgstr "Refunds and reversals"
 
-#: apps/trackers/serializers.py:135
+#: apps/trackers/serializers.py:172
 msgid "Altre entrate"
 msgstr "Other income"
 
-#: apps/trackers/serializers.py:207
+#: apps/trackers/serializers.py:244
 #, python-format
 msgid "Lingua sconosciuta: %(codes)s."
 msgstr "Unknown language: %(codes)s."
 
-#: apps/trackers/serializers.py:226
+#: apps/trackers/serializers.py:263
 msgid "Il nome e' obbligatorio."
 msgstr "The name is required."
 
-#: apps/trackers/serializers.py:235
+#: apps/trackers/serializers.py:272
 msgid "Esiste gia' una categoria con questo nome."
 msgstr "A category with this name already exists."
 
-#: apps/trackers/serializers.py:331
+#: apps/trackers/serializers.py:381
 msgid "Categoria non valida."
 msgstr "Invalid category."
 
-#: apps/trackers/serializers.py:354
+#: apps/trackers/serializers.py:404
 msgid "Al massimo tre anni per volta."
 msgstr "At most three years at a time."
 
-#: apps/trackers/views.py:69
+#: apps/trackers/views.py:72
 msgid "Solo il proprietario puo' modificare il tracker."
 msgstr "Only the owner can edit the tracker."
 
-#: apps/trackers/views.py:81
+#: apps/trackers/views.py:84
 msgid "Solo il proprietario puo' eliminare il tracker."
 msgstr "Only the owner can delete the tracker."
 
-#: apps/trackers/views.py:90
+#: apps/trackers/views.py:93
 msgid "Solo il proprietario puo' archiviare il tracker."
 msgstr "Only the owner can archive the tracker."
 
-#: apps/trackers/views.py:99
+#: apps/trackers/views.py:102
 msgid "Solo il proprietario puo' ripristinare il tracker."
 msgstr "Only the owner can restore the tracker."
 
-#: apps/trackers/views.py:110
+#: apps/trackers/views.py:113
 msgid "Solo il proprietario puo' duplicare il tracker."
 msgstr "Only the owner can duplicate the tracker."
 
-#: apps/trackers/views.py:123
+#: apps/trackers/views.py:126
 msgid "Solo il proprietario invita."
 msgstr "Only the owner can send invites."
 
-#: apps/trackers/views.py:137
+#: apps/trackers/views.py:140
 msgid "Questa persona e' gia' invitata o gia' membro."
 msgstr "This person has already been invited or is already a member."
 
-#: apps/trackers/views.py:170
+#: apps/trackers/views.py:173
 msgid "Solo il proprietario gestisce il link per entrare."
 msgstr "Only the owner can manage the join link."
 
-#: apps/trackers/views.py:315
+#: apps/trackers/views.py:318
 msgid "Solo il proprietario modifica i membri."
 msgstr "Only the owner can edit members."
 
-#: apps/trackers/views.py:323
+#: apps/trackers/views.py:326
 msgid "Il proprietario non puo' declassare se stesso."
 msgstr "The owner can't demote themselves."
 
-#: apps/trackers/views.py:331
+#: apps/trackers/views.py:335
 msgid "Solo il proprietario rimuove i membri."
 msgstr "Only the owner can remove members."
 
-#: apps/trackers/views.py:335
+#: apps/trackers/views.py:339
 msgid "Il proprietario non si puo' rimuovere."
 msgstr "The owner can't be removed."
 
-#: apps/trackers/views.py:347
+#: apps/trackers/views.py:356
 msgid "Solo il proprietario vede il link di invito."
 msgstr "Only the owner can see the invite link."
 
-#: apps/trackers/views.py:351
+#: apps/trackers/views.py:360
 msgid "Questa persona ha gia' accettato l'invito."
 msgstr "This person has already accepted the invite."
 
-#: apps/trackers/views.py:376 apps/trackers/views.py:418
+#: apps/trackers/views.py:385 apps/trackers/views.py:435
 msgid "Invito non valido o scaduto."
 msgstr "Invalid or expired invite."
 
-#: apps/trackers/views.py:381
+#: apps/trackers/views.py:390
 msgid "Invito non piu' disponibile."
 msgstr "Invite no longer available."
 
-#: apps/trackers/views.py:388
+#: apps/trackers/views.py:397
 msgid "L'invito e' intestato a un altro utente."
 msgstr "The invite is for another user."
 
-#: apps/trackers/views.py:394
+#: apps/trackers/views.py:403
 msgid "L'invito e' stato inviato a un altro indirizzo email."
 msgstr "The invite was sent to a different email address."
 
-#: apps/trackers/views.py:449 apps/trackers/views.py:474
+#: apps/trackers/views.py:474 apps/trackers/views.py:501
 msgid "Link non valido o disattivato."
 msgstr "Invalid or disabled link."
 
-#: apps/trackers/views.py:483
+#: apps/trackers/views.py:513
 msgid ""
 "Sei stato tolto da questo tracker: chiedi al proprietario di invitarti di "
 "nuovo."
@@ -516,15 +546,15 @@ msgstr ""
 msgid "Movimento non trovato."
 msgstr "Transaction not found."
 
-#: apps/users/serializers.py:36
+#: apps/users/serializers.py:43
 msgid "Deve essere una lista di sezioni."
 msgstr "Must be a list of sections."
 
-#: apps/users/serializers.py:38
+#: apps/users/serializers.py:45
 msgid "Sezione non valida."
 msgstr "Invalid section."
 
-#: apps/users/serializers.py:40
+#: apps/users/serializers.py:47
 msgid "Sezione ripetuta."
 msgstr "Duplicate section."
 

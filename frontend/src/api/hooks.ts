@@ -146,7 +146,7 @@ export function useUpdateTracker(trackerId: UUID) {
     mutationFn: (
       body: Partial<
         Pick<Tracker, 'name' | 'currency' | 'kind' | 'simplify_debts' | 'bank_sync_frequency'>
-      >,
+      > & { people?: number },
     ) => api.patch<Tracker>(trackerBase(trackerId), body),
     onSuccess: () => {
       invalidate()
@@ -189,7 +189,7 @@ export function useDuplicateTracker(trackerId: UUID) {
 export function useCreateTracker() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: { name: string; currency?: string; kind?: TrackerKind }) =>
+    mutationFn: (body: { name: string; currency?: string; kind?: TrackerKind; people?: number }) =>
       api.post<Tracker>('/api/trackers', body),
     onSuccess: () => client.invalidateQueries({ queryKey: keys.trackers }),
   })
@@ -254,7 +254,7 @@ export function useInviteLink(trackerId: UUID) {
 export function useUpdateMember(trackerId: UUID) {
   const invalidate = useTrackerInvalidation(trackerId)
   return useMutation({
-    mutationFn: ({ id, ...body }: { id: UUID } & Partial<Membership>) =>
+    mutationFn: ({ id, ...body }: { id: UUID; place_name?: string } & Partial<Membership>) =>
       api.patch<Membership>(`${trackerBase(trackerId)}/members/${id}`, body),
     onSuccess: invalidate,
   })

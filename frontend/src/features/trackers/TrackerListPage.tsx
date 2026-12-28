@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 
 import { useCreateTracker, useReconciliation, useTrackers } from '../../api/hooks'
 import { activeMembers } from '../../components/Layout'
+import { PeopleStepper } from '../../components/PeopleStepper'
 import {
   Avatar,
   AvatarStack,
@@ -28,6 +29,7 @@ export function TrackerListPage() {
   const create = useCreateTracker()
   const [open, setOpen] = useState(false)
   const [kind, setKind] = useState<TrackerKind>('household')
+  const [people, setPeople] = useState(1)
 
   const [showArchived, setShowArchived] = useState(false)
   const trackers = data?.results ?? []
@@ -122,9 +124,10 @@ export function TrackerListPage() {
           onSubmit={async (event) => {
             event.preventDefault()
             const form = new FormData(event.currentTarget)
-            await create.mutateAsync({ name: String(form.get('name')), kind })
+            await create.mutateAsync({ name: String(form.get('name')), kind, people })
             setOpen(false)
             setKind('household')
+            setPeople(1)
           }}
         >
           <ErrorBanner error={create.error} />
@@ -132,6 +135,17 @@ export function TrackerListPage() {
             <input className="field-input" name="name" required autoFocus />
           </Field>
           <KindPicker value={kind} onChange={setKind} />
+          <div className="flex items-center gap-4 rounded-card bg-surface-container-low p-4">
+            <div className="min-w-0 flex-1">
+              <p className="text-body-large font-medium">{gettext('Quante persone siete')}</p>
+              <p className="text-body-small text-on-surface-variant">
+                {gettext(
+                  'Te compreso. Le spese si dividono subito per tutti, anche se gli altri entrano dopo.',
+                )}
+              </p>
+            </div>
+            <PeopleStepper value={people} onChange={setPeople} />
+          </div>
           <button className="btn-filled w-full" disabled={create.isPending}>
             {gettext('Crea')}
           </button>
@@ -144,6 +158,8 @@ export function TrackerListPage() {
 function TrackerRow({ tracker }: { tracker: Tracker }) {
   const members = activeMembers(tracker)
   const archived = Boolean(tracker.archived_at)
+  const free = members.filter((member) => member.is_placeholder).length
+  const inside = members.length - free
 
   return (
     <Link
@@ -158,9 +174,19 @@ function TrackerRow({ tracker }: { tracker: Tracker }) {
         <p className="truncate text-body-large font-semibold">{tracker.name}</p>
         <p className="text-body-small text-on-surface-variant">
           {interpolate(
-            ngettext('%(count)s membro', '%(count)s membri', members.length),
-            { count: members.length },
+            ngettext('%(count)s membro', '%(count)s membri', inside),
+            { count: inside },
             true,
+          )}
+          {free > 0 && (
+            <>
+              {' · '}
+              {interpolate(
+                ngettext('%(count)s deve entrare', '%(count)s devono entrare', free),
+                { count: free },
+                true,
+              )}
+            </>
           )}{' '}
           · {tracker.currency}
           {archived && <> · {gettext('archiviato')}</>}

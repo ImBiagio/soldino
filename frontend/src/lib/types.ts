@@ -76,6 +76,8 @@ export interface Membership {
   opening_date: string | null
   status: MemberStatus
   display_name: string
+  /** Posto di chi deve ancora entrare (ADR 0027): nelle divisioni conta come gli altri. */
+  is_placeholder: boolean
   created_at: string
 }
 

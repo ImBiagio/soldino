@@ -178,6 +178,14 @@ di un gruppo. Chi lo apre entra con cornhub (o si registra lì) col ruolo
 scelto per il link; il link si rigenera o si spegne quando si vuole, e chi è
 stato tolto non rientra da lì.
 
+**Quante persone siete** ([ADR 0027](docs/decisions/0027-posti-per-chi-deve-entrare.md)):
+alla creazione o dal Setup il proprietario dice in quanti sono, e le spese si
+dividono subito per tutti. Chi manca ha un *posto* (una membership attiva con un
+utente segnaposto, `trackers/places.py`), che si può chiamare col suo nome; chi
+entra da link o invito sceglie il suo e si ritrova quote e debiti già scritti.
+Togliere un posto ridivide la sua parte fra gli altri; aggiungerne uno vale per
+le spese nuove.
+
 Le mail partono dal `worker` Celery dopo il commit (l'SMTP può essere lento o giù:
 riprova con attesa crescente), in testo e HTML con un solo layout
 (`backend/templates/emails/`). In produzione SMTP di Brevo, lo stesso account
@@ -529,6 +537,8 @@ docker compose -f ~/soldino/compose.prod.yaml exec backend python manage.py crea
 - Nessun endpoint restituisce dati di tracker altrui —
   `apps/trackers/tests/test_isolation.py` copre collezioni annidate, ruoli,
   inviti pendenti, split verso non membri, categorie di altri tracker
+- Chi prende un posto libero non sposta un centesimo dei saldi, e togliere un
+  posto riporta le quote in pari (`apps/trackers/tests/test_places.py`)
 - Cambiare `Tracker.kind` non cambia saldi, summary né riconciliazione, e solo
   il proprietario può farlo (`apps/trackers/tests/test_kind.py`)
 - Un `Settlement` azzera i debiti senza comparire nelle statistiche per categoria

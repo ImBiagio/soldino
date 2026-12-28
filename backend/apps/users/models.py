@@ -9,6 +9,10 @@ from django.utils import timezone
 
 from apps.core.methods import normalize_email
 
+# Utenti segnaposto dei posti ancora liberi (ADR 0027): ".invalid" e' riservato
+# (RFC 2606), quindi nessun account vero puo' avere quest'email.
+PLACEHOLDER_DOMAIN = "posti.invalid"
+
 
 class UserManager(BaseUserManager):
     use_in_migrations = True
@@ -73,6 +77,10 @@ class User(AbstractBaseUser, PermissionsMixin):
         if not self.display_name:
             self.display_name = self.email.split("@")[0]
         super().save(*args, **kwargs)
+
+    @property
+    def is_placeholder(self) -> bool:
+        return self.email.endswith(f"@{PLACEHOLDER_DOMAIN}")
 
     @property
     def is_email_verified(self) -> bool:

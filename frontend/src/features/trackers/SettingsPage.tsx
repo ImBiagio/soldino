@@ -19,6 +19,8 @@ import {
 } from '../../api/hooks'
 import type { JoinLink } from '../../api/hooks'
 import { activeMembers } from '../../components/Layout'
+import { useConfirm } from '../../components/ConfirmDialog'
+import { PeopleStepper } from '../../components/PeopleStepper'
 import { SelectField } from '../../components/selects'
 import { defaultPercentages, formatPct } from '../../components/SplitWidget'
 import {
@@ -427,9 +429,24 @@ function MembersSection({ tracker, isOwner }: { tracker: Tracker; isOwner: boole
   }
 
   const visible = tracker.members.filter((member) => member.status !== 'revoked')
+  const confirm = useConfirm()
+  const people = useUpdateTracker(tracker.id)
+  const active = activeMembers(tracker)
+  const inside = active.filter((member) => !member.is_placeholder).length
+
+  const confirmFewer = () =>
+    confirm({
+      title: gettext('Una persona in meno?'),
+      message: gettext(
+        'La sua parte delle spese già inserite passa agli altri, in proporzione alle loro quote.',
+      ),
+      confirmLabel: gettext('Togli il posto'),
+      icon: 'group_remove',
+    })
+
   const maxWeight = Math.max(...visible.map((member) => Number(member.default_share_pct)), 1)
   // Quanto pesa davvero ciascuno nella divisione "di default": contano solo i membri attivi.
-  const effective = defaultPercentages(activeMembers(tracker))
+  const effective = defaultPercentages(active)
 
   return (
     <section className="rounded-card bg-surface-container-low p-5">
@@ -442,6 +459,29 @@ function MembersSection({ tracker, isOwner }: { tracker: Tracker; isOwner: boole
         )}
       </div>
 
+      {isOwner && (
+        <div className="mb-5 flex flex-wrap items-center justify-end gap-x-4 gap-y-2 rounded-nested bg-surface-container p-4">
+          <div className="min-w-[15rem] flex-1">
+            <p className="text-body-large font-medium">{gettext('Quante persone siete')}</p>
+            <p className="text-body-small text-on-surface-variant">
+              {gettext(
+                'Conta anche chi deve ancora entrare: le spese nuove si dividono già per tutti, e chi entra trova la sua parte. Se aggiungi qualcuno, le spese già inserite restano come sono.',
+              )}
+            </p>
+          </div>
+          <PeopleStepper
+            value={active.length}
+            min={inside}
+            disabled={people.isPending}
+            onChange={async (next) => {
+              if (next < active.length && !(await confirmFewer())) return
+              people.mutate({ people: next })
+            }}
+          />
+        </div>
+      )}
+      <ErrorBanner error={people.error} />
+
       <div className="grid gap-3">
         {visible.map((member, index) => {
           const weight = Number(member.default_share_pct)
@@ -450,9 +490,30 @@ function MembersSection({ tracker, isOwner }: { tracker: Tracker; isOwner: boole
               <Avatar name={member.display_name} size={40} color={memberColor(index)} />
               {/* Con un minimo di larghezza i controlli vanno a capo invece di schiacciare il nome. */}
               <div className="min-w-[8rem] flex-1">
-                <p className="truncate text-body-large font-medium">{member.display_name}</p>
+                {member.is_placeholder && isOwner ? (
+                  <input
+                    key={member.display_name}
+                    className="w-full truncate rounded border-b border-outline-variant bg-transparent text-body-large font-medium"
+                    defaultValue={member.display_name}
+                    maxLength={120}
+                    onBlur={(event) => {
+                      const name = event.target.value.trim()
+                      if (!name) event.target.value = member.display_name
+                      else if (name !== member.display_name) {
+                        update.mutate({ id: member.id, place_name: name })
+                      }
+                    }}
+                    aria-label={interpolate(
+                      gettext('Nome di %(name)s'),
+                      { name: member.display_name },
+                      true,
+                    )}
+                  />
+                ) : (
+                  <p className="truncate text-body-large font-medium">{member.display_name}</p>
+                )}
                 <p className="flex flex-wrap items-center gap-2 text-body-small text-on-surface-variant">
-                  {ROLE_LABEL[member.role]}
+                  {member.is_placeholder ? gettext('deve ancora entrare') : ROLE_LABEL[member.role]}
                   {member.status === 'pending' && (
                     <span className="rounded-pill bg-warning-container px-2 py-0.5 text-on-warning-container">
                       {gettext('invito in sospeso')}
@@ -509,21 +570,27 @@ function MembersSection({ tracker, isOwner }: { tracker: Tracker; isOwner: boole
                         onClick={() => showLink(member.id, member.invited_email)}
                       />
                     )}
-                    <SelectField
-                      className="w-auto rounded-nested bg-surface-container px-3 py-2 text-body-medium"
-                      value={member.role}
-                      options={ROLE_OPTIONS}
-                      onChange={(role) => update.mutate({ id: member.id, role: role as never })}
-                      ariaLabel={interpolate(
-                        gettext('Ruolo di %(name)s'),
-                        { name: member.display_name },
-                        true,
-                      )}
-                    />
+                    {/* Il ruolo di un posto lo decide il link o l'invito con cui si entra. */}
+                    {!member.is_placeholder && (
+                      <SelectField
+                        className="w-auto rounded-nested bg-surface-container px-3 py-2 text-body-medium"
+                        value={member.role}
+                        options={ROLE_OPTIONS}
+                        onChange={(role) => update.mutate({ id: member.id, role: role as never })}
+                        ariaLabel={interpolate(
+                          gettext('Ruolo di %(name)s'),
+                          { name: member.display_name },
+                          true,
+                        )}
+                      />
+                    )}
                     <IconButton
                       icon="close"
                       label={gettext('Rimuovi')}
-                      onClick={() => remove.mutate(member.id)}
+                      onClick={async () => {
+                        if (member.is_placeholder && !(await confirmFewer())) return
+                        remove.mutate(member.id)
+                      }}
                     />
                   </>
                 )}
@@ -571,9 +638,7 @@ function MembersSection({ tracker, isOwner }: { tracker: Tracker; isOwner: boole
               className="bg-surface-container"
             />
             <p className="text-body-small text-on-surface-variant">
-              {gettext(
-                "Il link si apre solo con quell'indirizzo email e vale 30 giorni.",
-              )}
+              {gettext("Il link si apre solo con quell'indirizzo email e vale 30 giorni.")}
             </p>
           </div>
         ) : (

@@ -15,6 +15,7 @@ from apps.recurring.models import RecurringRule
 
 from .methods import active_memberships
 from .models import Category, Membership, Tracker
+from .places import add_place
 
 
 @db_transaction.atomic
@@ -44,19 +45,25 @@ def duplicate_tracker(
     sources = active_memberships(source)
     if not members:
         sources = sources.filter(user=owner)
-    Membership.objects.bulk_create(
-        [
-            Membership(
+    # Un posto libero si rifa' nuovo: il suo segnaposto e' di un tracker solo.
+    user_map = {}
+    for membership in sources.select_related("user"):
+        if membership.is_placeholder:
+            copied = add_place(
+                copy,
+                name=membership.display_name,
+                weight=membership.default_share_pct,
+                role=membership.role,
+            )
+        else:
+            copied = Membership.objects.create(
                 tracker=copy,
                 user_id=membership.user_id,
                 role=membership.role,
                 status=Membership.Status.ACTIVE,
                 default_share_pct=membership.default_share_pct,
             )
-            for membership in sources
-        ]
-    )
-    member_ids = set(Membership.objects.filter(tracker=copy).values_list("user_id", flat=True))
+        user_map[str(membership.user_id)] = copied.user_id
 
     category_map = {}
     for category in source.categories.all():
@@ -73,11 +80,11 @@ def duplicate_tracker(
 
     account_map = {}
     if accounts:
-        for account in source.accounts.filter(owner_id__in=member_ids):
+        for account in source.accounts.filter(owner_id__in=user_map):
             account_map[account.pk] = Account.objects.create(
                 tracker=copy,
                 name=account.name,
-                owner_id=account.owner_id,
+                owner_id=user_map[str(account.owner_id)],
                 kind=account.kind,
                 current_balance=account.current_balance,
                 balance_updated_at=account.balance_updated_at,
@@ -86,10 +93,9 @@ def duplicate_tracker(
 
     if recurring:
         for rule in source.recurring_rules.filter(active=True):
-            split_users = {str(row.get("user")) for row in rule.split_template or []}
-            if rule.paid_by_id not in member_ids or not split_users <= {
-                str(pk) for pk in member_ids
-            }:
+            rows = rule.split_template or []
+            split_users = {str(row.get("user")) for row in rows}
+            if not {str(rule.paid_by_id), *split_users} <= user_map.keys():
                 continue  # chi paga o chi divide non e' nella copia
             category = category_map.get(rule.category_id)
             account = account_map.get(rule.account_id)
@@ -100,14 +106,16 @@ def duplicate_tracker(
                 amount=rule.amount,
                 category=category,
                 account=account,
-                paid_by_id=rule.paid_by_id,
+                paid_by_id=user_map[str(rule.paid_by_id)],
                 frequency=rule.frequency,
                 rrule=rule.rrule,
                 next_run=rule.next_run,
                 end_date=rule.end_date,
                 is_subscription=rule.is_subscription,
                 auto_commit=rule.auto_commit,
-                split_template=rule.split_template,
+                split_template=[
+                    {**row, "user": str(user_map[str(row["user"])])} for row in rows
+                ],
                 active=True,
             )
 
