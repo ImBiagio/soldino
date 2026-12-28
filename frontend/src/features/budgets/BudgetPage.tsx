@@ -22,7 +22,7 @@ import {
 } from '../../components/ui'
 import { useAuth } from '../../lib/auth'
 import { formatDate, monthKey, monthKeyLabel, todayIso } from '../../lib/format'
-import { gettext, interpolate, ngettext } from '../../lib/i18n'
+import { gettext, interpolate, ngettext, pgettext } from '../../lib/i18n'
 import { formatCents, formatMoney, normalizeDecimal, toCents } from '../../lib/money'
 import type { BudgetStatus, Tracker } from '../../lib/types'
 import { BudgetBar, budgetTone } from './BudgetBar'
@@ -226,7 +226,7 @@ function BudgetCard({
             <input
               className="field-input amount w-20 rounded-row bg-surface px-3 py-1.5 text-right"
               inputMode="decimal"
-              placeholder={gettext('Altro')}
+              placeholder={pgettext('importo', 'Altro')}
               aria-label={gettext('Altro importo')}
               value={other}
               onChange={(event) => setOther(event.target.value)}

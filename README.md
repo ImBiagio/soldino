@@ -556,7 +556,7 @@ docker compose -f ~/soldino/compose.prod.yaml exec backend python manage.py crea
 
 ## Invarianti verificate dai test
 
-267 test, `pytest` + `factory-boy` + `hypothesis`. Coverage 100% su
+382 test, `pytest` + `factory-boy` + `hypothesis`. Coverage 100% su
 `apps/core/money.py`.
 
 - `Σ split.share_amount == transaction.amount`, sempre — vincolo applicativo in
