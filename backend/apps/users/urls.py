@@ -1,7 +1,7 @@
 from django.urls import path
 
 from .sso import SSOCallbackView, SSOStartView
-from .views import AuthConfigView, LogoutView, MeView, RefreshView
+from .views import AuthConfigView, LogoutView, MeView, PushView, RefreshView
 
 urlpatterns = [
     path("auth/config", AuthConfigView.as_view(), name="auth-config"),
@@ -10,4 +10,5 @@ urlpatterns = [
     path("auth/refresh", RefreshView.as_view(), name="auth-refresh"),
     path("auth/logout", LogoutView.as_view(), name="auth-logout"),
     path("me", MeView.as_view(), name="me"),
+    path("push", PushView.as_view(), name="push"),
 ]

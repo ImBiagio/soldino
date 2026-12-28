@@ -20,6 +20,17 @@ export interface User {
   nav_hidden?: string[]
   /** Lingua dell'interfaccia e delle mail ('it' | 'en'). */
   language?: string
+  /** Avvisi (ADR 0027): sul telefono, per mail, e solo quando c'e' qualcosa di nuovo. */
+  notify_push?: boolean
+  notify_email?: boolean
+  notify_only_news?: boolean
+}
+
+/** `GET /api/push`: chiave pubblica VAPID e dispositivi iscritti. */
+export interface PushConfig {
+  enabled: boolean
+  public_key: string
+  devices: number
 }
 
 /** `GET /api/auth/config`: l'account della suite su cornhub (ADR 0021). */

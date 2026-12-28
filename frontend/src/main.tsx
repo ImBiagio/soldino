@@ -5,10 +5,13 @@ import { BrowserRouter } from 'react-router-dom'
 
 import './index.css'
 import { loadCatalog } from './lib/i18n'
+import { registerServiceWorker } from './lib/push'
 import { listenForInstall } from './lib/pwa'
 import { initSentry } from './lib/sentry'
 
 initSentry()
+// Solo per le notifiche push (ADR 0027): niente cache delle pagine.
+registerServiceWorker()
 // Subito, prima del catalogo: il browser puo' offrire l'installazione presto.
 listenForInstall()
 

@@ -40,6 +40,14 @@
 		reverse_proxy backend:8000
 	}
 
+	# Service worker delle notifiche (ADR 0027): il browser deve vedere
+	# subito la versione nuova.
+	handle /sw.js {
+		root * /srv/www
+		header Cache-Control "no-cache"
+		file_server
+	}
+
 	# SPA: ogni rotta che non e' un file torna a index.html.
 	handle {
 		root * /srv/www

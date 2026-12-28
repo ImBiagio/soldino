@@ -25,6 +25,8 @@ dependencies = [
     "PyJWT[crypto]>=2.8",
     "httpx>=0.27",
     "pydantic>=2.7",
+    # Notifiche push del browser con chiavi VAPID (ADR 0027).
+    "pywebpush>=2.0,<3",
     # Segnalazione errori verso GlitchTip (compatibile Sentry): attiva solo con SENTRY_DSN.
     "sentry-sdk>=2.0,<3",
 ]

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type UseQueryOptions } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 
-import { api } from '../lib/api'
+import { api, request } from '../lib/api'
 import type {
   Account,
   AiQuote,
@@ -22,6 +22,7 @@ import type {
   Membership,
   Paginated,
   PendingItem,
+  PushConfig,
   Reconciliation,
   RecurringRule,
   Settlement,
@@ -31,6 +32,7 @@ import type {
   TrackerKind,
   Transaction,
   TransactionPayload,
+  User,
   UUID,
 } from '../lib/types'
 
@@ -52,6 +54,7 @@ export const keys = {
   authConfig: ['auth-config'] as const,
   aiQuote: (features: string[], fast: boolean) => ['ai-quote', fast, ...features] as const,
   aiWallet: ['ai-wallet'] as const,
+  push: ['push'] as const,
 }
 
 // --- Account della suite e AI (cornhub, ADR 0021) ---
@@ -62,6 +65,39 @@ export function useAuthConfig() {
     queryKey: keys.authConfig,
     queryFn: () => api.get<AuthConfig>('/api/auth/config'),
     staleTime: Infinity,
+  })
+}
+
+// --- Avvisi (ADR 0027) ---
+
+export function useSaveNotifyPreferences() {
+  return useMutation({
+    mutationFn: (body: Pick<User, 'notify_push' | 'notify_email' | 'notify_only_news'>) =>
+      api.patch<User>('/api/me', body),
+  })
+}
+
+export function usePushConfig() {
+  return useQuery({ queryKey: keys.push, queryFn: () => api.get<PushConfig>('/api/push') })
+}
+
+/** Iscrive questo dispositivo alle notifiche (dopo `subscribe` del browser). */
+export function useSavePush() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (subscription: PushSubscriptionJSON) =>
+      api.post<PushConfig>('/api/push', subscription),
+    onSuccess: (data) => client.setQueryData(keys.push, data),
+  })
+}
+
+/** Toglie questo dispositivo dalle notifiche. */
+export function useDeletePush() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (endpoint: string) =>
+      request<PushConfig>('/api/push', { method: 'DELETE', body: { endpoint } }),
+    onSuccess: (data) => client.setQueryData(keys.push, data),
   })
 }
 

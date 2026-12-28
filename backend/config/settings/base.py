@@ -279,6 +279,13 @@ STATEMENT_MAX_BYTES = int(env("STATEMENT_MAX_BYTES", str(15 * 1024 * 1024)))
 ENABLE_BANKING_API_URL = env("ENABLE_BANKING_API_URL", "https://api.enablebanking.com")
 BANKING_ENCRYPTION_KEY = env("BANKING_ENCRYPTION_KEY", "")
 
+# --- Notifiche push (ADR 0027) ---
+# Coppia di chiavi VAPID (P-256, base64url): la pubblica va al browser, la
+# privata firma gli invii. Vuote: restano le mail. Il comando e' nel README.
+VAPID_PUBLIC_KEY = env("VAPID_PUBLIC_KEY", "")
+VAPID_PRIVATE_KEY = env("VAPID_PRIVATE_KEY", "")
+VAPID_SUBJECT = env("VAPID_SUBJECT", "https://sold.inoo.it")
+
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOWED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS", "http://localhost:5173")
 

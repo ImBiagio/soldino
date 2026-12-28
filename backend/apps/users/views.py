@@ -21,7 +21,15 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from apps.core import cornhub
 
-from .serializers import AuthConfigSerializer, TokenPairSerializer, UserSerializer
+from . import push
+from .models import PushSubscription
+from .serializers import (
+    AuthConfigSerializer,
+    PushConfigSerializer,
+    PushSubscriptionSerializer,
+    TokenPairSerializer,
+    UserSerializer,
+)
 
 User = get_user_model()
 
@@ -141,3 +149,53 @@ class MeView(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data)
+
+
+class PushView(APIView):
+    """Le notifiche push di questo utente (ADR 0027).
+
+    ``GET``: se il server le sa mandare, la chiave pubblica VAPID per
+    iscriversi e quanti dispositivi sono iscritti. ``POST``: questo
+    dispositivo si iscrive (o rinnova le chiavi). ``DELETE``: si toglie.
+    """
+
+    permission_classes = [IsAuthenticated]
+
+    def _config(self, user) -> Response:
+        data = {
+            "enabled": push.is_enabled(),
+            "public_key": settings.VAPID_PUBLIC_KEY if push.is_enabled() else "",
+            "devices": PushSubscription.objects.filter(user=user).count(),
+        }
+        return Response(PushConfigSerializer(data).data)
+
+    @extend_schema(responses={200: PushConfigSerializer})
+    def get(self, request):
+        return self._config(request.user)
+
+    @extend_schema(request=PushSubscriptionSerializer, responses={200: PushConfigSerializer})
+    def post(self, request):
+        serializer = PushSubscriptionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        keys = serializer.validated_data.get("keys")
+        if not keys:
+            return Response(
+                {"detail": _("Il browser non ha dato le chiavi per le notifiche.")},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        # Lo stesso telefono passato a un altro account: l'iscrizione segue
+        # l'account che l'ha rifatta.
+        PushSubscription.objects.update_or_create(
+            endpoint=serializer.validated_data["endpoint"],
+            defaults={"user": request.user, "p256dh": keys["p256dh"], "auth": keys["auth"]},
+        )
+        return self._config(request.user)
+
+    @extend_schema(request=PushSubscriptionSerializer, responses={200: PushConfigSerializer})
+    def delete(self, request):
+        serializer = PushSubscriptionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        PushSubscription.objects.filter(
+            user=request.user, endpoint=serializer.validated_data["endpoint"]
+        ).delete()
+        return self._config(request.user)

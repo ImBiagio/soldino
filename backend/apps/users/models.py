@@ -57,6 +57,12 @@ class User(AbstractBaseUser, PermissionsMixin):
     # Lingua dell'interfaccia e delle mail (settings.LANGUAGES).
     language = models.CharField(max_length=8, choices=settings.LANGUAGES, default="it")
 
+    # Avvisi (letture della banca, budget): notifica sul telefono e mail. Con
+    # ``notify_only_news`` una lettura senza niente di nuovo non avvisa.
+    notify_push = models.BooleanField(default=True)
+    notify_email = models.BooleanField(default=True)
+    notify_only_news = models.BooleanField(default=False)
+
     objects = UserManager()
 
     USERNAME_FIELD = "email"
@@ -77,3 +83,27 @@ class User(AbstractBaseUser, PermissionsMixin):
     @property
     def is_email_verified(self) -> bool:
         return self.email_verified_at is not None
+
+
+class PushSubscription(models.Model):
+    """Un telefono o un browser che riceve le notifiche push (ADR 0027).
+
+    E' quello che il browser da' con ``pushManager.subscribe``: l'indirizzo del
+    servizio push (Google, Apple, Mozilla) e le due chiavi per cifrare il
+    messaggio. Uno per dispositivo; quando il servizio risponde che non esiste
+    piu' (404/410) si cancella da solo.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="push_subscriptions"
+    )
+    endpoint = models.URLField(max_length=500, unique=True)
+    p256dh = models.CharField(max_length=200)
+    auth = models.CharField(max_length=100)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"push di {self.user_id}"

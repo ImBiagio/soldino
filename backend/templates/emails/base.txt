@@ -3,6 +3,8 @@
 {{ intro }}
 {% if body %}
 {{ body }}
+{% endif %}{% for title, detail in rows %}
+- {{ title }}: {{ detail }}{% endfor %}{% if rows %}
 {% endif %}
 {{ cta_label }}: {{ cta_url }}
 {% if note %}

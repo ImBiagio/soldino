@@ -17,3 +17,14 @@ def deliver_email(subject: str, text: str, html: str, to: str) -> None:
     message = EmailMultiAlternatives(subject, text, settings.DEFAULT_FROM_EMAIL, [to])
     message.attach_alternative(html, "text/html")
     message.send()
+
+
+@shared_task
+def deliver_push(user_id: str, title: str, body: str, path: str, tag: str) -> int:
+    """La notifica a tutti i dispositivi della persona: fuori dalla richiesta."""
+    from django.contrib.auth import get_user_model
+
+    from apps.users import push
+
+    user = get_user_model().objects.filter(pk=user_id, is_active=True).first()
+    return push.send(user, title, body, url=path, tag=tag) if user else 0

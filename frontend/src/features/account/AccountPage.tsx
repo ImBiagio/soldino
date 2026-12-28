@@ -9,6 +9,7 @@ import { useAuth } from '../../lib/auth'
 import { gettext } from '../../lib/i18n'
 import { menuDestinations } from '../../lib/navigation'
 import type { User } from '../../lib/types'
+import { NotificationsSection } from './NotificationsSection'
 
 /**
  * Cio' che e' dell'utente, non di un tracker. Nome, email, password e chiavi
@@ -36,6 +37,7 @@ export function AccountPage() {
 
         <ProfileSection user={user} />
         <LanguageSection />
+        <NotificationsSection user={user} />
         <MenuSection user={user} />
       </div>
     </div>

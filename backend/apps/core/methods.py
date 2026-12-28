@@ -45,6 +45,7 @@ def send_email(
     cta_url: str,
     body: str = "",
     note: str = "",
+    rows: list[tuple[str, str]] | None = None,
 ) -> None:
     """Mail di servizio con un bottone (testo + HTML, stesso layout per tutte).
 
@@ -53,7 +54,8 @@ def send_email(
 
     Parte dal worker Celery dopo il commit: l'SMTP puo' metterci secondi o
     non rispondere, e la richiesta dell'utente non deve aspettarlo. Se la
-    transazione fallisce la mail non parte.
+    transazione fallisce la mail non parte. ``rows`` e' un elenco di coppie
+    (titolo, dettaglio), una riga per conto o per budget.
     """
     from django.db import transaction
 
@@ -65,6 +67,7 @@ def send_email(
         "intro": intro,
         "body": body,
         "note": note,
+        "rows": rows or [],
         "cta_label": cta_label,
         "cta_url": cta_url,
     }

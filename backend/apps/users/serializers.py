@@ -25,6 +25,9 @@ class UserSerializer(serializers.ModelSerializer):
             "nav_order",
             "nav_hidden",
             "language",
+            "notify_push",
+            "notify_email",
+            "notify_only_news",
         ]
         # Nome ed email si cambiano su cornhub (account unico della suite):
         # qui restano menu e lingua, che sono dell'app.
@@ -55,6 +58,30 @@ class UserBriefSerializer(serializers.ModelSerializer):
         model = User
         fields = ["id", "email", "display_name", "avatar"]
         read_only_fields = fields
+
+
+class PushKeysSerializer(serializers.Serializer):
+    p256dh = serializers.CharField(max_length=200)
+    auth = serializers.CharField(max_length=100)
+
+
+class PushSubscriptionSerializer(serializers.Serializer):
+    """Quello che il browser da' con ``pushManager.subscribe`` (ADR 0027)."""
+
+    endpoint = serializers.URLField(max_length=500)
+    keys = PushKeysSerializer(required=False)
+
+    def validate_endpoint(self, value):
+        # I servizi push parlano solo https: niente chiamate verso la rete interna in http.
+        if not value.startswith("https://"):
+            raise serializers.ValidationError(_("Indirizzo non valido."))
+        return value
+
+
+class PushConfigSerializer(serializers.Serializer):
+    enabled = serializers.BooleanField()
+    public_key = serializers.CharField(allow_blank=True)
+    devices = serializers.IntegerField()
 
 
 class AuthConfigSerializer(serializers.Serializer):

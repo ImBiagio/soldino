@@ -161,6 +161,8 @@ function BankSyncSection({ tracker, isOwner }: { tracker: Tracker; isOwner: bool
         {gettext(
           'I movimenti arrivano in Da rivedere, o si registrano da soli sui conti con "Registra in automatico". Dalla Banca puoi sempre fare "Sincronizza ora".',
         )}{' '}
+        {value !== 'manual' &&
+          gettext('Dopo ogni lettura arriva un riepilogo: notifica e mail si scelgono in Account.')}{' '}
         {!isOwner && gettext('Lo decide il proprietario del tracker.')}
       </p>
       <div className="mt-3">
