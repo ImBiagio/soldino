@@ -13,6 +13,8 @@ import type {
   BankingStatus,
   BankSyncResult,
   BalanceHistory,
+  BudgetMonth,
+  BudgetStatus,
   Forecast,
   StatementImport,
   StatementLine,
@@ -50,6 +52,7 @@ export const keys = {
   balances: (id: UUID) => ['trackers', id, 'balances'] as const,
   summary: (id: UUID, period: unknown) => ['trackers', id, 'summary', period] as const,
   reconciliation: (id: UUID) => ['trackers', id, 'reconciliation'] as const,
+  budgets: (id: UUID, month: string) => ['trackers', id, 'budgets', month] as const,
   recurring: (id: UUID) => ['trackers', id, 'recurring'] as const,
   authConfig: ['auth-config'] as const,
   aiQuote: (features: string[], fast: boolean) => ['ai-quote', fast, ...features] as const,
@@ -228,6 +231,48 @@ export function useCreateTracker() {
     mutationFn: (body: { name: string; currency?: string; kind?: TrackerKind }) =>
       api.post<Tracker>('/api/trackers', body),
     onSuccess: () => client.invalidateQueries({ queryKey: keys.trackers }),
+  })
+}
+
+// --- Budget (ADR 0028) ---
+
+/** Speso e rimasto di ogni budget; `month` e' "YYYY-MM". */
+export function useBudgets(trackerId: UUID, month: string, enabled = true) {
+  return useQuery({
+    queryKey: keys.budgets(trackerId, month),
+    queryFn: () => api.get<BudgetMonth>(`${trackerBase(trackerId)}/budgets`, { month }),
+    enabled,
+    // Il widget segna spese da fuori: tornando nell'app il contatore si aggiorna.
+    refetchOnWindowFocus: 'always',
+  })
+}
+
+export function useSaveBudget(trackerId: UUID) {
+  return useSaveResource<
+    BudgetStatus,
+    Partial<Pick<BudgetStatus, 'category' | 'user' | 'amount' | 'quick_amounts'>>
+  >(trackerId, 'budgets')
+}
+
+export function useDeleteBudget(trackerId: UUID) {
+  return useDeleteResource(trackerId, 'budgets')
+}
+
+export function useQuickSpend(trackerId: UUID) {
+  const invalidate = useTrackerInvalidation(trackerId)
+  return useMutation({
+    mutationFn: ({ budget, amount }: { budget: UUID; amount: string }) =>
+      api.post<unknown>(`${trackerBase(trackerId)}/budgets/${budget}/spends`, { amount }),
+    onSuccess: invalidate,
+  })
+}
+
+export function useUndoQuickSpend(trackerId: UUID) {
+  const invalidate = useTrackerInvalidation(trackerId)
+  return useMutation({
+    mutationFn: ({ budget, spend }: { budget: UUID; spend: UUID }) =>
+      api.delete<void>(`${trackerBase(trackerId)}/budgets/${budget}/spends/${spend}`),
+    onSuccess: invalidate,
   })
 }
 

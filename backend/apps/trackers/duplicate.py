@@ -11,6 +11,7 @@ from __future__ import annotations
 from django.db import transaction as db_transaction
 
 from apps.accounts.models import Account
+from apps.budgets.models import Budget
 from apps.recurring.models import RecurringRule
 
 from .methods import active_memberships
@@ -70,6 +71,17 @@ def duplicate_tracker(
             icon=category.icon,
             archived=category.archived,
         )
+
+    # I budget sono struttura, come le categorie. Le spese al volo no.
+    for budget in source.budgets.filter(category_id__in=category_map):
+        if budget.user_id is None or budget.user_id in member_ids:
+            Budget.objects.create(
+                tracker=copy,
+                category=category_map[budget.category_id],
+                user_id=budget.user_id,
+                amount=budget.amount,
+                quick_amounts=budget.quick_amounts,
+            )
 
     account_map = {}
     if accounts:

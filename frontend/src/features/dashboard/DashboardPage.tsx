@@ -11,6 +11,7 @@ import {
   useSummary,
 } from '../../api/hooks'
 import { ReconciliationWaterfall } from './ReconciliationWaterfall'
+import { BudgetsCard } from '../budgets/BudgetsCard'
 import { ScartoHints } from '../accounts/AccountsPage'
 import { AppBar, activeMembers } from '../../components/Layout'
 import {
@@ -139,6 +140,8 @@ export function DashboardPage() {
             </div>
           </div>
         )}
+
+        {showsSection(tracker, 'budget') && <BudgetsCard tracker={tracker} person={person} />}
 
         <SpendingCard
           tracker={tracker}

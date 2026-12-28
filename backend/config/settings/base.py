@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "apps.recurring",
     "apps.ingestion",
     "apps.banking",
+    "apps.budgets",
 ]
 
 MIDDLEWARE = [

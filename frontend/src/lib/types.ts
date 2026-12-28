@@ -147,6 +147,43 @@ export interface PendingItem {
   note: string
 }
 
+/** Una spesa segnata al volo: abbassa il contatore, non e' un movimento (ADR 0028). */
+export interface QuickSpend {
+  id: UUID
+  user: UUID
+  user_name: string
+  amount: Money
+  spent_at: string
+  /** Il movimento vero che l'ha sostituita: da li' in poi non conta piu'. */
+  replaced_by: UUID | null
+}
+
+export interface BudgetStatus {
+  id: UUID
+  category: UUID
+  category_name: string
+  category_color: string
+  category_icon: string
+  /** null = tutto il tracker; altrimenti conta solo la quota di quella persona. */
+  user: UUID | null
+  user_detail: User | null
+  amount: Money
+  quick_amounts: number[]
+  registered: Money
+  quick: Money
+  spent: Money
+  remaining: Money
+  percent: number
+  /** Righe ancora in Da rivedere: scaleranno quando si registrano. */
+  to_review: Money
+  spends: QuickSpend[]
+}
+
+export interface BudgetMonth {
+  month: string
+  budgets: BudgetStatus[]
+}
+
 export interface Split {
   id: UUID
   user: UUID

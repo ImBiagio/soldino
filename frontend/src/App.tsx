@@ -9,6 +9,7 @@ import { AccountsPage } from './features/accounts/AccountsPage'
 import { BankCallbackPage } from './features/banking/BankCallbackPage'
 import { BankPage } from './features/banking/BankPage'
 import { InboxPage } from './features/inbox/InboxPage'
+import { BudgetPage } from './features/budgets/BudgetPage'
 import { VoicePage } from './features/voice/VoicePage'
 import { ChartsPage } from './features/charts/ChartsPage'
 import { ReceiptPage } from './features/scan/ReceiptPage'
@@ -68,6 +69,7 @@ export default function App() {
           <Route path="movimenti" element={<TransactionsPage />} />
           <Route path="grafici" element={<ChartsPage />} />
           <Route path="conti" element={<AccountsPage />} />
+          <Route path="budget" element={<BudgetPage />} />
           <Route path="scan" element={<ScanPage />} />
           <Route path="scan/:statementId" element={<ScanReviewPage />} />
           <Route path="scontrino" element={<ReceiptPage />} />

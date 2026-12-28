@@ -24,6 +24,7 @@ export const DESTINATIONS: Destination[] = [
   { key: 'movimenti', to: 'movimenti', label: gettext('Movimenti'), icon: 'receipt_long' },
   { key: 'da-rivedere', to: 'da-rivedere', label: gettext('Da rivedere'), icon: 'inbox' },
   { key: 'conti', to: 'conti', label: gettext('Conti'), icon: 'account_balance_wallet' },
+  { key: 'budget', to: 'budget', label: gettext('Budget'), icon: 'data_usage' },
   { key: 'attese', to: 'attese', label: gettext('In attesa'), icon: 'hourglass_top' },
   { key: 'grafici', to: 'grafici', label: gettext('Grafici'), icon: 'bar_chart' },
   { key: 'abbonamenti', to: 'abbonamenti', label: gettext('Ricorrenze'), icon: 'autorenew' },
