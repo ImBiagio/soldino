@@ -3,7 +3,7 @@ from __future__ import annotations
 from django.db import transaction as db_transaction
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema
-from rest_framework import status, viewsets
+from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
@@ -16,8 +16,14 @@ from apps.transactions.models import Transaction
 from apps.transactions.serializers import TransactionSerializer
 from apps.transactions.services.splits import personal_split_input, validate_split_users
 
-from .models import Account, PendingItem
-from .serializers import AccountSerializer, PendingItemConvertSerializer, PendingItemSerializer
+from .models import Account, AccountTransfer, PendingItem
+from .serializers import (
+    AccountSerializer,
+    AccountTransferSerializer,
+    PendingItemConvertSerializer,
+    PendingItemSerializer,
+)
+from .services.transfers import record_transfer, undo_transfer
 
 
 class AccountViewSet(TrackerScopedMixin, viewsets.ModelViewSet):
@@ -28,6 +34,32 @@ class AccountViewSet(TrackerScopedMixin, viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(tracker=self.get_tracker())
+
+
+class AccountTransferViewSet(
+    TrackerScopedMixin,
+    mixins.CreateModelMixin,
+    mixins.ListModelMixin,
+    mixins.DestroyModelMixin,
+    viewsets.GenericViewSet,
+):
+    """Si segna o si annulla: per correggerlo si annulla e si riscrive."""
+
+    serializer_class = AccountTransferSerializer
+    permission_classes = [IsAuthenticated, IsTrackerMember]
+    queryset = AccountTransfer.objects.select_related("from_account", "to_account")
+
+    def perform_create(self, serializer):
+        serializer.instance = record_transfer(
+            AccountTransfer(
+                tracker=self.get_tracker(),
+                created_by=self.request.user,
+                **serializer.validated_data,
+            )
+        )
+
+    def perform_destroy(self, instance):
+        undo_transfer(instance)
 
 
 class PendingItemViewSet(TrackerScopedMixin, viewsets.ModelViewSet):

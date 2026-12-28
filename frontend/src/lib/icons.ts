@@ -38,6 +38,8 @@ export function accountIcon(kind?: Account['kind'] | null): string {
       return 'payments'
     case 'wallet':
       return 'account_balance_wallet'
+    case 'investment':
+      return 'trending_up'
     default:
       return 'account_balance'
   }

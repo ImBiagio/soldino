@@ -375,13 +375,19 @@ export function ReviewRow({
                 CHIP,
                 'border-transparent bg-secondary-container text-on-secondary-container',
               )}
-              title={gettext(
-                "Stesso importo, tipo opposto e pochi giorni di distanza su un altro tuo conto: non è né una spesa né un'entrata",
-              )}
+              title={
+                row.own_transfer.recorded
+                  ? gettext('Lo hai già segnato come spostamento: qui è lo stesso movimento')
+                  : gettext(
+                      "Stesso importo, tipo opposto e pochi giorni di distanza su un altro tuo conto: non è né una spesa né un'entrata",
+                    )
+              }
             >
               <Icon name="swap_horiz" size={15} />
               {interpolate(
-                gettext('Giroconto con %(account)s?'),
+                row.own_transfer.recorded
+                  ? gettext('Spostamento con %(account)s già segnato')
+                  : gettext('Giroconto con %(account)s?'),
                 {
                   account: row.own_transfer.account_name,
                 },

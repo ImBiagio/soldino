@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api, request } from '../lib/api'
 import type {
   Account,
+  AccountTransfer,
   AiQuote,
   AiWallet,
   Aspsp,
@@ -52,6 +53,7 @@ export const keys = {
   balances: (id: UUID) => ['trackers', id, 'balances'] as const,
   summary: (id: UUID, period: unknown) => ['trackers', id, 'summary', period] as const,
   reconciliation: (id: UUID) => ['trackers', id, 'reconciliation'] as const,
+  accountTransfers: (id: UUID) => ['trackers', id, 'account-transfers'] as const,
   budgets: (id: UUID, month: string) => ['trackers', id, 'budgets', month] as const,
   recurring: (id: UUID) => ['trackers', id, 'recurring'] as const,
   authConfig: ['auth-config'] as const,
@@ -375,6 +377,28 @@ export function useSaveAccount(trackerId: UUID) {
 
 export function useDeleteAccount(trackerId: UUID) {
   return useDeleteResource(trackerId, 'accounts')
+}
+
+/** Soldi spostati fra i propri conti (ADR 0029): non sono spese. */
+export function useAccountTransfers(trackerId: UUID) {
+  return useQuery({
+    queryKey: keys.accountTransfers(trackerId),
+    queryFn: () =>
+      api.get<Paginated<AccountTransfer>>(`${trackerBase(trackerId)}/account-transfers`, {
+        page_size: 50,
+      }),
+  })
+}
+
+export function useSaveAccountTransfer(trackerId: UUID) {
+  return useSaveResource<
+    AccountTransfer,
+    Pick<AccountTransfer, 'from_account' | 'to_account' | 'amount' | 'date' | 'note'>
+  >(trackerId, 'account-transfers')
+}
+
+export function useDeleteAccountTransfer(trackerId: UUID) {
+  return useDeleteResource(trackerId, 'account-transfers')
 }
 
 export function usePendingItems(trackerId: UUID, status = 'open') {

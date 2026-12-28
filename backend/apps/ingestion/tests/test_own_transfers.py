@@ -42,7 +42,9 @@ def test_uscita_ed_entrata_uguali_su_due_conti_sono_un_giroconto(api, user, trac
 
     response = api(user).get(reverse("statement-detail", args=[tracker.pk, bank.pk]))
     by_id = {line["id"]: line for line in response.data["lines"]}
-    assert by_id[str(out.pk)]["own_transfer"] == {"account_name": "Hype", "date": "2026-11-30"}
+    assert by_id[str(out.pk)]["own_transfer"] == {
+        "account_name": "Hype", "date": "2026-11-30", "recorded": False,
+    }
     assert by_id[str(spesa.pk)]["own_transfer"] is None
     into.refresh_from_db()
     assert into.transfer_pair_id == out.pk

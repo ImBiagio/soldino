@@ -186,6 +186,7 @@ def budgets_status(tracker, month: date) -> list[BudgetStatus]:
         transaction__isnull=True,
         duplicate_of__isnull=True,
         transfer_pair__isnull=True,
+        account_transfer__isnull=True,
         category_id__in=categories,
         date__range=(first, last),
     ):

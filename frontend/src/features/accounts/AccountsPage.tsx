@@ -9,7 +9,9 @@ import {
   useSaveAccount,
   useUpdateMember,
 } from '../../api/hooks'
+import { InvestmentLine } from './InvestmentLine'
 import { NewAccountModal } from './NewAccountModal'
+import { TransferModal, TransfersCard } from './Transfers'
 import { useConfirm } from '../../components/ConfirmDialog'
 import { activeMembers } from '../../components/Layout'
 import {
@@ -44,6 +46,10 @@ export function AccountsPage() {
   const accounts = useAccounts(tracker.id)
   const reconciliation = useReconciliation(tracker.id)
   const [adding, setAdding] = useState<Membership | null>(null)
+  const [editing, setEditing] = useState<{ member: Membership; account: Account } | null>(null)
+  const [moving, setMoving] = useState<Membership | null>(null)
+  const accountsOf = (member: Membership) =>
+    (accounts.data?.results ?? []).filter((a) => a.owner === member.user!.id)
 
   return (
     <div className="grid gap-5 p-5 md:p-7">
@@ -67,13 +73,32 @@ export function AccountsPage() {
             tracker={tracker}
             member={member}
             color={memberColor(index)}
-            accounts={(accounts.data?.results ?? []).filter((a) => a.owner === member.user!.id)}
+            accounts={accountsOf(member)}
             figures={reconciliation.data?.people.find((p) => p.user.id === member.user!.id)}
             onAdd={() => setAdding(member)}
+            onEdit={(account) => setEditing({ member, account })}
+            onMove={() => setMoving(member)}
           />
         ))
       )}
 
+      <TransfersCard tracker={tracker} />
+
+      {editing && (
+        <NewAccountModal
+          tracker={tracker}
+          owner={editing.member}
+          account={editing.account}
+          onClose={() => setEditing(null)}
+        />
+      )}
+      {moving && (
+        <TransferModal
+          tracker={tracker}
+          accounts={accountsOf(moving)}
+          onClose={() => setMoving(null)}
+        />
+      )}
       {adding && (
         <NewAccountModal tracker={tracker} owner={adding} onClose={() => setAdding(null)} />
       )}
@@ -90,6 +115,8 @@ function PersonSection({
   accounts,
   figures,
   onAdd,
+  onEdit,
+  onMove,
 }: {
   tracker: Tracker
   member: Membership
@@ -97,6 +124,8 @@ function PersonSection({
   accounts: Account[]
   figures: Reconciliation['people'][number] | undefined
   onAdd: () => void
+  onEdit: (account: Account) => void
+  onMove: () => void
 }) {
   const { user } = useAuth()
   const save = useSaveAccount(tracker.id)
@@ -168,6 +197,9 @@ function PersonSection({
                         true,
                       )}
                 </p>
+                {account.kind === 'investment' && (
+                  <InvestmentLine account={account} currency={tracker.currency} />
+                )}
               </div>
               <div className="ml-auto flex items-center gap-3">
                 <input
@@ -197,6 +229,17 @@ function PersonSection({
                 />
                 {canWrite && (
                   <IconButton
+                    icon="edit"
+                    label={interpolate(
+                      gettext('Modifica %(title)s'),
+                      { title: account.name },
+                      true,
+                    )}
+                    onClick={() => onEdit(account)}
+                  />
+                )}
+                {canWrite && (
+                  <IconButton
                     icon="close"
                     label={interpolate(gettext('Elimina %(name)s'), { name: account.name }, true)}
                     onClick={async () => {
@@ -217,10 +260,18 @@ function PersonSection({
             </div>
           ))}
           {canWrite && (
-            <button type="button" className="btn-tonal btn-sm w-fit" onClick={onAdd}>
-              <Icon name="add" size={18} />
-              {interpolate(gettext('Conto di %(name)s'), { name: member.display_name }, true)}
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn-tonal btn-sm" onClick={onAdd}>
+                <Icon name="add" size={18} />
+                {interpolate(gettext('Conto di %(name)s'), { name: member.display_name }, true)}
+              </button>
+              {accounts.length > 1 && (
+                <button type="button" className="btn-tonal btn-sm" onClick={onMove}>
+                  <Icon name="swap_horiz" size={18} />
+                  {gettext('Sposta soldi')}
+                </button>
+              )}
+            </div>
           )}
           <ErrorBanner error={save.error ?? remove.error} />
         </div>
@@ -338,6 +389,17 @@ export function PersonFormula({
         <Line label={gettext('Conti')} value={money(figures.accounts_balance)} />
         <Line label={gettext('+ In attesa')} value={signed(figures.pending_total)} />
         <Line label={gettext('= Reale')} value={money(figures.available_balance)} strong />
+        {toCents(figures.investment_gain) !== 0 && (
+          <p className="mt-1 text-body-small text-on-surface-variant">
+            {interpolate(
+              gettext(
+                'Gli investimenti contano per quanto versato. Il mercato (%(gain)s) resta fuori dallo scarto.',
+              ),
+              { gain: signed(figures.investment_gain) },
+              true,
+            )}
+          </p>
+        )}
       </div>
       <ScartoHints tracker={tracker} figures={figures} />
     </div>

@@ -37,6 +37,7 @@ def test_dettaglio_tracker_altrui_e_404(api, user, foreign_tracker):
         ("settlement-list", None),
         ("recurringrule-list", None),
         ("budget-list", None),
+        ("accounttransfer-list", None),
     ],
 )
 def test_collezioni_annidate_di_altri_tracker_sono_negate(

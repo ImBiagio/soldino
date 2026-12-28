@@ -32,6 +32,7 @@ export const ACCOUNT_KIND_LABEL: Record<Account['kind'], string> = {
   card: gettext('Carta'),
   cash: gettext('Contanti'),
   wallet: gettext('Wallet'),
+  investment: gettext('Investimento'),
 }
 
 /** Minuscole: si leggono dentro una frase ("mensile · 01/11/2026"). */

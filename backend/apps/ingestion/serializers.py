@@ -44,11 +44,28 @@ class StatementLineSerializer(serializers.ModelSerializer):
 
     def get_own_transfer(self, obj) -> dict | None:
         """L'altra meta' del giroconto: su quale conto e in che giorno."""
+        if obj.account_transfer_id:
+            # Lo spostamento l'ha gia' segnato la persona: questa riga lo ripete.
+            transfer = obj.account_transfer
+            other = (
+                transfer.to_account
+                if obj.type == StatementLine.Type.EXPENSE
+                else transfer.from_account
+            )
+            return {
+                "account_name": other.name,
+                "date": transfer.date.isoformat(),
+                "recorded": True,
+            }
         pair = obj.transfer_pair if obj.transfer_pair_id else None
         if pair is None:
             return None
         account = pair.statement.account
-        return {"account_name": account.name if account else "", "date": pair.date.isoformat()}
+        return {
+            "account_name": account.name if account else "",
+            "date": pair.date.isoformat(),
+            "recorded": False,
+        }
 
     def validate_amount(self, value):
         return validate_positive_amount(value)

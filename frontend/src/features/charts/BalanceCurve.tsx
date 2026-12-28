@@ -38,7 +38,8 @@ interface Point {
  * quindi la curva non scende quando si paga una spesa condivisa per intero.
  * La linea tratteggiata e' la cassa (come la riconciliazione) e compare solo
  * dove se ne stacca. Il punto "oggi" e' il saldo reale dichiarato piu' gli
- * stessi crediti: dove si stacca dalla curva c'e' lo scarto.
+ * stessi crediti e il guadagno degli investimenti: dove si stacca dalla curva
+ * c'e' lo scarto o il mercato.
  */
 export function BalanceCurve({
   tracker,
@@ -86,6 +87,7 @@ export function BalanceCurve({
   const realToday =
     realFigures && todayPoint && today >= range.from && today <= range.to
       ? (toCents(realFigures.available_balance) +
+          toCents(realFigures.investment_gain) +
           toCents(todayPoint.balance) -
           toCents(todayPoint.cash)) /
         100

@@ -129,10 +129,26 @@ export interface Account {
   name: string
   owner: UUID
   owner_detail: User
-  kind: 'bank' | 'card' | 'cash' | 'wallet'
+  kind: 'bank' | 'card' | 'cash' | 'wallet' | 'investment'
+  /** Per un investimento e' il valore di mercato. */
   current_balance: Money
+  /** Solo investimenti: quanto ci si e' messo, al netto di quanto ripreso (ADR 0029). */
+  contributed: Money
   balance_updated_at: string | null
   include_in_totals: boolean
+}
+
+/** Soldi spostati fra due conti della stessa persona: non e' un movimento. */
+export interface AccountTransfer {
+  id: UUID
+  from_account: UUID
+  from_account_name: string
+  to_account: UUID
+  to_account_name: string
+  owner: UUID
+  amount: Money
+  date: string
+  note: string
 }
 
 export interface PendingItem {
@@ -311,6 +327,8 @@ export interface ReconciliationFigures {
   delta: Money
   /** Pagamenti ancora in attesa in banca, col segno: gia' tolti dal saldo, senza movimento. */
   bank_pending: Money
+  /** Valore meno versato degli investimenti: fuori dallo scarto (ADR 0029). */
+  investment_gain: Money
   /** Solo per persona: lo scarto all'ultima chiusura di fine mese. */
   last_closing?: { date: string; delta: Money } | null
 }
@@ -341,7 +359,7 @@ export interface StatementLine {
   /** La descrizione come l'ha mandata la banca, prima di ripulire il titolo. */
   bank_description?: string
   /** L'altra meta' di un giroconto fra due conti della stessa persona (ADR 0025). */
-  own_transfer?: { account_name: string; date: string } | null
+  own_transfer?: { account_name: string; date: string; recorded: boolean } | null
 }
 
 /** Scan di un estratto conto: righe in bozza finche' non si conferma (ADR 0008). */

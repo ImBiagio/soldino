@@ -12,6 +12,7 @@ from types import SimpleNamespace
 
 from django.conf import settings
 from django.db import transaction as db_transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext as _
@@ -19,6 +20,7 @@ from django.utils.translation import gettext as _
 from apps.core.money import quantize
 from apps.ingestion.models import StatementImport, StatementLine
 from apps.ingestion.services.scan import commit_statement, draft_line, history_categories
+from apps.ingestion.services.transfers import match_recorded_transfers
 from apps.ingestion.tasks import suggest_statement_categories
 from apps.trackers.models import Tracker
 
@@ -503,6 +505,8 @@ def apply_bank_balance(bank_account: BankAccount) -> None:
     account = bank_account.account
     if account is None or bank_account.bank_balance is None:
         return
+    if account.is_investment:
+        return  # la banca da' solo la liquidita', non il valore dei titoli (ADR 0029)
     account.current_balance = bank_account.bank_balance
     account.balance_updated_at = bank_account.bank_balance_at or timezone.now()
     account.save(update_fields=["current_balance", "balance_updated_at", "updated_at"])
@@ -588,7 +592,13 @@ def _auto_commit(
     """
     statement = _new_import(bank_account)
     _append(statement, rows, history)
-    doubtful = list(statement.lines.filter(duplicate_of__isnull=False))
+    match_recorded_transfers(statement)
+    # Un doppione o uno spostamento gia' segnato fra i propri conti: decide la persona.
+    doubtful = list(
+        statement.lines.filter(
+            Q(duplicate_of__isnull=False) | Q(account_transfer__isnull=False)
+        )
+    )
     draft = None
     if doubtful:
         draft = _open_draft_excluding(bank_account, statement)

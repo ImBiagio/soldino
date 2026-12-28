@@ -92,6 +92,7 @@ def duplicate_tracker(
                 owner_id=account.owner_id,
                 kind=account.kind,
                 current_balance=account.current_balance,
+                contributed=account.contributed,
                 balance_updated_at=account.balance_updated_at,
                 include_in_totals=account.include_in_totals,
             )

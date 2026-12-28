@@ -395,6 +395,35 @@ def test_registrazione_automatica_lascia_in_bozza_i_doppioni(
     assert draft.lines.get().duplicate_of is not None
 
 
+def test_registrazione_automatica_lascia_in_bozza_lo_spostamento_segnato(
+    api, user, tracker, linked, fake
+):
+    """Verso l'investimento: il saldo lo scrive la banca, la riga non e' una spesa."""
+    from apps.conftest import AccountFactory
+
+    fund = AccountFactory(tracker=tracker, owner=user, kind="investment")
+    linked.auto_commit = True
+    linked.save()
+    before = linked.account.current_balance
+    response = api(user).post(
+        reverse("accounttransfer-list", args=[tracker.pk]),
+        {"from_account": str(linked.account_id), "to_account": str(fund.pk), "amount": "200",
+         "date": "2026-10-11"},
+        format="json",
+    )
+    assert response.status_code == 201, response.data
+    linked.account.refresh_from_db()
+    fund.refresh_from_db()
+    assert linked.account.current_balance == before
+    assert fund.contributed == Decimal("200.00")
+
+    fake.transactions_data = [tx("r1", "200.00", day="2026-10-12")]
+    assert sync_service.sync_account(linked)["drafted"] == 1
+    assert not Transaction.objects.exists()
+    draft = StatementImport.objects.get(source="bank", status=StatementImport.Status.READY)
+    assert str(draft.lines.get().account_transfer_id) == response.data["id"]
+
+
 def test_righe_in_attesa_con_categoria_suggerita(
     user, tracker, linked, fake, make_expense, django_capture_on_commit_callbacks
 ):

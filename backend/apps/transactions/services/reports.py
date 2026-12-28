@@ -39,6 +39,9 @@ class Reconciliation:
     # Pagamenti ancora in attesa in banca: il saldo disponibile li ha gia' tolti,
     # i movimenti non ci sono ancora. Non cambiano lo scarto: ne spiegano una parte.
     bank_pending: Decimal = ZERO
+    # Valore di mercato meno versato, sugli investimenti nei totali (ADR 0029).
+    # Fuori dallo scarto: e' guadagno (o perdita), non un movimento mancante.
+    investment_gain: Decimal = ZERO
 
     @property
     def transactions_balance(self) -> Decimal:
@@ -68,6 +71,7 @@ class Reconciliation:
                     "accounts_balance",
                     "pending_total",
                     "bank_pending",
+                    "investment_gain",
                 )
             )
         )
@@ -87,6 +91,7 @@ class Reconciliation:
                 "available_balance",
                 "delta",
                 "bank_pending",
+                "investment_gain",
             )
         }
 
@@ -112,16 +117,20 @@ def reconcile_person(membership) -> Reconciliation:
     received = sum_amount(settlements.filter(to_user_id=user_id), "amount")
     sent = sum_amount(settlements.filter(from_user_id=user_id), "amount")
 
+    accounts = Account.objects.filter(
+        tracker_id=tracker_id, owner_id=user_id, include_in_totals=True
+    )
+    investments = accounts.filter(kind=Account.Kind.INVESTMENT)
+    contributed = sum_amount(investments, "contributed")
+
     return Reconciliation(
         opening_balance=quantize(membership.opening_balance),
         income=sum_amount(txs.filter(type=Transaction.Type.INCOME), "amount"),
         expense=sum_amount(txs.filter(type=Transaction.Type.EXPENSE), "amount"),
         settlements_net=quantize(received - sent),
-        accounts_balance=sum_amount(
-            Account.objects.filter(
-                tracker_id=tracker_id, owner_id=user_id, include_in_totals=True
-            ),
-            "current_balance",
+        accounts_balance=quantize(
+            sum_amount(accounts.exclude(kind=Account.Kind.INVESTMENT), "current_balance")
+            + contributed
         ),
         pending_total=sum_amount(
             PendingItem.objects.filter(
@@ -130,6 +139,7 @@ def reconcile_person(membership) -> Reconciliation:
             "amount",
         ),
         bank_pending=_bank_pending(tracker_id, user_id),
+        investment_gain=quantize(sum_amount(investments, "current_balance") - contributed),
     )
 
 
@@ -146,7 +156,7 @@ def _bank_pending(tracker_id, user_id) -> Decimal:
             connection__status=BankConnection.Status.ACTIVE,
             sync_balance=True,
             balance_available=True,
-        ),
+        ).exclude(account__kind=Account.Kind.INVESTMENT),
         "pending_amount",
     )
 
