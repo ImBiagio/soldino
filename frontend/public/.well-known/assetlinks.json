@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "it.inoo.soldino",
+      "sha256_cert_fingerprints": ["CB:5E:4B:A2:75:1C:4F:B8:E8:91:A5:16:CA:79:00:97:40:FE:B3:69:C5:27:51:1D:B3:15:2E:90:A8:7B:8E:9C"]
+    }
+  }
+]

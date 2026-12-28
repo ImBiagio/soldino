@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Soldino\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 21:07+0100\n"
+"POT-Creation-Date: 2026-12-28 08:47+0100\n"
 "PO-Revision-Date: 2026-10-16 10:30+0200\n"
 "Last-Translator: Soldino\n"
 "Language-Team: English\n"
@@ -274,6 +274,83 @@ msgstr "AI keys and limits"
 msgid "Vale per l'app e per le mail che ti mandiamo."
 msgstr "Applies to the app and to the emails we send you."
 
+msgid "Notifiche sul telefono"
+msgstr "Phone notifications"
+
+msgid "Mail"
+msgstr "Email"
+
+msgid "Letture della banca solo se c’è qualcosa di nuovo"
+msgstr "Bank readings only when there is something new"
+
+msgid "Avvisi"
+msgstr "Alerts"
+
+msgid ""
+"Un riepilogo dopo ogni lettura programmata dei conti in banca. I saldi "
+"stanno solo nella mail. Ogni quanto leggere i conti si sceglie nel Setup del "
+"tracker."
+msgstr "A summary after every scheduled reading of your bank accounts. Balances are only in the email. How often to read the accounts is set in the tracker Setup."
+
+msgid "Non sono riuscito a cambiare le notifiche: riprova."
+msgstr "The notifications could not be changed: try again."
+
+msgid ""
+"Su iPhone aggiungi prima l'app alla schermata Home (Condividi → Aggiungi "
+"alla schermata Home), poi aprila da lì."
+msgstr "On iPhone, first add the app to the Home Screen (Share → Add to Home Screen), then open it from there."
+
+msgid "Questo browser non riceve notifiche."
+msgstr "This browser cannot receive notifications."
+
+msgid ""
+"Le notifiche sono bloccate: riattivale dalle impostazioni del browser per "
+"questo sito."
+msgstr "Notifications are blocked: turn them back on in the browser settings for this site."
+
+msgid "Notifiche su questo dispositivo"
+msgstr "Notifications on this device"
+
+msgid "App Android e widget"
+msgstr "Android app and widget"
+
+msgid ""
+"I budget sulla schermata del telefono, coi tasti per segnare una spesa al "
+"volo. Si installa l’app, si collega con un codice e si aggiunge il widget "
+"“Budget”."
+msgstr "Your budgets on the phone's home screen, with buttons to note a quick spend. Install the app, connect it with a code and add the “Budgets” widget."
+
+msgid "Scarica l’app"
+msgstr "Download the app"
+
+msgid "Collega un telefono"
+msgstr "Connect a phone"
+
+msgid ""
+"Vale 10 minuti e una volta sola. Si scrive nell’app, in “Collega il widget”."
+msgstr "Valid for 10 minutes, once only. Type it in the app, under “Connect the widget”."
+
+msgid "Collega questo telefono"
+msgstr "Connect this phone"
+
+msgid "usato il %(date)s"
+msgstr "used on %(date)s"
+
+msgid "mai usato"
+msgstr "never used"
+
+msgid "Scollega %(name)s"
+msgstr "Disconnect %(name)s"
+
+msgid "Scollegare %(name)s?"
+msgstr "Disconnect %(name)s?"
+
+msgid "Il widget su quel telefono smette di funzionare."
+msgstr "The widget on that phone stops working."
+
+msgid "Scollega"
+msgstr "Disconnect"
+
 msgid "Conti"
 msgstr "Accounts"
 
@@ -311,6 +388,9 @@ msgstr "Balance of %(name)s"
 msgid "%(name)s nei totali"
 msgstr "%(name)s in totals"
 
+msgid "Modifica %(title)s"
+msgstr "Edit %(title)s"
+
 msgid "Elimina %(name)s"
 msgstr "Delete %(name)s"
 
@@ -322,6 +402,9 @@ msgstr "Delete"
 
 msgid "Conto di %(name)s"
 msgstr "%(name)s's account"
+
+msgid "Sposta soldi"
+msgstr "Move money"
 
 msgid "Saldo iniziale"
 msgstr "Opening balance"
@@ -373,6 +456,11 @@ msgid "= Reale"
 msgstr "= Actual"
 
 msgid ""
+"Gli investimenti contano per quanto versato. Il mercato (%(gain)s) resta "
+"fuori dallo scarto."
+msgstr "Investments count for what was paid in. The market (%(gain)s) stays out of the gap."
+
+msgid ""
 "In attesa in banca: %(amount)s. Il saldo li ha già contati, i movimenti "
 "arrivano quando la banca li contabilizza."
 msgstr ""
@@ -384,6 +472,9 @@ msgid ""
 msgstr ""
 "At the %(date)s closing: %(delta)s. Whatever changed came up after that."
 
+msgid "versato %(amount)s"
+msgstr "paid in %(amount)s"
+
 msgid "Nuovo conto di %(name)s"
 msgstr "New account for %(name)s"
 
@@ -393,11 +484,22 @@ msgstr "Name"
 msgid "Tipo"
 msgstr "Type"
 
+msgid "Valore attuale"
+msgstr "Current value"
+
 msgid "Saldo attuale"
 msgstr "Current balance"
 
 msgid "Lo sovrascrive la prima lettura della banca."
 msgstr "Overwritten by the first bank reading."
+
+msgid "Versato finora"
+msgstr "Paid in so far"
+
+msgid ""
+"Quanto ci hai messo in tutto. Nella riconciliazione conta questo, così il "
+"mercato non crea scarto. Vuoto = come il valore attuale."
+msgstr "How much you have put in overall. This is what the reconciliation uses, so the market creates no gap. Empty = same as the current value."
 
 msgid "Conta nei totali e nella riconciliazione"
 msgstr "Counts in totals and reconciliation"
@@ -414,6 +516,35 @@ msgstr ""
 
 msgid "I soldi attesi o già promessi vanno in In attesa."
 msgstr "Money expected or already promised goes in Pending."
+
+msgid ""
+"Segna qui i soldi che hai spostato davvero fra due tuoi conti. Non è una "
+"spesa: budget e statistiche non cambiano."
+msgstr "Record here the money you actually moved between two of your accounts. It is not an expense: budgets and statistics do not change."
+
+msgid "Dal conto"
+msgstr "From account"
+
+msgid "Al conto"
+msgstr "To account"
+
+msgid "Data"
+msgstr "Date"
+
+msgid "Nota"
+msgstr "Note"
+
+msgid "Spostamenti fra conti"
+msgstr "Transfers between accounts"
+
+msgid "Annulla lo spostamento"
+msgstr "Undo the transfer"
+
+msgid "Annullare lo spostamento?"
+msgstr "Undo the transfer?"
+
+msgid "I saldi che aveva cambiato tornano come prima."
+msgstr "The balances it had changed go back to what they were."
 
 msgid "Il conto della casa, a colpo d'occhio."
 msgstr "The household books, at a glance."
@@ -552,9 +683,6 @@ msgstr "Disconnect %(bank)s?"
 
 msgid "I movimenti già registrati restano, la sincronizzazione si ferma."
 msgstr "Transactions already recorded stay, syncing stops."
-
-msgid "Scollega"
-msgstr "Disconnect"
 
 msgid ""
 "Banca collegata. Ora abbina ogni conto a un conto di Soldino: scegli da "
@@ -883,6 +1011,119 @@ msgstr "Verifying…"
 msgid "Verifica e salva"
 msgstr "Verify and save"
 
+msgid "Budget"
+msgstr "Budget"
+
+msgid ""
+"Un limite al mese per categoria. Scala con i movimenti registrati e con le "
+"spese al volo, che non diventano movimenti: quando arriva quello vero, "
+"prende il loro posto."
+msgstr "A monthly limit per category. It goes down with recorded transactions and with quick spends, which do not become transactions: when the real one arrives, it takes their place."
+
+msgid "Mese prima"
+msgstr "Previous month"
+
+msgid "Mese dopo"
+msgstr "Next month"
+
+msgid "Nessun budget"
+msgstr "No budgets"
+
+msgid ""
+"Scegli una categoria e quanto vuoi spenderci al mese: ti avviso all’80% e "
+"quando lo finisci."
+msgstr "Pick a category and how much you want to spend on it each month: you get an alert at 80% and when it is used up."
+
+msgid "Solo la quota di %(name)s"
+msgstr "Only %(name)s's share"
+
+msgid "Tutto il tracker"
+msgstr "Whole tracker"
+
+msgid "Modifica"
+msgstr "Edit"
+
+msgid "rimasti"
+msgstr "left"
+
+msgid "oltre il limite"
+msgstr "over the limit"
+
+msgid "%(spent)s su %(limit)s"
+msgstr "%(spent)s of %(limit)s"
+
+#, javascript-format
+msgid "+%s ancora in Da rivedere: scalano quando li registri."
+msgstr "+%s still to review: they count once you record them."
+
+msgid "Altro importo"
+msgstr "Other amount"
+
+msgid "Segna al volo"
+msgstr "Note a quick spend"
+
+#, javascript-format
+msgid "%s spesa al volo"
+msgid_plural "%s spese al volo"
+msgstr[0] "%s quick spend"
+msgstr[1] "%s quick spends"
+
+msgid "sostituita dal movimento vero"
+msgstr "replaced by the real transaction"
+
+msgid "Annulla la spesa al volo"
+msgstr "Undo the quick spend"
+
+msgid "Modifica budget"
+msgstr "Edit budget"
+
+msgid "Nuovo budget"
+msgstr "New budget"
+
+msgid "Scegli una categoria."
+msgstr "Pick a category."
+
+msgid "Da uno a quattro tasti rapidi."
+msgstr "One to four quick buttons."
+
+msgid "Categoria"
+msgstr "Category"
+
+msgid "Scegli"
+msgstr "Choose"
+
+msgid "Limite al mese"
+msgstr "Monthly limit"
+
+msgid "Di chi"
+msgstr "Whose"
+
+msgid "Per una persona conta solo la sua quota delle spese divise."
+msgstr "For one person, only their share of split expenses counts."
+
+msgid "Tasti rapidi"
+msgstr "Quick buttons"
+
+msgid "Fino a quattro importi interi, per la pagina e per il widget."
+msgstr "Up to four whole amounts, for this page and for the widget."
+
+msgid "Eliminare il budget %(name)s?"
+msgstr "Delete the %(name)s budget?"
+
+msgid "Budget del mese"
+msgstr "This month's budgets"
+
+msgid "Vedi tutti"
+msgstr "See all"
+
+#, javascript-format
+msgid "restano %s"
+msgstr "%s left"
+
+#, javascript-format
+msgid "oltre di %s"
+msgstr "%s over"
+
 msgid "Andamento del patrimonio di %(name)s"
 msgstr "%(name)s's net worth over time"
 
@@ -979,9 +1220,6 @@ msgstr "Person"
 
 msgid "Tutte le persone"
 msgstr "Everyone"
-
-msgid "Categoria"
-msgstr "Category"
 
 msgid "Tutte le categorie"
 msgstr "All categories"
@@ -1206,9 +1444,6 @@ msgid ""
 "categoria."
 msgstr "A settlement clears the debt and doesn't appear in any category stats."
 
-msgid "Data"
-msgstr "Date"
-
 msgid "Registra il pareggio"
 msgstr "Record the settlement"
 
@@ -1384,9 +1619,6 @@ msgstr ""
 "Refunds, incoming payments, future commitments: what you know will come in "
 "or is already promised."
 
-msgid "Modifica %(title)s"
-msgstr "Edit %(title)s"
-
 msgid "attesa %(date)s"
 msgstr "expected %(date)s"
 
@@ -1395,9 +1627,6 @@ msgstr "committed %(date)s"
 
 msgid "Converti"
 msgstr "Convert"
-
-msgid "Modifica"
-msgstr "Edit"
 
 msgid "Eliminare “%(title)s”?"
 msgstr "Delete “%(title)s”?"
@@ -1414,14 +1643,8 @@ msgstr "Description"
 msgid "Negativo per un impegno, es. −700 per un regalo."
 msgstr "Negative for a commitment, e.g. −700 for a gift."
 
-msgid "Di chi"
-msgstr "Whose"
-
 msgid "Data attesa"
 msgstr "Expected date"
-
-msgid "Nota"
-msgstr "Note"
 
 msgid "Converti “%(title)s”"
 msgstr "Convert “%(title)s”"
@@ -1656,12 +1879,18 @@ msgstr "Default split"
 msgid "Divisa"
 msgstr "Split"
 
+msgid "Lo hai già segnato come spostamento: qui è lo stesso movimento"
+msgstr "You already recorded it as a transfer: this is the same movement"
+
 msgid ""
 "Stesso importo, tipo opposto e pochi giorni di distanza su un altro tuo "
 "conto: non è né una spesa né un'entrata"
 msgstr ""
 "Same amount, opposite type and a few days apart on another account of yours: "
 "it is neither an expense nor an income"
+
+msgid "Spostamento con %(account)s già segnato"
+msgstr "Transfer with %(account)s already recorded"
 
 msgid "Giroconto con %(account)s?"
 msgstr "Own transfer with %(account)s?"
@@ -2027,6 +2256,11 @@ msgid ""
 msgstr ""
 "Transactions land in To review, or are recorded automatically on accounts "
 "with \"Record automatically\". From Bank you can always tap \"Sync now\"."
+
+msgid ""
+"Dopo ogni lettura arriva un riepilogo: notifica e mail si scelgono in "
+"Account."
+msgstr "A summary arrives after every reading: choose notification and email in Account."
 
 msgid "Duplica, archivia, elimina"
 msgstr "Duplicate, archive, delete"
@@ -2515,6 +2749,9 @@ msgstr "Cash"
 
 msgid "Wallet"
 msgstr "Wallet"
+
+msgid "Investimento"
+msgstr "Investment"
 
 msgid "settimanale"
 msgstr "weekly"

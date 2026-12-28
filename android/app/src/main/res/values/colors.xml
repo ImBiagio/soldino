@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="surface">#F7FBF2</color>
+    <color name="track">#C3C8BC</color>
+    <color name="chip">#D5E8D0</color>
+    <color name="on_chip">#111F0F</color>
+    <color name="text">#191D17</color>
+    <color name="muted">#43483F</color>
+    <color name="primary">#1B6C2F</color>
+    <color name="warning">#7D5700</color>
+    <color name="error">#BA1A1A</color>
+    <color name="icon_background">#1C6330</color>
+    <bool name="light">true</bool>
+</resources>

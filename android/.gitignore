@@ -1,0 +1,5 @@
+.gradle/
+build/
+local.properties
+# Firma: NON pubblicare. La copia sta nel vault; senza, l'app non si aggiorna piu'.
+keystore/

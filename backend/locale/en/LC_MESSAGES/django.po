@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Soldino\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 12:35+0100\n"
+"POT-Creation-Date: 2026-12-28 08:47+0100\n"
 "PO-Revision-Date: 2026-10-16 10:30+0200\n"
 "Last-Translator: Soldino\n"
 "Language-Team: English\n"
@@ -13,31 +13,43 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: apps/accounts/serializers.py:48
+#: apps/accounts/serializers.py:52
 msgid "Questa persona ha gia' un conto con questo nome."
 msgstr "This person already has an account with this name."
 
-#: apps/accounts/serializers.py:114 apps/recurring/serializers.py:51
+#: apps/accounts/serializers.py:112
+msgid "Lo spostamento si segna quando e' avvenuto."
+msgstr "Record the transfer once it has happened."
+
+#: apps/accounts/serializers.py:120 apps/banking/serializers.py:102
+#: apps/ingestion/serializers.py:198 apps/transactions/models.py:124
+msgid "Il conto appartiene a un altro tracker."
+msgstr "The account belongs to another tracker."
+
+#: apps/accounts/serializers.py:123
+msgid "Scegli due conti diversi."
+msgstr "Pick two different accounts."
+
+#: apps/accounts/serializers.py:126
+msgid "Fra due persone e' un pareggio, non uno spostamento."
+msgstr "Between two people it is a settlement, not a transfer."
+
+#: apps/accounts/serializers.py:169 apps/recurring/serializers.py:51
 #: apps/transactions/serializers.py:114
 msgid "Chi paga deve essere un membro attivo del tracker."
 msgstr "Whoever pays must be an active member of the tracker."
 
-#: apps/accounts/views.py:45
+#: apps/accounts/views.py:77
 msgid "Si modificano solo le voci ancora aperte."
 msgstr "Only open items can be edited."
 
-#: apps/accounts/views.py:58
+#: apps/accounts/views.py:90
 msgid "Questo elemento e' gia' stato chiuso."
 msgstr "This item has already been closed."
 
 #: apps/banking/serializers.py:29
 msgid "Il file e' troppo grande per essere una chiave."
 msgstr "The file is too large to be a key."
-
-#: apps/banking/serializers.py:102 apps/ingestion/serializers.py:181
-#: apps/transactions/models.py:124
-msgid "Il conto appartiene a un altro tracker."
-msgstr "The account belongs to another tracker."
 
 #: apps/banking/serializers.py:105
 msgid "Puoi abbinare solo un conto intestato a te."
@@ -66,6 +78,83 @@ msgid ""
 msgstr ""
 "The saved key can no longer be decrypted (BANKING_ENCRYPTION_KEY has "
 "changed): upload the .pem file again."
+
+#: apps/banking/services/digest.py:60
+#, python-format
+msgid "%(n)s movimento registrato"
+msgid_plural "%(n)s movimenti registrati"
+msgstr[0] "%(n)s transaction recorded"
+msgstr[1] "%(n)s transactions recorded"
+
+#: apps/banking/services/digest.py:64
+#, python-format
+msgid "%(n)s da rivedere"
+msgid_plural "%(n)s da rivedere"
+msgstr[0] "%(n)s to review"
+msgstr[1] "%(n)s to review"
+
+#: apps/banking/services/digest.py:65
+msgid "nessun movimento nuovo"
+msgstr "no new transactions"
+
+#: apps/banking/services/digest.py:71
+#, python-format
+msgid "Lettura non riuscita: %(error)s"
+msgstr "Reading failed: %(error)s"
+
+#: apps/banking/services/digest.py:81
+msgid "Il consenso scade oggi: rinnovalo dalla sezione Banca."
+msgstr "The consent expires today: renew it from the Bank section."
+
+#: apps/banking/services/digest.py:83
+#, python-format
+msgid "Il consenso scade fra %(n)s giorno: rinnovalo dalla sezione Banca."
+msgid_plural ""
+"Il consenso scade fra %(n)s giorni: rinnovalo dalla sezione Banca."
+msgstr[0] "The consent expires in %(n)s day: renew it from the Bank section."
+msgstr[1] "The consent expires in %(n)s days: renew it from the Bank section."
+
+#: apps/banking/services/digest.py:111
+msgid "Consenso della banca in scadenza"
+msgstr "Bank consent about to expire"
+
+#: apps/banking/services/digest.py:114
+msgid "Conti non letti"
+msgstr "Accounts not read"
+
+#: apps/banking/services/digest.py:115
+msgid "La lettura dei conti non e' riuscita: guarda la sezione Banca."
+msgstr "The accounts could not be read: check the Bank section."
+
+#: apps/banking/services/digest.py:117
+#, python-format
+msgid "%(n)s conto letto"
+msgid_plural "%(n)s conti letti"
+msgstr[0] "%(n)s account read"
+msgstr[1] "%(n)s accounts read"
+
+#: apps/banking/services/digest.py:123
+#, python-format
+msgid "%(n)s conto non letto."
+msgid_plural "%(n)s conti non letti."
+msgstr[0] "%(n)s account not read."
+msgstr[1] "%(n)s accounts not read."
+
+#: apps/banking/services/digest.py:126
+msgid "Rivedi i movimenti"
+msgstr "Review the transactions"
+
+#: apps/banking/services/digest.py:128
+msgid "Apri la sezione Banca"
+msgstr "Open the Bank section"
+
+#: apps/banking/services/digest.py:130
+msgid "Apri Soldino"
+msgstr "Open Soldino"
+
+#: apps/banking/services/digest.py:139 apps/budgets/services/alerts.py:56
+msgid "Scegli quali avvisi ricevere dal tuo Account su Soldino."
+msgstr "Choose which alerts you get from your Account in Soldino."
 
 #: apps/banking/services/enablebanking.py:43
 msgid ""
@@ -101,11 +190,11 @@ msgstr "Enable Banking responded with an error (%(code)s): %(detail)s"
 msgid "Enable Banking non risponde: %(error)s"
 msgstr "Enable Banking isn't responding: %(error)s"
 
-#: apps/banking/services/sync.py:55
+#: apps/banking/services/sync.py:57
 msgid "Prima configura la tua applicazione Enable Banking."
 msgstr "Set up your Enable Banking application first."
 
-#: apps/banking/services/sync.py:70
+#: apps/banking/services/sync.py:72
 #, python-format
 msgid ""
 "L'applicazione non ha %(url)s tra gli URL di ritorno (Redirect URLs): "
@@ -114,31 +203,98 @@ msgstr ""
 "The application doesn't have %(url)s among its return URLs (Redirect URLs): "
 "add it in the Enable Banking dashboard and try again."
 
-#: apps/banking/services/sync.py:141
+#: apps/banking/services/sync.py:143
 msgid "Collegamento non trovato: riparti dalla sezione Banca."
 msgstr "Connection not found: start again from the Bank section."
 
-#: apps/banking/services/sync.py:463
+#: apps/banking/services/sync.py:465
 msgid "non abbinato"
 msgstr "not linked"
 
-#: apps/banking/services/sync.py:467
+#: apps/banking/services/sync.py:469
 msgid "Il consenso della banca e' scaduto: rinnova il collegamento."
 msgstr "The bank consent has expired: renew the connection."
 
-#: apps/banking/services/sync.py:473
+#: apps/banking/services/sync.py:475
 msgid "consenso scaduto"
 msgstr "consent expired"
+
+#: apps/banking/tasks.py:30
+msgid "errore imprevisto"
+msgstr "unexpected error"
 
 #: apps/banking/views.py:227
 msgid "Abbina prima il conto a un conto di Soldino."
 msgstr "Link the account to a Soldino account first."
 
-#: apps/core/methods.py:91 apps/transactions/models.py:120
+#: apps/budgets/serializers.py:55 apps/transactions/models.py:122
+msgid "La categoria appartiene a un altro tracker."
+msgstr "The category belongs to another tracker."
+
+#: apps/budgets/serializers.py:57
+msgid "Un budget vale solo per una categoria di spesa."
+msgstr "A budget only works on an expense category."
+
+#: apps/budgets/serializers.py:73
+msgid "C'e' gia' un budget per questa categoria."
+msgstr "There is already a budget for this category."
+
+#: apps/budgets/serializers.py:95
+msgid "La spesa e' troppo vecchia."
+msgstr "The spend is too old."
+
+#: apps/budgets/services/alerts.py:46
+#, python-format
+msgid "Budget %(name)s finito"
+msgstr "%(name)s budget used up"
+
+#: apps/budgets/services/alerts.py:48
+#, python-format
+msgid "Budget %(name)s al %(percent)s%%"
+msgstr "%(name)s budget at %(percent)s%%"
+
+#: apps/budgets/services/alerts.py:52
+#, python-format
+msgid "Spesi %(spent)s su %(limit)s a %(month)s."
+msgstr "Spent %(spent)s of %(limit)s in %(month)s."
+
+#: apps/budgets/services/alerts.py:55
+msgid "Apri i budget"
+msgstr "Open the budgets"
+
+#: apps/budgets/views.py:31
+msgid "Mese non valido."
+msgstr "Invalid month."
+
+#: apps/budgets/views.py:37
+msgid "E' il budget di un'altra persona."
+msgstr "This budget belongs to someone else."
+
+#: apps/budgets/views.py:52
+msgid "Identificativo gia' usato."
+msgstr "Identifier already used."
+
+#: apps/budgets/views.py:105
+msgid "Spesa al volo non trovata."
+msgstr "Quick spend not found."
+
+#: apps/budgets/widget.py:61
+msgid "Widget scollegato."
+msgstr "Widget disconnected."
+
+#: apps/budgets/widget.py:124
+msgid "Codice non valido o scaduto."
+msgstr "Invalid or expired code."
+
+#: apps/budgets/widget.py:205
+msgid "Budget non trovato."
+msgstr "Budget not found."
+
+#: apps/core/methods.py:94 apps/transactions/models.py:120
 msgid "L'importo deve essere positivo."
 msgstr "The amount must be positive."
 
-#: apps/core/methods.py:97
+#: apps/core/methods.py:100
 msgid "La data iniziale e' dopo quella finale."
 msgstr "The start date is after the end date."
 
@@ -154,35 +310,35 @@ msgstr "Only the tracker owner can do this."
 msgid "Tracker non accessibile."
 msgstr "Tracker not accessible."
 
-#: apps/ingestion/serializers.py:61
+#: apps/ingestion/serializers.py:78
 msgid "Categoria di un altro tracker."
 msgstr "Category from another tracker."
 
-#: apps/ingestion/serializers.py:64
+#: apps/ingestion/serializers.py:81
 msgid "La categoria e' di tipo diverso dal movimento."
 msgstr "The category's type doesn't match the transaction."
 
-#: apps/ingestion/serializers.py:68
+#: apps/ingestion/serializers.py:85
 msgid "Deve essere un membro del tracker."
 msgstr "Must be a member of the tracker."
 
-#: apps/ingestion/serializers.py:74
+#: apps/ingestion/serializers.py:91
 msgid "Il pareggio va a un altro membro del tracker."
 msgstr "The settlement goes to another member of the tracker."
 
-#: apps/ingestion/serializers.py:78
+#: apps/ingestion/serializers.py:95
 msgid "Chi da' e chi riceve devono essere diversi."
 msgstr "The payer and the recipient must be different."
 
-#: apps/ingestion/serializers.py:163
+#: apps/ingestion/serializers.py:180
 msgid "Il file e' troppo grande (max 15 MB)."
 msgstr "The file is too large (max 15 MB)."
 
-#: apps/ingestion/serializers.py:170
+#: apps/ingestion/serializers.py:187
 msgid "Serve una foto (JPEG, PNG, WebP o HEIC)."
 msgstr "A photo is required (JPEG, PNG, WebP or HEIC)."
 
-#: apps/ingestion/serializers.py:175
+#: apps/ingestion/serializers.py:192
 msgid "Serve un file PDF."
 msgstr "A PDF file is required."
 
@@ -442,10 +598,6 @@ msgid ""
 msgstr ""
 "The sum of the shares (%(total)s) doesn't match the amount (%(amount)s)."
 
-#: apps/transactions/models.py:122
-msgid "La categoria appartiene a un altro tracker."
-msgstr "The category belongs to another tracker."
-
 #: apps/transactions/models.py:127
 msgid "Categoria di tipo diverso dalla transazione."
 msgstr "Category type doesn't match the transaction."
@@ -474,8 +626,8 @@ msgstr "Both transactions must be paid or received by the same person."
 msgid "Il risultato deve restare sopra zero: scegli un movimento piu' piccolo."
 msgstr "The result must stay above zero: pick a smaller transaction."
 
-#: apps/transactions/services/reports.py:232
-#: apps/transactions/services/reports.py:495
+#: apps/transactions/services/reports.py:242
+#: apps/transactions/services/reports.py:505
 msgid "Senza categoria"
 msgstr "Uncategorised"
 
@@ -516,35 +668,43 @@ msgstr ""
 msgid "Movimento non trovato."
 msgstr "Transaction not found."
 
-#: apps/users/serializers.py:36
+#: apps/users/serializers.py:46
 msgid "Deve essere una lista di sezioni."
 msgstr "Must be a list of sections."
 
-#: apps/users/serializers.py:38
+#: apps/users/serializers.py:48
 msgid "Sezione non valida."
 msgstr "Invalid section."
 
-#: apps/users/serializers.py:40
+#: apps/users/serializers.py:50
 msgid "Sezione ripetuta."
 msgstr "Duplicate section."
 
-#: apps/users/views.py:92
+#: apps/users/serializers.py:77
+msgid "Indirizzo non valido."
+msgstr "Invalid address."
+
+#: apps/users/views.py:100
 msgid "Sessione assente."
 msgstr "No session."
 
-#: apps/users/views.py:96
+#: apps/users/views.py:104
 msgid "Sessione scaduta."
 msgstr "Session expired."
 
-#: apps/users/views.py:103
+#: apps/users/views.py:111
 msgid "Accesso non piu' valido."
 msgstr "Access no longer valid."
+
+#: apps/users/views.py:183
+msgid "Il browser non ha dato le chiavi per le notifiche."
+msgstr "The browser did not provide the notification keys."
 
 #: templates/emails/base.html:25 templates/emails/base.txt:1
 #, python-format
 msgid "Ciao %(name)s,"
 msgstr "Hi %(name)s,"
 
-#: templates/emails/base.html:37
+#: templates/emails/base.html:48
 msgid "Se il bottone non funziona, copia questo link nel browser:"
 msgstr "If the button doesn't work, copy this link into your browser:"

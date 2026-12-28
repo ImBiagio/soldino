@@ -54,7 +54,7 @@ def test_budget_e_spesa_al_volo_dal_telefono(phone, budget):
     assert spend(phone, budget).status_code == 200  # rimandata dalla coda
     [row] = phone.get(reverse("widget-budgets")).data["budgets"]
     assert (row["name"], row["limit"], row["spent"]) == ("Spesa", "100.00", "10.00")
-    assert row["can_spend"] is True
+    assert (row["can_spend"], row["personal"]) == (True, False)
     url = reverse("widget-spend", args=[UID])
     assert phone.delete(url).status_code == 204
     assert phone.delete(url).status_code == 204

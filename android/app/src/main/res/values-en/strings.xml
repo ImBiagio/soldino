@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Budgets</string>
+    <string name="widget_description">What is left of each budget, with buttons to note a quick spend.</string>
+    <string name="title">Budgets</string>
+    <string name="link_prompt">Tap to connect the widget to Soldino</string>
+    <string name="empty">No budgets. Create one in Soldino.</string>
+    <string name="loading">Updating…</string>
+    <string name="left">%1$s left</string>
+    <string name="over">%1$s over</string>
+    <string name="personal">%1$s (just you)</string>
+    <string name="more">+%1$d in the app</string>
+    <string name="undo">Undo</string>
+    <string name="last">+%1$s %2$s</string>
+    <string name="waiting">waiting for network</string>
+    <string name="refresh">Refresh</string>
+    <string name="other">Other</string>
+    <string name="other_amount">Other amount</string>
+    <string name="link_title">Connect the widget</string>
+    <string name="link_help">In Soldino open Account, “Android app and widget”, tap “Connect a phone” and type the code here.</string>
+    <string name="link_code">Code</string>
+    <string name="link_button">Connect</string>
+    <string name="link_working">Connecting…</string>
+    <string name="link_done">Connected. Now put the “Budgets” widget on your home screen.</string>
+    <string name="link_add">Add the widget</string>
+    <string name="link_bad">Invalid or expired code.</string>
+    <string name="link_offline">Cannot reach Soldino. Try again.</string>
+    <string name="save">Note it</string>
+    <string name="cancel">Cancel</string>
+</resources>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Soldino</string>
+    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://sold.inoo.it\"}}]</string>
+    <string name="widget_name">Budget</string>
+    <string name="widget_description">Quanto resta di ogni budget, coi tasti per segnare una spesa al volo.</string>
+    <string name="title">Budget</string>
+    <string name="link_prompt">Tocca per collegare il widget a Soldino</string>
+    <string name="empty">Nessun budget. Creane uno in Soldino.</string>
+    <string name="loading">Aggiorno…</string>
+    <string name="left">restano %1$s</string>
+    <string name="over">oltre di %1$s</string>
+    <string name="personal">%1$s (solo tu)</string>
+    <string name="more">+%1$d nell\'app</string>
+    <string name="undo">Annulla</string>
+    <string name="last">+%1$s %2$s</string>
+    <string name="waiting">in attesa di rete</string>
+    <string name="refresh">Aggiorna</string>
+    <string name="other">Altro</string>
+    <string name="other_amount">Altro importo</string>
+    <string name="link_title">Collega il widget</string>
+    <string name="link_help">In Soldino apri Account, “App Android e widget”, tocca “Collega un telefono” e scrivi qui il codice.</string>
+    <string name="link_code">Codice</string>
+    <string name="link_button">Collega</string>
+    <string name="link_working">Collego…</string>
+    <string name="link_done">Collegato. Ora metti il widget “Budget” sulla schermata.</string>
+    <string name="link_add">Aggiungi il widget</string>
+    <string name="link_bad">Codice non valido o scaduto.</string>
+    <string name="link_offline">Non riesco a raggiungere Soldino. Riprova.</string>
+    <string name="save">Segna</string>
+    <string name="cancel">Annulla</string>
+</resources>

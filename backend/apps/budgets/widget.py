@@ -168,6 +168,9 @@ class WidgetBudgetsView(WidgetView):
                             "tracker": str(tracker.pk),
                             "tracker_name": tracker.name,
                             "name": budget.category.localized_name(),
+                            # Conta solo la quota di chi guarda: due budget della
+                            # stessa categoria si devono distinguere.
+                            "personal": budget.user_id is not None,
                             "color": budget.category.color,
                             "currency": tracker.currency,
                             "limit": money_str(budget.amount),
