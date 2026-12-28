@@ -37,6 +37,7 @@ import type {
   TransactionPayload,
   User,
   UUID,
+  WidgetDevice,
 } from '../lib/types'
 
 const trackerBase = (trackerId: UUID) => `/api/trackers/${trackerId}`
@@ -275,6 +276,31 @@ export function useUndoQuickSpend(trackerId: UUID) {
     mutationFn: ({ budget, spend }: { budget: UUID; spend: UUID }) =>
       api.delete<void>(`${trackerBase(trackerId)}/budgets/${budget}/spends/${spend}`),
     onSuccess: invalidate,
+  })
+}
+
+// --- Widget Android (ADR 0030) ---
+
+export function useWidgetDevices() {
+  return useQuery({
+    queryKey: ['widget-devices'],
+    queryFn: () => api.get<WidgetDevice[]>('/api/widget/devices'),
+    // Il telefono si collega da fuori: tornando qui deve comparire.
+    refetchOnWindowFocus: 'always',
+  })
+}
+
+export function useWidgetCode() {
+  return useMutation({
+    mutationFn: () => api.post<{ code: string; expires_in: number }>('/api/widget/devices'),
+  })
+}
+
+export function useDeleteWidgetDevice() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (id: UUID) => api.delete<void>(`/api/widget/devices/${id}`),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['widget-devices'] }),
   })
 }
 

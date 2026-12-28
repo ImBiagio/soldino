@@ -195,6 +195,14 @@ export interface BudgetStatus {
   spends: QuickSpend[]
 }
 
+/** Un telefono col widget dei budget collegato. */
+export interface WidgetDevice {
+  id: UUID
+  name: string
+  created_at: string
+  last_used_at: string | null
+}
+
 export interface BudgetMonth {
   month: string
   budgets: BudgetStatus[]
