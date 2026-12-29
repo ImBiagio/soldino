@@ -63,6 +63,8 @@ export function BankPage() {
         </>
       )}
 
+      {tracker.others_visibility === 'all' && <OthersConnections tracker={tracker} />}
+
       <BankPicker tracker={tracker} open={picking} onClose={() => setPicking(false)} />
     </div>
   )
@@ -72,9 +74,13 @@ export function BankPage() {
 
 function Connections({ tracker, onAdd }: { tracker: Tracker; onAdd: () => void }) {
   const connections = useBankConnections(tracker.id)
+  const { user } = useAuth()
   const [params] = useSearchParams()
   const justLinked = params.get('collegata')
-  const live = (connections.data ?? []).filter((c) => c.status !== 'replaced')
+  // Quelle degli altri (ADR 0034) stanno in fondo alla pagina, in sola lettura.
+  const live = (connections.data ?? []).filter(
+    (c) => c.status !== 'replaced' && c.user === user?.id,
+  )
 
   return (
     <section className="grid gap-3">
@@ -108,6 +114,140 @@ function Connections({ tracker, onAdd }: { tracker: Tracker; onAdd: () => void }
         ))
       )}
     </section>
+  )
+}
+
+/* ---------------------------------------------------- banche degli altri -- */
+
+/**
+ * Le banche collegate dagli altri membri (ADR 0034): si vedono e si rileggono,
+ * abbinamento e interruttori restano di chi le ha collegate.
+ */
+function OthersConnections({ tracker }: { tracker: Tracker }) {
+  const connections = useBankConnections(tracker.id)
+  const { user } = useAuth()
+  const others = (connections.data ?? []).filter(
+    (c) => c.status !== 'replaced' && c.user !== user?.id,
+  )
+  if (others.length === 0) return null
+  const nameOf = (id: string) =>
+    activeMembers(tracker).find((m) => m.user?.id === id)?.user?.display_name ?? ''
+
+  return (
+    <section className="grid gap-3">
+      <h2 className="text-title-medium">{gettext('Banche degli altri')}</h2>
+      {others.map((connection) => {
+        const left = daysLeft(connection.valid_until)
+        const expired = connection.status === 'expired' || (left !== null && left < 0)
+        return (
+          <article
+            key={connection.id}
+            className="grid gap-3 rounded-panel bg-surface-container-low p-4 sm:p-5"
+          >
+            <header className="flex items-center gap-3">
+              <BankLogo src={connection.aspsp_logo} name={connection.aspsp_name} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-body-large font-medium">{connection.aspsp_name}</p>
+                <p
+                  className={clsx(
+                    'truncate text-body-small',
+                    expired ? 'text-error' : 'text-on-surface-variant',
+                  )}
+                >
+                  {nameOf(connection.user)}
+                  {expired && ' · ' + gettext('Consenso scaduto: va rinnovato con la banca')}
+                </p>
+              </div>
+            </header>
+            <div className="grid gap-2">
+              {connection.accounts.map((link) => (
+                <OtherAccountRow key={link.id} tracker={tracker} link={link} disabled={expired} />
+              ))}
+            </div>
+          </article>
+        )
+      })}
+    </section>
+  )
+}
+
+function OtherAccountRow({
+  tracker,
+  link,
+  disabled,
+}: {
+  tracker: Tracker
+  link: BankAccountLink
+  disabled: boolean
+}) {
+  const sync = useSyncBankAccount(tracker.id)
+  const result = sync.data
+  return (
+    <div className="grid gap-2 rounded-card bg-surface-container px-4 py-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-body-medium font-medium">
+            {link.account_name ?? link.name ?? link.iban}
+          </p>
+          <p className="truncate text-body-small text-on-surface-variant">
+            {link.account
+              ? link.last_synced_at
+                ? interpolate(
+                    gettext('Ultima lettura %(when)s'),
+                    {
+                      when: new Date(link.last_synced_at).toLocaleString(intlLocale(), {
+                        dateStyle: 'short',
+                        timeStyle: 'short',
+                      }),
+                    },
+                    true,
+                  )
+                : gettext('Mai letto')
+              : gettext('Non abbinato a un conto di Soldino')}
+          </p>
+        </div>
+        {link.bank_balance != null && (
+          <span className="amount text-body-medium font-medium">
+            {formatMoney(link.bank_balance, link.currency || tracker.currency)}
+          </span>
+        )}
+        {link.draft && (
+          <Link
+            to={`../scan/${link.draft.id}`}
+            relative="path"
+            className="state inline-flex items-center gap-1.5 rounded-pill bg-warning-container px-3 py-1.5 text-body-medium font-medium text-on-warning-container"
+          >
+            <Icon name="edit_note" size={18} />
+            {interpolate(gettext('%(count)s da rivedere'), { count: link.draft.line_count }, true)}
+          </Link>
+        )}
+        <button
+          type="button"
+          className="btn-text btn-sm"
+          disabled={disabled || !link.account || sync.isPending}
+          onClick={() => sync.mutate(link.id)}
+        >
+          <Icon name="sync" size={18} className={clsx(sync.isPending && 'animate-spin')} />
+          {sync.isPending ? gettext('Leggo…') : gettext('Sincronizza ora')}
+        </button>
+      </div>
+      {result && !sync.isPending && (
+        <p className="text-body-medium text-primary">
+          {result.committed
+            ? interpolate(gettext('%(count)s registrati.'), { count: result.committed }, true) + ' '
+            : ''}
+          {result.drafted
+            ? interpolate(gettext('%(count)s da rivedere.'), { count: result.drafted }, true)
+            : !result.committed
+              ? gettext('Nessun movimento nuovo.')
+              : ''}
+        </p>
+      )}
+      {link.last_error && !sync.isPending && !sync.error && (
+        <p className="text-body-medium text-error">{link.last_error}</p>
+      )}
+      <ErrorBanner error={sync.error} />
+    </div>
   )
 }
 

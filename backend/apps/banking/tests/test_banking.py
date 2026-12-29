@@ -253,6 +253,48 @@ def test_collegamenti_altrui_invisibili(api, tracker, partner, linked):
 # ---------------------------------------------------------- sincronizzazione --
 
 
+def test_con_tutto_visibile_le_banche_altrui_si_vedono_e_si_rileggono(
+    api, tracker, partner, linked, fake
+):
+    """ADR 0034: chi non ha collegato il conto lo vede e lo rilegge, ma non lo tocca."""
+    tracker.others_visibility = "all"
+    tracker.save(update_fields=["others_visibility"])
+    client = api(partner)
+
+    listed = client.get(reverse("bankconnection-list", args=[tracker.pk]))
+    assert [c["user"] for c in listed.data] == [linked.connection.user_id]
+    assert listed.data[0]["accounts"][0]["id"] == str(linked.pk)
+
+    fake.transactions_data = [tx("r1", "12.50")]
+    synced = client.post(reverse("bankaccount-sync", args=[tracker.pk, linked.pk]))
+    assert synced.status_code == 200, synced.data
+    assert synced.data["drafted"] == 1
+
+    patched = client.patch(
+        reverse("bankaccount-detail", args=[tracker.pk, linked.pk]),
+        {"auto_commit": True},
+        format="json",
+    )
+    assert patched.status_code == 404
+    removed = client.delete(
+        reverse("bankconnection-detail", args=[tracker.pk, linked.connection.pk])
+    )
+    assert removed.status_code == 404
+    assert BankConnection.objects.filter(pk=linked.connection.pk).exists()
+
+
+@pytest.mark.parametrize("visibility", ["accounts", "none"])
+def test_senza_tutto_visibile_le_banche_altrui_non_si_rileggono(
+    api, tracker, partner, linked, visibility
+):
+    tracker.others_visibility = visibility
+    tracker.save(update_fields=["others_visibility"])
+    client = api(partner)
+    assert client.get(reverse("bankconnection-list", args=[tracker.pk])).data == []
+    synced = client.post(reverse("bankaccount-sync", args=[tracker.pk, linked.pk]))
+    assert synced.status_code == 404
+
+
 def test_parse_transaction():
     row = parse_transaction(
         tx("r1", "12.50", creditor={"name": "  ESSELUNGA   MILANO "},

@@ -106,6 +106,8 @@ export interface Tracker {
   simplify_debts: boolean
   /** Ogni quanto si leggono i conti in banca (ADR 0013), default mensile. */
   bank_sync_frequency: 'daily' | 'weekly' | 'monthly' | 'manual'
+  /** Cosa vede ognuno degli altri (ADR 0034): banche e conti, solo i conti, niente. */
+  others_visibility: 'all' | 'accounts' | 'none'
   members: Membership[]
   my_role: MemberRole | null
   created_at: string
@@ -452,6 +454,8 @@ export type BankConnectionStatus = 'active' | 'expired' | 'replaced'
 export interface BankConnection {
   id: UUID
   tracker: UUID
+  /** Chi l'ha collegata: quelle degli altri arrivano solo con `others_visibility: 'all'`. */
+  user: UUID
   aspsp_name: string
   aspsp_country: string
   aspsp_logo: string

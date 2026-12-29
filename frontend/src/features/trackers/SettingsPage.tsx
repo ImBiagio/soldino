@@ -57,6 +57,7 @@ export function SettingsPage() {
         <MembersSection tracker={tracker} isOwner={isOwner} />
         <DebtsSection tracker={tracker} isOwner={isOwner} />
         {showsSection(tracker, 'banca') && <BankSyncSection tracker={tracker} isOwner={isOwner} />}
+        {showsSection(tracker, 'conti') && <OthersSection tracker={tracker} isOwner={isOwner} />}
         <CategoriesSection tracker={tracker} />
         {isOwner && <LifecycleSection tracker={tracker} />}
       </div>
@@ -177,6 +178,55 @@ function BankSyncSection({ tracker, isOwner }: { tracker: Tracker; isOwner: bool
         ) : (
           <span className="text-body-medium font-medium">
             {BANK_SYNC_OPTIONS.find((o) => o.value === value)?.label}
+          </span>
+        )}
+      </div>
+      <ErrorBanner error={update.error} />
+    </section>
+  )
+}
+
+/* ------------------------------------------------- cosa si vede degli altri -- */
+
+const OTHERS_OPTIONS: { value: Tracker['others_visibility']; label: string }[] = [
+  { value: 'all', label: gettext('Banche e conti') },
+  { value: 'accounts', label: gettext('Solo i conti') },
+  { value: 'none', label: gettext('Niente') },
+]
+
+const OTHERS_HINT: Record<Tracker['others_visibility'], string> = {
+  all: gettext(
+    'Ognuno vede i conti degli altri e, in Banca, anche le loro banche collegate: può rileggerle con "Sincronizza ora", ma non cambiarle.',
+  ),
+  accounts: gettext('Ognuno vede i conti degli altri in Conti. In Banca solo le proprie banche.'),
+  none: gettext(
+    'In Conti e in Banca ognuno vede solo i propri. Nella dashboard restano reale e scarto di ogni persona.',
+  ),
+}
+
+/** Cosa vede ognuno degli altri membri (ADR 0034): lo decide il proprietario. */
+function OthersSection({ tracker, isOwner }: { tracker: Tracker; isOwner: boolean }) {
+  const update = useUpdateTracker(tracker.id)
+  const value = update.isPending
+    ? (update.variables?.others_visibility ?? tracker.others_visibility)
+    : tracker.others_visibility
+
+  return (
+    <section className="rounded-card bg-surface-container-low p-5">
+      <h2 className="text-body-large font-medium">{gettext('Banche e conti degli altri')}</h2>
+      <p className="mt-1 text-body-small text-on-surface-variant">
+        {OTHERS_HINT[value]} {!isOwner && gettext('Lo decide il proprietario del tracker.')}
+      </p>
+      <div className="mt-3">
+        {isOwner ? (
+          <Segmented
+            value={value}
+            options={OTHERS_OPTIONS}
+            onChange={(next) => update.mutate({ others_visibility: next })}
+          />
+        ) : (
+          <span className="text-body-medium font-medium">
+            {OTHERS_OPTIONS.find((o) => o.value === value)?.label}
           </span>
         )}
       </div>

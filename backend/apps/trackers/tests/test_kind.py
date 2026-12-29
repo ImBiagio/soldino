@@ -52,3 +52,15 @@ def test_cambiare_tipo_non_tocca_i_conti(api, tracker, user, partner, make_expen
     client.patch(reverse("tracker-detail", args=[tracker.pk]), {"kind": "group"}, format="json")
 
     assert [client.get(url).data for url in endpoints] == before
+
+
+def test_solo_il_proprietario_decide_cosa_si_vede_degli_altri(api, tracker, user, partner):
+    """ADR 0034: di default i conti degli altri si vedono, le banche no."""
+    url = reverse("tracker-detail", args=[tracker.pk])
+    assert api(user).get(url).data["others_visibility"] == "accounts"
+    assert api(partner).patch(url, {"others_visibility": "all"}, format="json").status_code == 403
+
+    response = api(user).patch(url, {"others_visibility": "none"}, format="json")
+    assert response.status_code == 200, response.data
+    assert response.data["others_visibility"] == "none"
+    assert api(user).patch(url, {"others_visibility": "boh"}, format="json").status_code == 400

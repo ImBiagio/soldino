@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 
 from apps.core.permissions import IsTrackerMember
 from apps.core.scoping import TrackerScopedMixin
+from apps.trackers.models import Tracker
 
 from .models import BankAccount, BankConnection, BankingApp
 from .serializers import (
@@ -134,6 +135,10 @@ class CompleteConnectionView(APIView):
         return Response(BankConnectionSerializer(connection).data)
 
 
+def sees_others_banks(tracker) -> bool:
+    return tracker.others_visibility == Tracker.OthersVisibility.ALL
+
+
 class BankConnectionViewSet(
     TrackerScopedMixin,
     mixins.ListModelMixin,
@@ -141,7 +146,8 @@ class BankConnectionViewSet(
     mixins.DestroyModelMixin,
     viewsets.GenericViewSet,
 ):
-    """I collegamenti dell'utente partiti da questo tracker. Nessuno vede quelli altrui."""
+    """I collegamenti partiti da questo tracker: i propri, e quelli degli altri
+    solo se il tracker fa vedere anche le banche (ADR 0034). Si scollegano solo i propri."""
 
     serializer_class = BankConnectionSerializer
     permission_classes = [IsAuthenticated, IsTrackerMember]
@@ -153,12 +159,12 @@ class BankConnectionViewSet(
         return "banking" if self.action == "create" else None
 
     def get_queryset(self):
-        return (
-            super()
-            .get_queryset()
-            .filter(user=self.request.user)
-            .exclude(status__in=[BankConnection.Status.PENDING, BankConnection.Status.FAILED])
+        queryset = super().get_queryset().exclude(
+            status__in=[BankConnection.Status.PENDING, BankConnection.Status.FAILED]
         )
+        if self.action in ("list", "retrieve") and sees_others_banks(self.get_tracker()):
+            return queryset
+        return queryset.filter(user=self.request.user)
 
     @extend_schema(request=StartConnectionSerializer, responses={201: None})
     def create(self, request, tracker_pk=None):
@@ -201,7 +207,12 @@ class BankAccountViewSet(
         return "banking" if self.action == "sync" else None
 
     def get_queryset(self):
-        return super().get_queryset().filter(connection__user=self.request.user)
+        # Degli altri si puo' solo leggere e rileggere dalla banca (ADR 0034):
+        # abbinamento e interruttori restano di chi ha collegato il conto.
+        queryset = super().get_queryset()
+        if self.action in ("retrieve", "sync") and sees_others_banks(self.get_tracker()):
+            return queryset
+        return queryset.filter(connection__user=self.request.user)
 
     def perform_update(self, serializer):
         before = (serializer.instance.account_id, serializer.instance.sync_from)

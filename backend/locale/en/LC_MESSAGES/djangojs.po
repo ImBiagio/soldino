@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Soldino\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 10:37+0100\n"
+"POT-Creation-Date: 2026-12-29 10:45+0100\n"
 "PO-Revision-Date: 2026-10-16 10:30+0200\n"
 "Last-Translator: Soldino\n"
 "Language-Team: English\n"
@@ -711,8 +711,38 @@ msgid ""
 msgstr ""
 "Your application is ready: connect your first bank and link its accounts."
 
+msgid "Banche degli altri"
+msgstr "The others' banks"
+
 msgid "Consenso scaduto: va rinnovato con la banca"
 msgstr "Consent expired: renew it with the bank"
+
+msgid "Ultima lettura %(when)s"
+msgstr "Last read %(when)s"
+
+msgid "Mai letto"
+msgstr "Never read"
+
+msgid "Non abbinato a un conto di Soldino"
+msgstr "Not linked to a Soldino account"
+
+msgid "%(count)s da rivedere"
+msgstr "%(count)s to review"
+
+msgid "Leggo…"
+msgstr "Reading…"
+
+msgid "Sincronizza ora"
+msgstr "Sync now"
+
+msgid "%(count)s registrati."
+msgstr "%(count)s recorded."
+
+msgid "%(count)s da rivedere."
+msgstr "%(count)s to review."
+
+msgid "Nessun movimento nuovo."
+msgstr "No new transactions."
 
 msgid "Consenso valido fino al %(date)s"
 msgstr "Consent valid until %(date)s"
@@ -741,9 +771,6 @@ msgstr "The bank returned no accounts."
 
 msgid "Conto"
 msgstr "Account"
-
-msgid "%(count)s da rivedere"
-msgstr "%(count)s to review"
 
 msgid "Conto in Soldino"
 msgstr "Account in Soldino"
@@ -802,23 +829,11 @@ msgstr ""
 msgid "Ultima lettura %(when)s."
 msgstr "Last read %(when)s."
 
-msgid "Leggo…"
-msgstr "Reading…"
-
-msgid "Sincronizza ora"
-msgstr "Sync now"
-
 msgid "Saldo %(amount)s."
 msgstr "Balance %(amount)s."
 
 msgid "La banca dice %(amount)s; il saldo resta il tuo."
 msgstr "The bank says %(amount)s; your balance stays as it is."
-
-msgid "%(count)s registrati."
-msgstr "%(count)s recorded."
-
-msgid "%(count)s da rivedere."
-msgstr "%(count)s to review."
 
 msgid ""
 "Nessun movimento nuovo: %(count)s era già stato letto (registrati o tolti in "
@@ -832,9 +847,6 @@ msgstr[0] ""
 msgstr[1] ""
 "No new transactions: %(count)s had already been read (recorded or removed "
 "during review)."
-
-msgid "Nessun movimento nuovo."
-msgstr "No new transactions."
 
 msgid ""
 "Scegli la banca: si apre la sua pagina di autorizzazione, poi torni qui ad "
@@ -2322,6 +2334,37 @@ msgid ""
 msgstr ""
 "A summary arrives after every reading: choose notification and email in "
 "Account."
+
+msgid "Banche e conti"
+msgstr "Banks and accounts"
+
+msgid "Solo i conti"
+msgstr "Accounts only"
+
+msgid "Niente"
+msgstr "Nothing"
+
+msgid ""
+"Ognuno vede i conti degli altri e, in Banca, anche le loro banche collegate: "
+"può rileggerle con \"Sincronizza ora\", ma non cambiarle."
+msgstr ""
+"Everyone sees the others' accounts and, in Bank, their connected banks too: "
+"they can read them again with \"Sync now\", but not change them."
+
+msgid ""
+"Ognuno vede i conti degli altri in Conti. In Banca solo le proprie banche."
+msgstr ""
+"Everyone sees the others' accounts in Accounts. In Bank only their own banks."
+
+msgid ""
+"In Conti e in Banca ognuno vede solo i propri. Nella dashboard restano reale "
+"e scarto di ogni persona."
+msgstr ""
+"In Accounts and in Bank everyone sees only their own. The dashboard still "
+"shows each person's actual balance and gap."
+
+msgid "Banche e conti degli altri"
+msgstr "The others' banks and accounts"
 
 msgid "Duplica, archivia, elimina"
 msgstr "Duplicate, archive, delete"

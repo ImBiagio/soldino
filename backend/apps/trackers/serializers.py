@@ -91,6 +91,7 @@ class TrackerSerializer(serializers.ModelSerializer):
             "kind",
             "simplify_debts",
             "bank_sync_frequency",
+            "others_visibility",
             "members",
             "people",
             "my_role",

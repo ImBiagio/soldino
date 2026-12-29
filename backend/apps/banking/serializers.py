@@ -125,6 +125,7 @@ class BankConnectionSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "tracker",
+            "user",
             "aspsp_name",
             "aspsp_country",
             "aspsp_logo",

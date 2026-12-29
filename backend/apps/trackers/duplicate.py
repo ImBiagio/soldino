@@ -36,6 +36,7 @@ def duplicate_tracker(
         kind=source.kind,
         simplify_debts=source.simplify_debts,
         bank_sync_frequency=source.bank_sync_frequency,
+        others_visibility=source.others_visibility,
     )
 
     # Duplica solo il proprietario (la view lo controlla), che resta tale. Gli

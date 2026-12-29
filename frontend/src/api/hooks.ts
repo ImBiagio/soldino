@@ -187,7 +187,15 @@ export function useUpdateTracker(trackerId: UUID) {
   return useMutation({
     mutationFn: (
       body: Partial<
-        Pick<Tracker, 'name' | 'currency' | 'kind' | 'simplify_debts' | 'bank_sync_frequency'>
+        Pick<
+          Tracker,
+          | 'name'
+          | 'currency'
+          | 'kind'
+          | 'simplify_debts'
+          | 'bank_sync_frequency'
+          | 'others_visibility'
+        >
       > & { people?: number },
     ) => api.patch<Tracker>(trackerBase(trackerId), body),
     onSuccess: () => {

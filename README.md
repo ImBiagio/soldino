@@ -361,6 +361,11 @@ di chi paga; l'altra metà è un credito che rientra col pareggio). Il saldo
 iniziale e la data da cui contare stanno sul membro. Il totale del tracker è la
 somma delle persone. Vedi [ADR 0007](docs/decisions/0007-riconciliazione-per-persona.md).
 
+Cosa vede ognuno degli altri lo decide il proprietario in Setup
+(`Tracker.others_visibility`, [ADR 0034](docs/decisions/0034-cosa-si-vede-degli-altri.md)):
+banche e conti (le banche degli altri si vedono e si rileggono, non si
+cambiano), solo i conti (default) o niente (in Conti solo i propri).
+
 Due aiuti intorno allo scarto
 ([ADR 0026](docs/decisions/0026-scarto-spiegato.md)): `bank_pending`, i
 pagamenti che la banca ha ancora **in attesa** (il saldo disponibile li ha già

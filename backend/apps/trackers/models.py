@@ -54,6 +54,18 @@ class Tracker(BaseModel):
         "senza spese in comune. Spento: ognuno restituisce a chi ha pagato per lui.",
     )
 
+    class OthersVisibility(models.TextChoices):
+        ALL = "all", "Banche e conti"
+        ACCOUNTS = "accounts", "Solo i conti"
+        NONE = "none", "Niente"
+
+    # Cosa vede ognuno degli altri membri (ADR 0034). "all": anche le loro banche
+    # collegate, che puo' rileggere; "accounts": i loro conti, non le banche;
+    # "none": in Conti solo i propri. Lo decide il proprietario.
+    others_visibility = models.CharField(
+        max_length=8, choices=OthersVisibility.choices, default=OthersVisibility.ACCOUNTS
+    )
+
     class Meta:
         ordering = ["-created_at"]
 

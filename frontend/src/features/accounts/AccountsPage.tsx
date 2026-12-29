@@ -49,7 +49,11 @@ import type {
 
 export function AccountsPage() {
   const tracker = useOutletContext<Tracker>()
-  const members = activeMembers(tracker)
+  const { user } = useAuth()
+  // Con "Niente" in Setup ognuno vede solo i propri conti (ADR 0034).
+  const members = activeMembers(tracker).filter(
+    (member) => tracker.others_visibility !== 'none' || member.user?.id === user?.id,
+  )
   const accounts = useAccounts(tracker.id)
   const reconciliation = useReconciliation(tracker.id)
   const [adding, setAdding] = useState<Membership | null>(null)
