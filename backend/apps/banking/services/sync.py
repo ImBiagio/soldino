@@ -663,26 +663,3 @@ def is_due(bank_account: BankAccount, today: date) -> bool:
     else:
         start = today.replace(day=1)
     return last < start
-
-
-def release_draft(statement: StatementImport) -> int:
-    """"Scarta" su una bozza della banca: i suoi movimenti tornano al giro dopo.
-
-    Una riga tolta dalla revisione resta ignorata per sempre; scartare tutta la
-    bozza vuol dire "non adesso", non "mai". Le righe gia' registrate restano viste.
-    """
-    if statement.source != StatementImport.Source.BANK or statement.account_id is None:
-        return 0
-    ids = [
-        line.external_id
-        for line in statement.lines.all()
-        if line.external_id and line.transaction_id is None and line.settlement_id is None
-    ]
-    deleted, _by_model = SeenBankTransaction.objects.filter(
-        account_id=statement.account_id, external_id__in=ids
-    ).delete()
-    # I giri successivi ripartono da qualche giorno prima dell'ultima data letta:
-    # senza tornare a sync_from, i movimenti piu' vecchi della bozza non
-    # verrebbero piu' richiesti alla banca.
-    BankAccount.objects.filter(account_id=statement.account_id).update(synced_until=None)
-    return deleted

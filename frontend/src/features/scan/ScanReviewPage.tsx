@@ -521,7 +521,7 @@ function Review({ tracker, statement }: { tracker: Tracker; statement: Statement
                     ? {
                         title: gettext('Scartare la bozza?'),
                         message: gettext(
-                          'I movimenti torneranno alla prossima sincronizzazione. Per ignorarne uno per sempre, eliminalo dalla lista.',
+                          'I movimenti di questa bozza non torneranno: la prossima sincronizzazione riparte da qui.',
                         ),
                       }
                     : statement.source === 'voice'
