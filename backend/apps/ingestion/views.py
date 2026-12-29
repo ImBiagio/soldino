@@ -180,7 +180,10 @@ class StatementViewSet(
         statement = self.get_object()
         if error := self._editable(statement):
             return error
-        if not statement.lines.exists():
+        # Una bozza della banca si chiude anche vuota (es. c'era solo un
+        # giroconto, tolto in revisione): la lettura resta fatta, senza movimenti.
+        is_bank = statement.source == StatementImport.Source.BANK
+        if not is_bank and not statement.lines.exists():
             return Response({"detail": _("Non ci sono righe da registrare.")}, status=400)
         commit_statement(statement, request)
         return Response(

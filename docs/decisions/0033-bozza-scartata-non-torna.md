@@ -17,6 +17,11 @@ Scartare una bozza della banca la cancella e basta: i suoi movimenti restano
 visti (`SeenBankTransaction`) e `synced_until` non si tocca. La lettura dopo
 riparte dall'ultima, come sempre. Tolta `release_draft`.
 
+Una bozza della banca si puo' anche **registrare vuota** ("Registra 0
+movimenti"): tolte le righe che non servono (per esempio un giroconto), la
+bozza si chiude come registrata invece di doverla scartare. Vale solo per le
+bozze della banca: estratti conto, scontrini e voce vogliono almeno una riga.
+
 ## Conseguenze
 
 - Scartare la bozza e togliere le righe una per una ora fanno la stessa cosa:

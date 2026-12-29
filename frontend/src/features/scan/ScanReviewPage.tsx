@@ -455,7 +455,11 @@ function Review({ tracker, statement }: { tracker: Tracker; statement: Statement
             <p className="px-2 py-8 text-center text-body-medium text-on-surface-variant">
               {receipt
                 ? gettext('Riga eliminata: aggiungila di nuovo o scarta lo scontrino.')
-                : gettext("Nessuna riga. Aggiungine una o scarta l'estratto conto.")}
+                : statement.source === 'bank'
+                  ? gettext(
+                      'Nessuna riga. Puoi registrare lo stesso: la lettura della banca resta fatta, senza movimenti.',
+                    )
+                  : gettext("Nessuna riga. Aggiungine una o scarta l'estratto conto.")}
             </p>
           )}
         </div>
@@ -561,7 +565,13 @@ function Review({ tracker, statement }: { tracker: Tracker; statement: Statement
           <button
             type="button"
             className="btn-filled ml-auto px-4 sm:ml-0 sm:px-6"
-            disabled={rows.length === 0 || invalid.length > 0 || commit.isPending || save.isPending}
+            disabled={
+              // Una bozza della banca si registra anche vuota: resta solo la lettura.
+              (rows.length === 0 && statement.source !== 'bank') ||
+              invalid.length > 0 ||
+              commit.isPending ||
+              save.isPending
+            }
             onClick={async () => {
               if (dirty) await saveDraft()
               await commit.mutateAsync()

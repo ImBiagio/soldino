@@ -690,6 +690,22 @@ def test_scartare_la_bozza_non_riporta_indietro_la_lettura(api, user, tracker, l
     assert (result["drafted"], result["already_seen"]) == (0, 2)
 
 
+def test_una_bozza_della_banca_si_registra_anche_vuota(api, user, tracker, linked, fake):
+    """C'era solo un giroconto: tolta la riga, si registra senza movimenti."""
+    fake.transactions_data = [tx("r1", "12.50", day="2026-10-14")]
+    sync_service.sync_account(linked)
+    draft = StatementImport.objects.get(source="bank")
+    draft.lines.all().hard_delete()
+    response = api(user).post(reverse("statement-commit", args=[tracker.pk, draft.pk]))
+    assert response.status_code == 201, response.data
+    assert response.data["status"] == "committed"
+    assert not Transaction.objects.exists()
+    linked.refresh_from_db()
+    assert linked.synced_until == date(2026, 10, 14)
+    result = sync_service.sync_account(linked)
+    assert (result["drafted"], result["already_seen"]) == (0, 1)
+
+
 def test_riga_tolta_in_revisione_resta_ignorata(api, user, tracker, linked, fake):
     fake.transactions_data = [tx("r1", "12.50"), tx("r2", "7.00", day="2026-10-12")]
     sync_service.sync_account(linked)
