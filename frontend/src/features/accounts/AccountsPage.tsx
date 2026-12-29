@@ -31,7 +31,14 @@ import { gettext, interpolate, ngettext } from '../../lib/i18n'
 import { memberColor } from '../../lib/colors'
 import { accountIcon } from '../../lib/icons'
 import { ACCOUNT_KIND_LABEL, deltaText } from '../../lib/labels'
-import { formatCents, formatMoney, formatSigned, normalizeDecimal, toCents } from '../../lib/money'
+import {
+  formatCents,
+  formatMoney,
+  formatSigned,
+  formatSignedCents,
+  normalizeDecimal,
+  toCents,
+} from '../../lib/money'
 import type {
   Account,
   Membership,
@@ -390,6 +397,12 @@ export function PersonFormula({
         </p>
         <Line label={gettext('Conti')} value={money(figures.accounts_balance)} />
         <Line label={gettext('+ In attesa')} value={signed(figures.pending_total)} />
+        {toCents(figures.bank_pending) !== 0 && (
+          <Line
+            label={gettext('+ In attesa in banca')}
+            value={formatSignedCents(-toCents(figures.bank_pending), tracker.currency)}
+          />
+        )}
         <Line label={gettext('= Reale')} value={money(figures.available_balance)} strong />
         {toCents(figures.investment_gain) !== 0 && (
           <p className="mt-1 text-body-small text-on-surface-variant">
@@ -408,7 +421,7 @@ export function PersonFormula({
   )
 }
 
-/** Da dove puo' venire lo scarto: pagamenti in attesa in banca e ultima chiusura. */
+/** Cosa sta intorno allo scarto: pagamenti in attesa in banca (gia' rimessi nel reale) e ultima chiusura. */
 export function ScartoHints({
   tracker,
   figures,
@@ -425,7 +438,7 @@ export function ScartoHints({
         <p>
           {interpolate(
             gettext(
-              'In attesa in banca: %(amount)s. Il saldo li ha già contati, i movimenti arrivano quando la banca li contabilizza.',
+              'In attesa in banca: %(amount)s. Il saldo li ha già tolti: il reale li rimette finché la banca non li contabilizza, così non finiscono nello scarto.',
             ),
             { amount: formatSigned(figures.bank_pending, tracker.currency) },
             true,

@@ -51,6 +51,8 @@ export function ReconciliationWaterfall({
   const expected = toCents(figures.expected_balance)
   const real = toCents(figures.available_balance)
   const delta = toCents(figures.delta)
+  // Col segno della banca (negativo = pagamenti): il reale li rimette.
+  const bankPending = toCents(figures.bank_pending)
 
   const steps: Step[] = []
   let level = 0
@@ -82,14 +84,25 @@ export function ReconciliationWaterfall({
     end: real,
     kind: 'real',
     value: money(real),
-    detail: interpolate(
-      gettext('Conti %(accounts)s + in attesa %(pending)s'),
-      {
-        accounts: formatMoney(figures.accounts_balance, currency),
-        pending: formatSigned(figures.pending_total, currency),
-      },
-      true,
-    ),
+    detail:
+      bankPending === 0
+        ? interpolate(
+            gettext('Conti %(accounts)s + in attesa %(pending)s'),
+            {
+              accounts: formatMoney(figures.accounts_balance, currency),
+              pending: formatSigned(figures.pending_total, currency),
+            },
+            true,
+          )
+        : interpolate(
+            gettext('Conti %(accounts)s + in attesa %(pending)s + in attesa in banca %(bank)s'),
+            {
+              accounts: formatMoney(figures.accounts_balance, currency),
+              pending: formatSigned(figures.pending_total, currency),
+              bank: signed(-bankPending),
+            },
+            true,
+          ),
   })
 
   const levels = steps.flatMap((step) => [step.start, step.end])

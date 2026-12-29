@@ -26,7 +26,7 @@ class Reconciliation:
     """Cassa attesa contro cassa reale (ADR 0007).
 
     atteso = saldo iniziale + entrate incassate - spese pagate +/- pareggi
-    reale  = conti + in attesa (BTA, anche negativo)
+    reale  = conti + in attesa (BTA, anche negativo) - in attesa in banca
     delta  = reale - atteso: quanto i conti si discostano da cio' che e' segnato.
     """
 
@@ -36,8 +36,9 @@ class Reconciliation:
     settlements_net: Decimal
     accounts_balance: Decimal
     pending_total: Decimal
-    # Pagamenti ancora in attesa in banca: il saldo disponibile li ha gia' tolti,
-    # i movimenti non ci sono ancora. Non cambiano lo scarto: ne spiegano una parte.
+    # Pagamenti ancora in attesa in banca, col segno: il saldo disponibile li ha
+    # gia' tolti, i movimenti non ci sono ancora. Il reale li rimette, cosi' lo
+    # scarto non li conta finche' la banca non li contabilizza (ADR 0032).
     bank_pending: Decimal = ZERO
     # Valore di mercato meno versato, sugli investimenti nei totali (ADR 0030).
     # Fuori dallo scarto: e' guadagno (o perdita), non un movimento mancante.
@@ -53,7 +54,7 @@ class Reconciliation:
 
     @property
     def available_balance(self) -> Decimal:
-        return quantize(self.accounts_balance + self.pending_total)
+        return quantize(self.accounts_balance + self.pending_total - self.bank_pending)
 
     @property
     def delta(self) -> Decimal:

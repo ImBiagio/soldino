@@ -361,10 +361,11 @@ di chi paga; l'altra metà è un credito che rientra col pareggio). Il saldo
 iniziale e la data da cui contare stanno sul membro. Il totale del tracker è la
 somma delle persone. Vedi [ADR 0007](docs/decisions/0007-riconciliazione-per-persona.md).
 
-Due aiuti per capire da dove viene lo scarto
+Due aiuti intorno allo scarto
 ([ADR 0026](docs/decisions/0026-scarto-spiegato.md)): `bank_pending`, i
 pagamenti che la banca ha ancora **in attesa** (il saldo disponibile li ha già
-tolti, il movimento arriva dopo), e `last_closing`, lo scarto salvato il primo
+tolti, il movimento arriva dopo: il reale li rimette, così non fanno scarto,
+[ADR 0032](docs/decisions/0032-attesa-in-banca-nel-reale.md)), e `last_closing`, lo scarto salvato il primo
 di ogni mese per il mese appena chiuso (`apps.accounts.tasks.close_month`):
 quello che è cambiato è nato dopo quella data.
 

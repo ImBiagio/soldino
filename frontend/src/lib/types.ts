@@ -322,7 +322,7 @@ export interface Summary {
 
 /**
  * Per cassa (ADR 0007): atteso = saldo iniziale + entrate − uscite ± pareggi;
- * reale = conti + in attesa; delta = reale − atteso.
+ * reale = conti + in attesa − in attesa in banca; delta = reale − atteso.
  */
 export interface ReconciliationFigures {
   opening_balance: Money
@@ -335,7 +335,7 @@ export interface ReconciliationFigures {
   pending_total: Money
   available_balance: Money
   delta: Money
-  /** Pagamenti ancora in attesa in banca, col segno: gia' tolti dal saldo, senza movimento. */
+  /** Pagamenti ancora in attesa in banca, col segno: tolti dal saldo, rimessi nel reale (ADR 0032). */
   bank_pending: Money
   /** Valore meno versato degli investimenti: fuori dallo scarto (ADR 0030). */
   investment_gain: Money

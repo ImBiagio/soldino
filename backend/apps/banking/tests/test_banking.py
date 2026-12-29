@@ -898,7 +898,7 @@ def test_backfill_data_della_spesa_e_descrizione(user, tracker, linked, fake):
 # ------------------------------------------------- in attesa e chiusura mese --
 
 
-def test_i_movimenti_in_attesa_spiegano_lo_scarto(api, user, tracker, linked, fake):
+def test_i_movimenti_in_attesa_non_fanno_scarto(api, user, tracker, linked, fake):
     """Hype: il disponibile ha gia' tolto 1,99 e 15,00, i movimenti non ci sono ancora."""
     fake.transactions_data = [
         tx("r1", "12.50", creditor={"name": "ESSELUNGA"}),
@@ -913,6 +913,12 @@ def test_i_movimenti_in_attesa_spiegano_lo_scarto(api, user, tracker, linked, fa
     response = api(user).get(reverse("tracker-reconciliation", args=[tracker.pk]))
     assert response.data["bank_pending"] == "-16.99"
     assert response.data["people"][0]["bank_pending"] == "-16.99"
+    # Il reale rimette i 16,99 che il saldo ha gia' tolto: lo scarto non li vede.
+    figures = response.data
+    assert D(figures["available_balance"]) == D(figures["accounts_balance"]) + D(
+        figures["pending_total"]
+    ) + D("16.99")
+    assert D(figures["delta"]) == D(figures["available_balance"]) - D(figures["expected_balance"])
 
     # Contabilizzati: alla lettura dopo non sono piu' in attesa.
     fake.transactions_data = [tx("r1", "12.50", creditor={"name": "ESSELUNGA"})]
