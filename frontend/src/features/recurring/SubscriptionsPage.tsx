@@ -9,7 +9,7 @@ import {
   useRecurringOccurrence,
   useSaveRecurringRule,
 } from '../../api/hooks'
-import { activeMembers } from '../../components/Layout'
+import { activeMembers, defaultPayerId } from '../../components/Layout'
 import { AccountSelect, CategorySelect, MemberSelect, SelectField } from '../../components/selects'
 import {
   SplitWidget,
@@ -30,6 +30,7 @@ import {
   RowsSkeleton,
   Switch,
 } from '../../components/ui'
+import { useAuth } from '../../lib/auth'
 import { formatDate, todayIso } from '../../lib/format'
 import { gettext, interpolate } from '../../lib/i18n'
 import { categoryIcon } from '../../lib/icons'
@@ -226,10 +227,10 @@ function RuleForm({
   const save = useSaveRecurringRule(tracker.id)
   const members = activeMembers(tracker)
   const [amount, setAmount] = useState('')
-  const [paidBy, setPaidBy] = useState(members[0]?.user?.id ?? '')
-  const [split, setSplit] = useState<SplitState>(() =>
-    initialSplitState(members, members[0]?.user?.id ?? ''),
-  )
+  const { user } = useAuth()
+  const defaultPayer = defaultPayerId(members, user?.id)
+  const [paidBy, setPaidBy] = useState(defaultPayer)
+  const [split, setSplit] = useState<SplitState>(() => initialSplitState(members, defaultPayer))
   const splitOk =
     splitResidualCents(split, members, amount || '0') === 0 &&
     splitResidualBasisPoints(split, members) === 0

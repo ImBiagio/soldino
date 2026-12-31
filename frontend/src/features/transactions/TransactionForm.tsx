@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 
 import { useAccounts, useSaveTransaction } from '../../api/hooks'
 import { AbsorbModal } from './AbsorbModal'
-import { activeMembers } from '../../components/Layout'
+import { activeMembers, defaultPayerId } from '../../components/Layout'
 import {
   SplitWidget,
   initialSplitState,
@@ -15,6 +15,7 @@ import {
 } from '../../components/SplitWidget'
 import { AccountSelect, CategorySelect } from '../../components/selects'
 import { ErrorBanner, Field, Icon, MemberChips, Modal, Segmented } from '../../components/ui'
+import { useAuth } from '../../lib/auth'
 import { formatDate, todayIso } from '../../lib/format'
 import { gettext, interpolate } from '../../lib/i18n'
 import { TYPE_LABEL, TYPE_OPTIONS } from '../../lib/labels'
@@ -31,7 +32,8 @@ interface Props {
 
 export function TransactionForm({ tracker, open, onClose, editing }: Props) {
   const members = useMemo(() => activeMembers(tracker), [tracker])
-  const defaultPayer = editing?.paid_by ?? members[0]?.user?.id ?? ''
+  const { user } = useAuth()
+  const defaultPayer = editing?.paid_by ?? defaultPayerId(members, user?.id)
 
   const [type, setType] = useState<TransactionType>(editing?.type ?? 'expense')
   const [date, setDate] = useState(editing?.date ?? todayIso())

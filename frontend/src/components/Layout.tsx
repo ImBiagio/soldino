@@ -26,6 +26,12 @@ export function activeMembers(tracker: Tracker): Membership[] {
   return tracker.members.filter((m): m is Membership => m.status === 'active' && !!m.user)
 }
 
+/** Chi paga di default una voce nuova: chi la sta aggiungendo, se e' un membro attivo. */
+export function defaultPayerId(members: Membership[], userId?: string | null): string {
+  const me = members.find((m) => m.user!.id === userId)
+  return (me ?? members[0])?.user?.id ?? ''
+}
+
 const SCAN_SECTIONS = new Set(['scan', 'scontrino', 'voce'])
 
 export function TrackerLayout() {
