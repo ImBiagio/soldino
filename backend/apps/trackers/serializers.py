@@ -335,9 +335,10 @@ class PlaceSerializer(serializers.Serializer):
 
 
 class EnterSerializer(serializers.Serializer):
-    """Il posto scelto da chi entra; senza, il primo libero."""
+    """Chi entra dal link dice chi e': un posto libero, oppure una persona nuova."""
 
     place = serializers.UUIDField(required=False, allow_null=True)
+    new_member = serializers.BooleanField(required=False, default=False)
 
 
 class JoinPreviewSerializer(serializers.Serializer):
@@ -347,6 +348,9 @@ class JoinPreviewSerializer(serializers.Serializer):
     members = serializers.IntegerField()
     free_places = serializers.IntegerField()
     places = PlaceSerializer(many=True)
+    # Chi apre il link e' gia' fra i membri: ``active`` o ``pending`` (invitato).
+    member = serializers.CharField(allow_null=True)
+    tracker_id = serializers.UUIDField(allow_null=True)
 
 
 class InviteLinkSerializer(serializers.Serializer):

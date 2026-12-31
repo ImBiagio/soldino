@@ -119,7 +119,12 @@ interface Place {
   name: string
 }
 
-/** Chi entra dice quale dei posti liberi e' il suo (ADR 0027). Con uno solo non c'e' scelta. */
+const NEW_MEMBER = 'new'
+
+/**
+ * Chi entra dal link dice chi e' (ADR 0035): uno dei posti liberi, cioe' le
+ * persone aggiunte a mano, oppure una persona nuova. Niente scelta gia' fatta.
+ */
 function PlacePicker({
   places,
   value,
@@ -129,31 +134,32 @@ function PlacePicker({
   value: string | null
   onChange: (id: string) => void
 }) {
-  if (places.length < 2) return null
-  const selected = value ?? places[0].id
+  if (places.length === 0) return null
+  const chip = (id: string, label: string, icon?: string) => (
+    <button
+      key={id}
+      type="button"
+      aria-pressed={value === id}
+      className={value === id ? 'chip-selected' : 'chip-outlined'}
+      onClick={() => onChange(id)}
+    >
+      {(value === id || icon) && <Icon name={value === id ? 'check' : icon!} size={18} />}
+      {label}
+    </button>
+  )
   return (
     <div className="grid gap-2" role="group" aria-label={gettext('Chi sei?')}>
       <div>
         <p className="text-body-large font-medium">{gettext('Chi sei?')}</p>
         <p className="text-body-small text-on-surface-variant">
           {gettext(
-            'Le spese già divise contano anche te. Se il tuo nome non c’è, scegli un posto ancora senza nome.',
+            'Se sei una di queste persone trovi la tua parte delle spese già scritta. Altrimenti entra come nuovo membro.',
           )}
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
-        {places.map((place) => (
-          <button
-            key={place.id}
-            type="button"
-            aria-pressed={selected === place.id}
-            className={selected === place.id ? 'chip-selected' : 'chip-outlined'}
-            onClick={() => onChange(place.id)}
-          >
-            {selected === place.id && <Icon name="check" size={18} />}
-            {place.name}
-          </button>
-        ))}
+        {places.map((place) => chip(place.id, place.name))}
+        {chip(NEW_MEMBER, gettext('Sono un nuovo membro'), 'person_add')}
       </div>
     </div>
   )
@@ -164,7 +170,6 @@ interface InvitePreview {
   invited_email: string
   role: string
   status: string
-  places: Place[]
 }
 
 /**
@@ -181,7 +186,6 @@ export function AcceptInvitePage() {
   const [preview, setPreview] = useState<InvitePreview | null>(null)
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
-  const [place, setPlace] = useState<string | null>(null)
   const loggedIn = Boolean(user)
 
   useEffect(() => {
@@ -213,9 +217,6 @@ export function AcceptInvitePage() {
             </p>
           </div>
         )}
-        {user && preview && (
-          <PlacePicker places={preview.places} value={place} onChange={setPlace} />
-        )}
         {user ? (
           <button
             type="button"
@@ -225,7 +226,7 @@ export function AcceptInvitePage() {
               setBusy(true)
               setError(null)
               try {
-                await api.post(`/api/invites/${token}/accept`, { place: place ?? undefined })
+                await api.post(`/api/invites/${token}/accept`)
                 navigate('/')
               } catch (err) {
                 setError(err)
@@ -276,8 +277,11 @@ interface JoinPreview {
   role: 'editor' | 'viewer'
   members: number
   free_places: number
-  /** I posti liberi coi nomi: solo a chi e' loggato. */
+  /** I posti liberi coi nomi: solo a chi e' loggato e non e' gia' fra i membri. */
   places: Place[]
+  /** Chi apre il link e' gia' dentro (`active`) o invitato per email (`pending`). */
+  member: 'active' | 'pending' | null
+  tracker_id: string | null
 }
 
 /** Link pubblico per entrare in un tracker (ADR 0024): vale per chiunque lo apra. */
@@ -304,6 +308,11 @@ export function JoinTrackerPage() {
       </Shell>
     )
   }
+  // Gia' dentro: il link porta dritto al tracker, senza chiedere niente.
+  if (user && preview?.member === 'active' && preview.tracker_id) {
+    return <Navigate to={`/t/${preview.tracker_id}`} replace />
+  }
+  const mustChoose = Boolean(user && preview && preview.places.length > 0)
 
   return (
     <Shell title={gettext('Entra nel tracker')}>
@@ -343,6 +352,15 @@ export function JoinTrackerPage() {
             </p>
           </div>
         )}
+        {user && preview?.member === 'pending' && (
+          <p className="text-body-medium text-on-surface-variant">
+            {interpolate(
+              gettext('%(email)s è già fra gli invitati: entri subito.'),
+              { email: user.email },
+              true,
+            )}
+          </p>
+        )}
         {user && preview && (
           <PlacePicker places={preview.places} value={place} onChange={setPlace} />
         )}
@@ -350,13 +368,14 @@ export function JoinTrackerPage() {
           <button
             type="button"
             className="btn-filled w-full"
-            disabled={busy || !preview}
+            disabled={busy || !preview || (mustChoose && !place)}
             onClick={async () => {
               setBusy(true)
               setError(null)
               try {
                 const joined = await api.post<{ tracker_id: string }>(`/api/join/${code}/accept`, {
-                  place: place ?? undefined,
+                  place: place && place !== NEW_MEMBER ? place : undefined,
+                  new_member: place === NEW_MEMBER,
                 })
                 navigate(`/t/${joined.tracker_id}`)
               } catch (err) {

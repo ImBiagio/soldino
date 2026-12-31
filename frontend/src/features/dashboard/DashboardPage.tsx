@@ -127,15 +127,16 @@ export function DashboardPage() {
             <div className={SIDE_BY_SIDE}>
               {transfers.length === 0 ? (
                 <SettledCard balances={balances.data} tracker={tracker} person={person} />
+              ) : transfers.length === 1 ? (
+                // Un solo debito: la frase grande. Tanti: un elenco solo, non una card a testa.
+                <HeroCard tracker={tracker} transfer={transfers[0]} balances={balances.data} />
               ) : (
-                transfers.map((transfer, index) => (
-                  <HeroCard
-                    key={index}
-                    tracker={tracker}
-                    transfer={transfer}
-                    balances={balances.data!}
-                  />
-                ))
+                <DebtsCard
+                  tracker={tracker}
+                  transfers={transfers}
+                  balances={balances.data}
+                  person={person}
+                />
               )}
             </div>
           </div>
@@ -306,6 +307,169 @@ function HeroCard({
   )
 }
 
+const DEBTS_SHOWN = 6
+
+/**
+ * Tanti debiti insieme (gruppi numerosi): un riquadro solo con il totale di chi
+ * guarda e una riga compatta per pagamento, i propri per primi.
+ */
+function DebtsCard({
+  tracker,
+  transfers,
+  balances,
+  person,
+}: {
+  tracker: Tracker
+  transfers: Transfer[]
+  balances: BalancesResponse
+  person: Membership | null
+}) {
+  const { user } = useAuth()
+  const [settling, setSettling] = useState<Transfer | null>(null)
+  const [detail, setDetail] = useState(false)
+  const [all, setAll] = useState(false)
+
+  const colors = new Map(balances.balances.map((b, index) => [b.user.id, memberColor(index)]))
+  const focus = person?.user!.id ?? user?.id
+  const mine = (t: Transfer) => t.from_user.id === focus || t.to_user.id === focus
+  const sorted = [...transfers].sort(
+    (a, b) => Number(mine(b)) - Number(mine(a)) || toCents(b.amount) - toCents(a.amount),
+  )
+  const shown = all ? sorted : sorted.slice(0, DEBTS_SHOWN)
+  const net = transfers.reduce(
+    (sum, t) =>
+      sum +
+      (t.to_user.id === focus ? toCents(t.amount) : 0) -
+      (t.from_user.id === focus ? toCents(t.amount) : 0),
+    0,
+  )
+  const count = interpolate(
+    ngettext(
+      '%(count)s pagamento per essere in pari',
+      '%(count)s pagamenti per essere in pari',
+      transfers.length,
+    ),
+    { count: transfers.length },
+    true,
+  )
+  const headline =
+    net === 0
+      ? null
+      : person && person.user!.id !== user?.id
+        ? interpolate(
+            net < 0 ? gettext('%(name)s deve in tutto') : gettext('%(name)s riceve in tutto'),
+            { name: person.display_name },
+            true,
+          )
+        : net < 0
+          ? gettext('Devi in tutto')
+          : gettext('Ti devono in tutto')
+  const name = (who: Transfer['from_user']) =>
+    who.id === user?.id ? gettext('Tu') : who.display_name
+
+  return (
+    <section className="rounded-panel bg-primary p-5 text-on-primary sm:p-7">
+      <p className="text-body-medium font-medium uppercase tracking-wide text-primary-container">
+        {gettext('Chi deve cosa')}
+      </p>
+      {headline ? (
+        <>
+          <p className="mt-5 text-[18px] leading-6">{headline}</p>
+          <p className="amount mt-1 text-headline-medium md:text-display-medium">
+            {formatCents(Math.abs(net), tracker.currency)}
+          </p>
+          <p className="mt-1 text-body-medium text-primary-container">{count}</p>
+        </>
+      ) : (
+        <p className="mt-5 text-title-large">{count}</p>
+      )}
+
+      <ul className="mt-5 grid gap-1.5">
+        {shown.map((transfer) => (
+          <li
+            key={`${transfer.from_user.id}-${transfer.to_user.id}`}
+            className="flex items-center gap-3 rounded-row py-2 pl-3 pr-2"
+            style={{ background: mine(transfer) ? 'rgba(255,255,255,0.18)' : 'rgba(255,255,255,0.08)' }}
+          >
+            <Avatar
+              name={transfer.from_user.display_name}
+              size={32}
+              color={colors.get(transfer.from_user.id)}
+              ring
+            />
+            <span className="min-w-0 flex-1 text-body-medium leading-5">
+              <span className="block truncate font-medium">{name(transfer.from_user)}</span>
+              <span className="flex items-center gap-1 text-primary-container">
+                <Icon name="arrow_forward" size={14} />
+                <span className="truncate">{name(transfer.to_user)}</span>
+              </span>
+            </span>
+            <span className="amount shrink-0 text-body-large font-semibold">
+              {formatMoney(transfer.amount, tracker.currency)}
+            </span>
+            <button
+              type="button"
+              onClick={() => setSettling(transfer)}
+              title={gettext('Segna come saldato')}
+              aria-label={interpolate(
+                gettext('Segna come saldato: %(from)s a %(to)s'),
+                { from: transfer.from_user.display_name, to: transfer.to_user.display_name },
+                true,
+              )}
+              className="state inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-pill bg-primary-container text-on-primary-container"
+            >
+              <Icon name="handshake" size={20} />
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {sorted.length > DEBTS_SHOWN && (
+          <button
+            type="button"
+            onClick={() => setAll((open) => !open)}
+            className="state inline-flex items-center gap-2 rounded-pill bg-primary-container px-5 py-2.5 text-body-medium font-medium text-on-primary-container"
+          >
+            <Icon name={all ? 'expand_less' : 'expand_more'} size={20} />
+            {all
+              ? gettext('Mostra meno')
+              : interpolate(gettext('Mostra tutti (%(count)s)'), { count: sorted.length }, true)}
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => setDetail((open) => !open)}
+          aria-expanded={detail}
+          className="state inline-flex items-center gap-2 rounded-pill border px-5 py-2.5 text-body-medium font-medium"
+          style={{ borderColor: 'rgba(255,255,255,0.5)' }}
+        >
+          {gettext('Come si compone')}
+        </button>
+      </div>
+
+      {detail && (
+        <div className="mt-4 border-t pt-3" style={{ borderColor: 'rgba(255,255,255,0.24)' }}>
+          {balances.balances.map((balance, index) => (
+            <BalanceRow
+              key={balance.user.id}
+              tracker={tracker}
+              balance={balance}
+              color={memberColor(index)}
+              showOwed
+              stacked
+            />
+          ))}
+        </div>
+      )}
+
+      {settling && (
+        <SettleModal open onClose={() => setSettling(null)} tracker={tracker} transfer={settling} />
+      )}
+    </section>
+  )
+}
+
 function SettledCard({
   balances,
   tracker,
@@ -348,27 +512,42 @@ function BalanceRow({
   balance,
   color,
   showOwed,
+  stacked,
 }: {
   tracker: Tracker
   balance: BalancesResponse['balances'][number]
   color: string
   /** Anche la quota di competenza: serve a capire come si compone il debito. */
   showOwed?: boolean
+  /** Nome sopra e cifre sotto: con tante persone una riga sola si tronca. */
+  stacked?: boolean
 }) {
+  const figures = (
+    <>
+      {gettext('pagato')}{' '}
+      <span className="amount">{formatMoney(balance.paid, tracker.currency)}</span>
+      {showOwed && (
+        <>
+          {' '}
+          · {gettext('di competenza')}{' '}
+          <span className="amount">{formatMoney(balance.owed, tracker.currency)}</span>
+        </>
+      )}
+    </>
+  )
   return (
     <div className="flex items-center gap-3 py-1.5">
-      <Avatar name={balance.user.display_name} size={32} color={color} />
-      <span className="min-w-0 flex-1 truncate text-body-medium">
-        {balance.user.display_name} · {gettext('pagato')}{' '}
-        <span className="amount">{formatMoney(balance.paid, tracker.currency)}</span>
-        {showOwed && (
-          <>
-            {' '}
-            · {gettext('di competenza')}{' '}
-            <span className="amount">{formatMoney(balance.owed, tracker.currency)}</span>
-          </>
-        )}
-      </span>
+      <Avatar name={balance.user.display_name} size={32} color={color} ring={stacked} />
+      {stacked ? (
+        <span className="min-w-0 flex-1 text-body-medium leading-5">
+          <span className="block truncate font-medium">{balance.user.display_name}</span>
+          <span className="block text-body-small text-primary-container">{figures}</span>
+        </span>
+      ) : (
+        <span className="min-w-0 flex-1 truncate text-body-medium">
+          {balance.user.display_name} · {figures}
+        </span>
+      )}
       <span className="amount shrink-0 font-semibold">
         {formatSigned(balance.net, tracker.currency)}
       </span>

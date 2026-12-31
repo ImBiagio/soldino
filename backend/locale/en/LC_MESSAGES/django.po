@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Soldino\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 10:30+0100\n"
+"POT-Creation-Date: 2026-12-31 11:52+0100\n"
 "PO-Revision-Date: 2026-10-16 10:30+0200\n"
 "Last-Translator: Soldino\n"
 "Language-Team: English\n"
@@ -158,11 +158,11 @@ msgstr "Choose which alerts you get from your Account in Soldino."
 
 #: apps/banking/services/enablebanking.py:43
 msgid ""
-"Enable Banking ha rifiutato la firma: controlla che application ID e "
-"file .pem siano della stessa applicazione."
+"Enable Banking ha rifiutato la firma: controlla che application ID e file "
+".pem siano della stessa applicazione."
 msgstr ""
-"Enable Banking rejected the signature: check that the application ID and "
-"the .pem file belong to the same application."
+"Enable Banking rejected the signature: check that the application ID and the"
+" .pem file belong to the same application."
 
 #: apps/banking/services/enablebanking.py:51
 msgid ""
@@ -177,7 +177,8 @@ msgid "Il consenso della banca non e' piu' valido: rinnova il collegamento."
 msgstr "The bank consent is no longer valid: renew the connection."
 
 #: apps/banking/services/enablebanking.py:64
-msgid "La banca ha raggiunto il limite di accessi giornalieri: riprova domani."
+msgid ""
+"La banca ha raggiunto il limite di accessi giornalieri: riprova domani."
 msgstr "The bank has reached its daily access limit: try again tomorrow."
 
 #: apps/banking/services/enablebanking.py:68
@@ -223,7 +224,7 @@ msgstr "consent expired"
 msgid "errore imprevisto"
 msgstr "unexpected error"
 
-#: apps/banking/views.py:227
+#: apps/banking/views.py:238
 msgid "Abbina prima il conto a un conto di Soldino."
 msgstr "Link the account to a Soldino account first."
 
@@ -355,8 +356,8 @@ msgid ""
 "Non ho trovato nessun importo in quello che hai detto: riprova dicendo "
 "quanto, per cosa e chi ha pagato."
 msgstr ""
-"I couldn't find any amount in what you said: try again saying how much, what "
-"for and who paid."
+"I couldn't find any amount in what you said: try again saying how much, what"
+" for and who paid."
 
 #: apps/ingestion/services/scan.py:398
 msgid "Errore imprevisto nella lettura."
@@ -366,19 +367,19 @@ msgstr "Unexpected error while reading."
 msgid "Questo estratto conto non e' in revisione."
 msgstr "This bank statement isn't under review."
 
-#: apps/ingestion/views.py:184
+#: apps/ingestion/views.py:187
 msgid "Non ci sono righe da registrare."
 msgstr "There are no lines to record."
 
-#: apps/ingestion/views.py:196
+#: apps/ingestion/views.py:199
 msgid "Nessuna foto per questo import."
 msgstr "No photo for this import."
 
-#: apps/ingestion/views.py:216
+#: apps/ingestion/views.py:219
 msgid "Solo chi ha caricato il file puo' farlo rileggere."
 msgstr "Only the person who uploaded the file can have it re-read."
 
-#: apps/ingestion/views.py:226
+#: apps/ingestion/views.py:229
 msgid "Niente da rileggere."
 msgstr "Nothing to re-read."
 
@@ -432,29 +433,31 @@ msgstr ""
 msgid "Deve essere un membro attivo del tracker."
 msgstr "Must be an active member of the tracker."
 
-#: apps/trackers/places.py:72
+#: apps/trackers/places.py:73
 #, python-format
 msgid "Nel tracker ci sono gia' %(count)s persone."
 msgstr "There are already %(count)s people in the tracker."
 
-#: apps/trackers/places.py:82
+#: apps/trackers/places.py:83
 #, python-format
 msgid "Persona %(number)s"
 msgstr "Person %(number)s"
 
-#: apps/trackers/places.py:136
+#: apps/trackers/places.py:137
 #, python-format
 msgid "%(name)s ha gia' dei movimenti a suo nome: non si puo' togliere."
 msgstr "%(name)s already has transactions in their name and can't be removed."
 
-#: apps/trackers/places.py:141
+#: apps/trackers/places.py:142
 #, python-format
 msgid ""
 "C'e' una spesa tutta di %(name)s: cambiala o eliminala prima di togliere il "
 "posto."
-msgstr "One expense is entirely %(name)s's: change or delete it before removing the spot."
+msgstr ""
+"One expense is entirely %(name)s's: change or delete it before removing the "
+"spot."
 
-#: apps/trackers/places.py:216
+#: apps/trackers/places.py:217
 msgid "Questo posto e' gia' stato preso: scegline un altro."
 msgstr "This spot has already been taken: pick another one."
 
@@ -466,76 +469,76 @@ msgstr "Only a free spot can be renamed."
 msgid "Il proprietario non si assegna."
 msgstr "The owner role can't be assigned."
 
-#: apps/trackers/serializers.py:143
+#: apps/trackers/serializers.py:144
 msgid "Spesa alimentare, discount, alimentari"
 msgstr "Groceries, discount stores, food shopping"
 
-#: apps/trackers/serializers.py:146
+#: apps/trackers/serializers.py:147
 msgid "Casa: affitto, mutuo, utenze, manutenzione, arredamento"
 msgstr "Home: rent, mortgage, utilities, maintenance, furniture"
 
-#: apps/trackers/serializers.py:149
+#: apps/trackers/serializers.py:150
 msgid "Carburante, mezzi pubblici, treni, pedaggi, manutenzione auto"
 msgstr "Fuel, public transport, trains, tolls, car maintenance"
 
-#: apps/trackers/serializers.py:152
+#: apps/trackers/serializers.py:153
 msgid "Ristoranti, bar, caffe', asporto, delivery"
 msgstr "Restaurants, bars, coffee, takeaway, delivery"
 
-#: apps/trackers/serializers.py:155
+#: apps/trackers/serializers.py:156
 msgid "Farmacia, visite mediche, esami, dentista"
 msgstr "Pharmacy, doctor visits, tests, dentist"
 
-#: apps/trackers/serializers.py:158
+#: apps/trackers/serializers.py:159
 msgid "Abbigliamento, elettronica, oggetti per la persona"
 msgstr "Clothing, electronics, personal items"
 
-#: apps/trackers/serializers.py:161
+#: apps/trackers/serializers.py:162
 msgid "Abbonamenti ricorrenti: streaming, cloud, software"
 msgstr "Recurring subscriptions: streaming, cloud, software"
 
-#: apps/trackers/serializers.py:164
+#: apps/trackers/serializers.py:165
 msgid "Cinema, viaggi, eventi, sport, hobby"
 msgstr "Cinema, travel, events, sport, hobbies"
 
-#: apps/trackers/serializers.py:166
+#: apps/trackers/serializers.py:167
 msgid "Regali e donazioni"
 msgstr "Gifts and donations"
 
-#: apps/trackers/serializers.py:168
+#: apps/trackers/serializers.py:169
 msgid "Tutto cio' che non rientra altrove"
 msgstr "Anything that doesn't fit elsewhere"
 
-#: apps/trackers/serializers.py:170
+#: apps/trackers/serializers.py:171
 msgid "Stipendio e compensi da lavoro"
 msgstr "Salary and work income"
 
-#: apps/trackers/serializers.py:171
+#: apps/trackers/serializers.py:172
 msgid "Rimborsi e storni"
 msgstr "Refunds and reversals"
 
-#: apps/trackers/serializers.py:172
+#: apps/trackers/serializers.py:173
 msgid "Altre entrate"
 msgstr "Other income"
 
-#: apps/trackers/serializers.py:244
+#: apps/trackers/serializers.py:245
 #, python-format
 msgid "Lingua sconosciuta: %(codes)s."
 msgstr "Unknown language: %(codes)s."
 
-#: apps/trackers/serializers.py:263
+#: apps/trackers/serializers.py:264
 msgid "Il nome e' obbligatorio."
 msgstr "The name is required."
 
-#: apps/trackers/serializers.py:272
+#: apps/trackers/serializers.py:273
 msgid "Esiste gia' una categoria con questo nome."
 msgstr "A category with this name already exists."
 
-#: apps/trackers/serializers.py:381
+#: apps/trackers/serializers.py:386
 msgid "Categoria non valida."
 msgstr "Invalid category."
 
-#: apps/trackers/serializers.py:404
+#: apps/trackers/serializers.py:409
 msgid "Al massimo tre anni per volta."
 msgstr "At most three years at a time."
 
@@ -595,7 +598,7 @@ msgstr "Only the owner can see the invite link."
 msgid "Questa persona ha gia' accettato l'invito."
 msgstr "This person has already accepted the invite."
 
-#: apps/trackers/views.py:385 apps/trackers/views.py:435
+#: apps/trackers/views.py:385 apps/trackers/views.py:429
 msgid "Invito non valido o scaduto."
 msgstr "Invalid or expired invite."
 
@@ -611,15 +614,20 @@ msgstr "The invite is for another user."
 msgid "L'invito e' stato inviato a un altro indirizzo email."
 msgstr "The invite was sent to a different email address."
 
-#: apps/trackers/views.py:474 apps/trackers/views.py:501
+#: apps/trackers/views.py:467 apps/trackers/views.py:507
 msgid "Link non valido o disattivato."
 msgstr "Invalid or disabled link."
 
-#: apps/trackers/views.py:513
+#: apps/trackers/views.py:519
 msgid ""
 "Sei stato tolto da questo tracker: chiedi al proprietario di invitarti di "
 "nuovo."
-msgstr "You were removed from this tracker: ask the owner to invite you again."
+msgstr ""
+"You were removed from this tracker: ask the owner to invite you again."
+
+#: apps/trackers/views.py:533
+msgid "Scegli chi sei, oppure entra come nuovo membro."
+msgstr "Choose who you are, or join as a new member."
 
 #: apps/transactions/models.py:109 apps/transactions/services/splits.py:83
 #, python-format
@@ -653,11 +661,12 @@ msgid "I due movimenti devono essere pagati o incassati dalla stessa persona."
 msgstr "Both transactions must be paid or received by the same person."
 
 #: apps/transactions/services/absorb.py:56
-msgid "Il risultato deve restare sopra zero: scegli un movimento piu' piccolo."
+msgid ""
+"Il risultato deve restare sopra zero: scegli un movimento piu' piccolo."
 msgstr "The result must stay above zero: pick a smaller transaction."
 
-#: apps/transactions/services/reports.py:242
-#: apps/transactions/services/reports.py:505
+#: apps/transactions/services/reports.py:243
+#: apps/transactions/services/reports.py:506
 msgid "Senza categoria"
 msgstr "Uncategorised"
 

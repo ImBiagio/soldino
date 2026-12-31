@@ -1,6 +1,6 @@
 # 0027 — Posti per chi deve ancora entrare
 
-Data: 2026-12-28 · Stato: accettata
+Data: 2026-12-28 · Stato: accettata · Modificata dalla 0035
 
 ## Contesto
 

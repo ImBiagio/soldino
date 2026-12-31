@@ -202,7 +202,10 @@ stato tolto non rientra da lì.
 alla creazione o dal Setup il proprietario dice in quanti sono, e le spese si
 dividono subito per tutti. Chi manca ha un *posto* (una membership attiva con un
 utente segnaposto, `trackers/places.py`), che si può chiamare col suo nome; chi
-entra da link o invito sceglie il suo e si ritrova quote e debiti già scritti.
+entra dal link di gruppo dice chi è ("Chi sei?": un posto, oppure "Sono un nuovo
+membro") e col posto si ritrova quote e debiti già scritti. Chi ha la mail già
+fra i membri (invitato o già dentro) entra direttamente come se stesso, senza
+domande (ADR 0035).
 Togliere un posto ridivide la sua parte fra gli altri; aggiungerne uno vale per
 le spese nuove.
 

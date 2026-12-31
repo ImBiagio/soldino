@@ -4,7 +4,7 @@ from django.db import transaction as db_transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema
-from rest_framework import mixins, status, viewsets
+from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -376,7 +376,7 @@ class CategoryViewSet(TrackerScopedMixin, viewsets.ModelViewSet):
 class InviteAcceptView(APIView):
     permission_classes = [IsAuthenticated]
 
-    @extend_schema(request=EnterSerializer, responses={200: MembershipSerializer})
+    @extend_schema(request=None, responses={200: MembershipSerializer})
     @db_transaction.atomic
     def post(self, request, token: str):
         membership_id = read_invite_token(token)
@@ -404,17 +404,11 @@ class InviteAcceptView(APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
-        body = EnterSerializer(data=request.data)
-        body.is_valid(raise_exception=True)
         lock_tracker(membership.tracker)
-        membership.refresh_from_db()  # un doppio clic non deve prendere due posti
+        membership.refresh_from_db()
         if membership.status == Membership.Status.PENDING:
-            enter(
-                membership.tracker,
-                request.user,
-                invited=membership,
-                place_id=body.validated_data.get("place"),
-            )
+            # La mail e' gia' fra i membri: entra come se stesso, nessun posto da scegliere.
+            enter(membership.tracker, request.user, invited=membership)
         return Response(MembershipSerializer(membership).data)
 
 
@@ -440,7 +434,6 @@ class InvitePreviewView(APIView):
                 "invited_email": membership.invited_email,
                 "role": membership.role,
                 "status": membership.status,
-                "places": _places_for(request, membership.tracker),
             }
         )
 
@@ -474,14 +467,27 @@ class JoinPreviewView(APIView):
                 {"detail": _("Link non valido o disattivato.")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        user = request.user
+        existing = (
+            Membership.objects.filter(tracker=tracker)
+            .filter(models_q(user=user, invited_email=user.email))
+            .exclude(status=Membership.Status.REVOKED)
+            .first()
+            if user.is_authenticated
+            else None
+        )
+        active = existing is not None and existing.status == Membership.Status.ACTIVE
         return Response(
             {
                 "tracker_name": tracker.name,
                 "owner_name": tracker.owner.display_name or tracker.owner.email,
-                "role": tracker.join_role,
+                "role": existing.role if existing else tracker.join_role,
                 "members": tracker.active_members().filter(is_placeholder=False).count(),
                 "free_places": free_places(tracker).count(),
-                "places": _places_for(request, tracker),
+                # Chi e' gia' fra i membri non ha niente da scegliere.
+                "places": [] if existing else _places_for(request, tracker),
+                "member": existing.status if existing else None,
+                "tracker_id": str(tracker.pk) if active else None,
             }
         )
 
@@ -514,13 +520,17 @@ class JoinAcceptView(APIView):
                              "di invitarti di nuovo.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        if existing is None or existing.status == Membership.Status.PENDING:
-            # Se aveva gia' un invito per email vale quello, col suo ruolo.
-            existing = enter(
-                tracker,
-                user,
-                invited=existing,
-                role=tracker.join_role,
-                place_id=body.validated_data.get("place"),
-            )
+        if existing is not None and existing.status == Membership.Status.PENDING:
+            # La mail era gia' stata invitata: vale l'invito, col suo ruolo, senza domande.
+            existing = enter(tracker, user, invited=existing)
+        elif existing is None:
+            place_id = body.validated_data.get("place")
+            if not place_id and not body.validated_data["new_member"] and free_places(
+                tracker
+            ).exists():
+                # Mai un posto preso di nascosto: lo dice chi entra.
+                raise serializers.ValidationError(
+                    {"place": _("Scegli chi sei, oppure entra come nuovo membro.")}
+                )
+            existing = enter(tracker, user, role=tracker.join_role, place_id=place_id)
         return Response({**MembershipSerializer(existing).data, "tracker_id": str(tracker.pk)})

@@ -111,7 +111,9 @@ def test_chi_entra_dal_link_prende_il_posto(api, user, make_group):
     before = api(user).get(reverse("tracker-balances", args=[tracker.pk])).data["balances"]
 
     anna = UserFactory()
-    response = join(api, anna, tracker)
+    # Un posto non si prende di nascosto: chi entra dice chi e'.
+    assert join(api, anna, tracker).status_code == 400
+    response = join(api, anna, tracker, place=str(first.pk))
     assert response.status_code == 200, response.data
     assert response.data["is_placeholder"] is False
 
@@ -128,7 +130,10 @@ def test_chi_entra_dal_link_prende_il_posto(api, user, make_group):
     assert [b["user"]["id"] for b in after] == [
         str(user.pk), str(anna.pk), str(second.user_id)
     ]
-    # Rientrare non prende un secondo posto.
+    # Rientrare non prende un secondo posto, e il link lo porta dritto dentro.
+    preview = api(anna).get(reverse("join-preview", args=[tracker.join_code])).data
+    assert preview["member"] == "active" and preview["tracker_id"] == str(tracker.pk)
+    assert preview["places"] == []
     assert join(api, anna, tracker).status_code == 200
     assert len(places(tracker)) == 1
 
@@ -140,6 +145,7 @@ def test_si_sceglie_il_posto(api, user, make_group):
     preview = reverse("join-preview", args=[tracker.join_code])
     data = api(anna).get(preview).data
     assert data["members"] == 1 and data["free_places"] == 2
+    assert data["member"] is None and data["tracker_id"] is None
     assert [p["id"] for p in data["places"]] == [str(first.pk), str(second.pk)]
     # Senza login si sa quanti sono, non come si chiamano.
     anonymous = api().get(preview).data
@@ -161,34 +167,43 @@ def test_il_posto_di_un_altro_tracker_non_vale(api, make_group):
 
 def test_finiti_i_posti_si_entra_lo_stesso(api, make_group):
     tracker = make_group(2)
-    for _ in range(2):
-        assert join(api, UserFactory(), tracker).status_code == 200
+    assert join(api, UserFactory(), tracker, place=str(places(tracker)[0].pk)).status_code == 200
+    assert join(api, UserFactory(), tracker).status_code == 200
     assert tracker.active_members().count() == 3
 
 
-def test_invito_per_email_prende_il_posto(api, user, make_group):
+def test_nuovo_membro_non_prende_posti(api, user, make_group):
     tracker = make_group(2)
+    tx = spend(api, user, tracker)
     anna = UserFactory()
-    api(user).patch(
-        reverse("membership-detail", args=[tracker.pk, places(tracker)[0].pk]),
-        {"default_share_pct": "25.00"}, format="json",
-    )
+    assert join(api, anna, tracker, new_member=True).status_code == 200
+    # Una persona in piu': il posto resta di chi deve ancora entrare.
+    assert len(places(tracker)) == 1 and tracker.active_members().count() == 3
+    assert anna.pk not in shares(tx)
+
+
+def test_invito_per_email_entra_come_se_stesso(api, user, make_group):
+    tracker = make_group(3)
+    anna = UserFactory()
     tx = spend(api, user, tracker)
     invite = api(user).post(
         reverse("tracker-invite", args=[tracker.pk]),
         {"email": anna.email, "role": "viewer"}, format="json",
     ).data
     token = invite["invite_url"].rsplit("/", 1)[1]
-    preview = api(anna).get(reverse("invite-preview", args=[token])).data
-    assert len(preview["places"]) == 1
-    response = api(anna).post(reverse("invite-accept", args=[token]))
+    # La mail e' gia' fra i membri: niente "Chi sei?", ne' dall'invito ne' dal link.
+    assert "places" not in api(anna).get(reverse("invite-preview", args=[token])).data
+    preview = api(anna).get(reverse("join-preview", args=[tracker.join_code])).data
+    assert preview["member"] == "pending" and preview["places"] == []
+    assert preview["role"] == "viewer"
+    response = join(api, anna, tracker)
     assert response.status_code == 200, response.data
     membership = Membership.objects.get(tracker=tracker, user=anna)
-    assert str(membership.pk) == invite["id"]
-    # Ruolo dell'invito, peso del posto: le divisioni gia' fatte contavano su quello.
-    assert membership.role == "viewer" and membership.default_share_pct == Decimal("25.00")
-    assert shares(tx)[anna.pk] == Decimal("33.33")
-    assert tracker.active_members().count() == 2
+    assert str(membership.pk) == invite["id"] and membership.role == "viewer"
+    # Entra come se stessa: i posti restano di chi e' stato aggiunto a mano.
+    assert len(places(tracker)) == 2 and anna.pk not in shares(tx)
+    assert api(anna).post(reverse("invite-accept", args=[token])).status_code == 200
+    assert tracker.active_members().count() == 4
 
 
 def test_uno_in_meno_e_la_sua_parte_si_ridivide(api, user, make_group):

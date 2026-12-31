@@ -3,7 +3,8 @@
 Si dice quante persone fanno parte del tracker e le divisioni sono giuste da
 subito: ogni persona che manca ha un *posto*, cioe' una membership attiva con un
 utente segnaposto. Per quote, saldi e debiti e' un membro come gli altri. Quando
-la persona entra il posto diventa suo, con tutto quello che c'era scritto sopra.
+la persona entra dal link e dice chi e', il posto diventa suo, con tutto quello
+che c'era scritto sopra (ADR 0035).
 
 Un segnaposto sta in un solo tracker e non puo' fare login (nessuna password,
 ``is_active`` spento, email su un dominio che non esiste).
@@ -202,15 +203,15 @@ def _hand_over(tracker_id, placeholder, user) -> None:
 
 @db_transaction.atomic
 def enter(tracker, user, *, invited: Membership | None = None, role=None, place_id=None):
-    """``user`` entra nel tracker, prendendo un posto libero se c'e'.
+    """``user`` entra nel tracker (ADR 0035).
 
-    ``invited`` e' il suo invito in sospeso (vale il ruolo dell'invito), se no
-    ``role`` e' quello del link. ``place_id`` e' il posto scelto da chi entra:
-    senza, il primo. Finiti i posti si entra lo stesso, e si e' uno in piu'.
-    Chi chiama ha gia' preso ``lock_tracker``.
+    ``invited`` e' il suo invito in sospeso: entra come se stesso, col ruolo
+    dell'invito, senza prendere posti. Altrimenti ``role`` e' quello del link e
+    ``place_id`` il posto che ha scelto; senza posto e' una persona in piu'.
+    Un posto non si prende mai di nascosto. Chi chiama ha gia' preso
+    ``lock_tracker``.
     """
-    places = free_places(tracker)
-    place = places.filter(pk=place_id).first() if place_id else places.first()
+    place = free_places(tracker).filter(pk=place_id).first() if place_id else None
     if place_id and place is None:
         raise serializers.ValidationError(
             {"place": _("Questo posto e' gia' stato preso: scegline un altro.")}
