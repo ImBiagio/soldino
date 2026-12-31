@@ -30,6 +30,57 @@ export interface SplitState {
   percentages: Record<UUID, string>
   /** Importi esatti per utente, come stringhe (mode = amount). */
   amounts: Record<UUID, string>
+  /** Chi non partecipa alla spesa: la divisione si fa solo fra gli altri. */
+  excluded?: UUID[]
+}
+
+/** Chi partecipa alla spesa: i membri meno quelli tolti con la spunta. */
+export function splitParticipants(state: SplitState, members: Membership[]): Membership[] {
+  const excluded = new Set(state.excluded ?? [])
+  if (isSingle(state.mode) || excluded.size === 0) return members
+  return members.filter((m) => !excluded.has(m.user!.id))
+}
+
+/**
+ * Mette o toglie una persona dalla spesa. Le percentuali si rifanno solo fra
+ * chi resta: quelle di default, oppure quelle gia' scelte in proporzione.
+ * L'ultima persona non si toglie.
+ */
+export function toggleParticipant(
+  state: SplitState,
+  members: Membership[],
+  userId: UUID,
+): SplitState {
+  const excluded = new Set(state.excluded ?? [])
+  if (excluded.has(userId)) excluded.delete(userId)
+  else if (members.length - excluded.size <= 1) return state
+  else excluded.add(userId)
+
+  const active = members.filter((m) => !excluded.has(m.user!.id))
+  const defaults = defaultPercentages(active)
+  let shares = defaults
+  if (state.mode === 'percent') {
+    // Chi rientra (era a zero) parte dalla sua quota di default.
+    const weights = active.map((m) => {
+      const current = pctToBp(state.percentages[m.user!.id])
+      return current > 0 ? current : toCents(defaults[m.user!.id])
+    })
+    const pcts = normalizePercentages(weights)
+    shares = Object.fromEntries(active.map((m, i) => [m.user!.id, pcts[i]])) as Record<UUID, string>
+  }
+  return {
+    ...state,
+    excluded: [...excluded],
+    percentages: Object.fromEntries(
+      members.map((m) => [m.user!.id, shares[m.user!.id] ?? '0.00']),
+    ) as Record<UUID, string>,
+    amounts: Object.fromEntries(
+      members.map((m) => [
+        m.user!.id,
+        excluded.has(m.user!.id) ? '0.00' : (state.amounts[m.user!.id] ?? '0.00'),
+      ]),
+    ) as Record<UUID, string>,
+  }
 }
 
 /**
@@ -82,7 +133,15 @@ export function splitStateFromTransaction(
   const weights = members.map((m) => toCents(percentages[m.user!.id]))
   const replay = allocate(toCents(amount), weights)
   const faithful = members.every((m, i) => replay[i] === toCents(amounts[m.user!.id]))
-  return { ...base, mode: faithful ? 'percent' : 'amount', percentages, amounts }
+  // Chi non ha una quota non partecipa: riaprendo la spesa resta senza spunta.
+  // In due non ci sono spunte: lo zero resta una quota modificabile.
+  const excluded =
+    members.length > 2
+      ? members
+          .map((m) => m.user!.id)
+          .filter((id) => toCents(percentages[id]) === 0 && toCents(amounts[id]) === 0)
+      : []
+  return { ...base, mode: faithful ? 'percent' : 'amount', percentages, amounts, excluded }
 }
 
 /** Traduce lo stato del widget nel payload accettato dall'API. */
@@ -93,16 +152,18 @@ export function toSplitPayload(
   if (isSingle(state.mode)) {
     return { splits_input: [{ user: state.personalUser, share_pct: '100.00' }] }
   }
+  // Chi e' escluso non ha una quota: non si manda nemmeno a zero.
+  const active = splitParticipants(state, members)
   if (state.mode === 'amount') {
     return {
-      splits_input: members.map((m) => ({
+      splits_input: active.map((m) => ({
         user: m.user!.id,
         share_amount: toDecimalString(state.amounts[m.user!.id] ?? '0'),
       })),
     }
   }
   return {
-    splits_input: members.map((m) => ({
+    splits_input: active.map((m) => ({
       user: m.user!.id,
       share_pct: toDecimalString(state.percentages[m.user!.id] ?? '0'),
     })),
@@ -122,14 +183,23 @@ export function splitResidualCents(
 ): number {
   if (state.mode !== 'amount') return 0
   const total = toCents(amount)
-  const allocated = members.reduce((sum, m) => sum + toCents(state.amounts[m.user!.id] ?? '0'), 0)
+  const allocated = splitParticipants(state, members).reduce(
+    (sum, m) => sum + toCents(state.amounts[m.user!.id] ?? '0'),
+    0,
+  )
   return total - allocated
 }
 
 /** Centesimi di punto che mancano a 100% (negativo se si sfora). Solo in "percentuali". */
 export function splitResidualBasisPoints(state: SplitState, members: Membership[]): number {
   if (state.mode !== 'percent') return 0
-  return 10000 - members.reduce((sum, m) => sum + pctToBp(state.percentages[m.user!.id]), 0)
+  return (
+    10000 -
+    splitParticipants(state, members).reduce(
+      (sum, m) => sum + pctToBp(state.percentages[m.user!.id]),
+      0,
+    )
+  )
 }
 
 function pctToBp(value: string | undefined): number {
@@ -140,16 +210,6 @@ function pctToBp(value: string | undefined): number {
 export function formatPct(value: string | number): string {
   return new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: 2 }).format(
     Number(value) || 0,
-  )
-}
-
-/** Etichetta della chip "di default": le percentuali effettive, non i pesi grezzi. */
-function defaultModeLabel(members: Membership[]): string {
-  const pcts = defaultPercentages(members)
-  return interpolate(
-    gettext('%(shares)s di default'),
-    { shares: members.map((m) => Math.round(Number(pcts[m.user!.id]))).join('/') },
-    true,
   )
 }
 
@@ -170,7 +230,7 @@ interface Props {
 }
 
 export function SplitWidget({
-  members,
+  members: everyone,
   amount,
   value,
   onChange,
@@ -180,6 +240,14 @@ export function SplitWidget({
   paidBy,
 }: Props) {
   const totalCents = toCents(amount)
+  // Da qui in giu' "members" e' chi partecipa: barra, percentuali e importi
+  // riguardano solo loro. I colori restano quelli della lista completa.
+  const excludedKey = (value.excluded ?? []).join()
+  const members = useMemo(
+    () => splitParticipants(value, everyone),
+    [value.mode, excludedKey, everyone], // eslint-disable-line react-hooks/exhaustive-deps
+  )
+  const colorOf = (member: Membership) => memberColor(everyone.indexOf(member))
   const barRef = useRef<HTMLDivElement>(null)
   const [dragging, setDragging] = useState<number | null>(null)
 
@@ -190,13 +258,18 @@ export function SplitWidget({
     const defaults = defaultPercentages(members)
     const changed = members.some((m) => value.percentages[m.user!.id] !== defaults[m.user!.id])
     if (!changed) return
-    onChange({ ...value, percentages: defaults })
+    onChange({
+      ...value,
+      percentages: Object.fromEntries(
+        everyone.map((m) => [m.user!.id, defaults[m.user!.id] ?? '0.00']),
+      ) as Record<UUID, string>,
+    })
   }, [value.mode, members]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const visibleMembers = members
   const others = useMemo(
-    () => (paidBy ? members.filter((m) => m.user!.id !== paidBy) : []),
-    [members, paidBy],
+    () => (paidBy ? everyone.filter((m) => m.user!.id !== paidBy) : []),
+    [everyone, paidBy],
   )
 
   // Cambia chi paga: "Solo mia" lo segue, "Spetta solo all'altro" non puo' restare a lui.
@@ -328,7 +401,7 @@ export function SplitWidget({
           },
         ]
       : []),
-    { id: 'default', label: defaultModeLabel(members) },
+    { id: 'default', label: gettext('Divisi di default') },
     { id: 'percent', label: gettext('Percentuali') },
     { id: 'amount', label: gettext('Importi esatti') },
   ]
@@ -371,11 +444,51 @@ export function SplitWidget({
         ))}
       </div>
 
+      {/* Chi partecipa: togli la spunta a chi non c'entra (l'alcool di chi non beve). */}
+      {!isSingle(value.mode) && everyone.length > 2 && (
+        <div className="mb-4" role="group" aria-label={gettext('Chi partecipa')}>
+          <p className="mb-2 flex items-baseline justify-between gap-2 text-body-medium font-medium">
+            {gettext('Chi partecipa')}
+            <span className="text-body-small font-normal text-on-surface-variant">
+              {members.length === everyone.length
+                ? gettext('Tutti: tocca un nome per toglierlo')
+                : interpolate(
+                    gettext('%(count)s su %(total)s'),
+                    { count: members.length, total: everyone.length },
+                    true,
+                  )}
+            </span>
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {everyone.map((member) => {
+              const included = members.includes(member)
+              return (
+                <button
+                  key={member.id}
+                  type="button"
+                  role="checkbox"
+                  aria-checked={included}
+                  disabled={included && members.length === 1}
+                  onClick={() => onChange(toggleParticipant(value, everyone, member.user!.id))}
+                  className={clsx(
+                    included ? 'chip-selected' : 'chip-outlined',
+                    !included && 'text-on-surface-variant opacity-70',
+                  )}
+                >
+                  <Icon name={included ? 'check_box' : 'check_box_outline_blank'} size={18} />
+                  {member.display_name}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
       {value.mode === 'amount' ? (
         <div className="grid gap-2">
-          {visibleMembers.map((member, index) => (
+          {visibleMembers.map((member) => (
             <div key={member.id} className="field flex items-center gap-3">
-              <Avatar name={member.display_name} size={28} color={memberColor(index)} />
+              <Avatar name={member.display_name} size={28} color={colorOf(member)} />
               <span className="min-w-0 flex-1 truncate text-body-medium">
                 {member.display_name}
               </span>
@@ -411,7 +524,7 @@ export function SplitWidget({
                   style={{
                     flexGrow: Math.max(share, 0.0001),
                     flexBasis: 0,
-                    background: memberColor(index),
+                    background: colorOf(member),
                     borderRadius: barHeight / 2,
                   }}
                   title={`${member.display_name}: ${formatMoney(fromCents(cents), currency)}`}
@@ -487,9 +600,9 @@ export function SplitWidget({
       {/* Anche in "di default": si vede la percentuale e, toccandola, si passa a "Percentuali". */}
       {(value.mode === 'percent' || value.mode === 'default') && (
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
-          {members.map((member, index) => (
+          {members.map((member) => (
             <div key={member.id} className="field flex items-center gap-3">
-              <Avatar name={member.display_name} size={28} color={memberColor(index)} />
+              <Avatar name={member.display_name} size={28} color={colorOf(member)} />
               <span className="min-w-0 flex-1 truncate text-body-medium">
                 {member.display_name}
               </span>
@@ -508,7 +621,7 @@ export function SplitWidget({
 
       {value.mode === 'personal' && !paidBy && (
         <MemberChips
-          members={members}
+          members={everyone}
           value={value.personalUser}
           onChange={(userId) => onChange({ ...value, personalUser: userId })}
           className="mt-3"
@@ -532,8 +645,8 @@ export function SplitWidget({
               'Paga %(payer)s ma la spesa è tutta di %(name)s: %(name)s gli deve l’intero importo.',
             ),
             {
-              payer: members.find((m) => m.user!.id === paidBy)?.display_name ?? '',
-              name: members.find((m) => m.user!.id === value.personalUser)?.display_name ?? '',
+              payer: everyone.find((m) => m.user!.id === paidBy)?.display_name ?? '',
+              name: everyone.find((m) => m.user!.id === value.personalUser)?.display_name ?? '',
             },
             true,
           )}

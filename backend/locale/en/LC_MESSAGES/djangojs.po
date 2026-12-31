@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Soldino\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 11:52+0100\n"
+"POT-Creation-Date: 2026-12-31 12:13+0100\n"
 "PO-Revision-Date: 2026-10-16 10:30+0200\n"
 "Last-Translator: Soldino\n"
 "Language-Team: English\n"
@@ -176,9 +176,6 @@ msgstr "Clear search"
 msgid "Nessun risultato"
 msgstr "No results"
 
-msgid "%(shares)s di default"
-msgstr "%(shares)s default"
-
 msgid "Solo mia"
 msgstr "Just mine"
 
@@ -187,6 +184,9 @@ msgstr "Only %(name)s's"
 
 msgid "Spetta a un altro"
 msgstr "Someone else's"
+
+msgid "Divisi di default"
+msgstr "Default split"
 
 msgid "Percentuali"
 msgstr "Percentages"
@@ -210,6 +210,15 @@ msgstr "Balanced: %s"
 #, javascript-format
 msgid "Residuo %s"
 msgstr "Remaining %s"
+
+msgid "Chi partecipa"
+msgstr "Who's in"
+
+msgid "Tutti: tocca un nome per toglierlo"
+msgstr "Everyone: tap a name to leave them out"
+
+msgid "%(count)s su %(total)s"
+msgstr "%(count)s of %(total)s"
 
 #, javascript-format
 msgid "Importo di %s"
@@ -2833,6 +2842,9 @@ msgstr "Apply"
 
 msgid "personale"
 msgstr "personal"
+
+msgid "Quote diverse"
+msgstr "Custom shares"
 
 msgid "possibile doppione"
 msgstr "possible duplicate"

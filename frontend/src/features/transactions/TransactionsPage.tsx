@@ -27,6 +27,7 @@ import {
 import { formatDate, monthKey, monthKeyLabel } from '../../lib/format'
 import { useClickOutside } from '../../lib/hooks'
 import { TYPE_LABEL } from '../../lib/labels'
+import { defaultPercentages } from '../../components/SplitWidget'
 import { gettext, interpolate, ngettext } from '../../lib/i18n'
 import { categoryColor, memberColor } from '../../lib/colors'
 import { categoryIcon } from '../../lib/icons'
@@ -108,6 +109,7 @@ export function TransactionsPage() {
     () => new Map(members.map((member, index) => [member.user!.id, index])),
     [members],
   )
+  const defaultShares = useMemo(() => defaultPercentages(members), [members])
 
   return (
     <div className="grid gap-[18px] px-5 pb-8 pt-6 md:px-7">
@@ -282,6 +284,7 @@ export function TransactionsPage() {
                       categories={categoryList}
                       accounts={accountList}
                       memberIndex={memberIndex}
+                      defaultShares={defaultShares}
                       onEdit={() => setEditing(tx)}
                       onInlineSave={(patch) => save.mutate({ id: tx.id, ...patch })}
                       onDelete={() => remove.mutate(tx.id)}
@@ -386,6 +389,7 @@ function TransactionRow({
   categories,
   accounts,
   memberIndex,
+  defaultShares,
   onEdit,
   onInlineSave,
   onDelete,
@@ -395,6 +399,8 @@ function TransactionRow({
   categories: Category[]
   accounts: Account[]
   memberIndex: Map<string, number>
+  /** Le quote di default del tracker, per dire "Divisi di default" senza percentuali. */
+  defaultShares: Record<string, string>
   onEdit: () => void
   onInlineSave: (patch: Record<string, unknown>) => void
   onDelete: () => void
@@ -411,9 +417,23 @@ function TransactionRow({
 
   useClickOutside(menuRef, menuOpen, () => setMenuOpen(false))
 
-  const splitLabel = isGroup
-    ? tx.splits.map((split) => Math.round(Number(split.share_pct))).join('/')
-    : gettext('personale')
+  // Niente percentuali sulla chip: si dice solo come e' divisa.
+  const isDefault =
+    tx.splits.length === memberIndex.size &&
+    tx.splits.every(
+      (split) => Math.abs(Number(split.share_pct) - Number(defaultShares[split.user] ?? -1)) <= 0.01,
+    )
+  const splitLabel = !isGroup
+    ? gettext('personale')
+    : isDefault
+      ? gettext('Divisi di default')
+      : tx.splits.length < memberIndex.size
+        ? interpolate(
+            gettext('%(count)s su %(total)s'),
+            { count: tx.splits.length, total: memberIndex.size },
+            true,
+          )
+        : gettext('Quote diverse')
 
   return (
     <div
